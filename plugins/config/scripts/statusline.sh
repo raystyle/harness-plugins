@@ -195,10 +195,28 @@ if [ -n "$cwd" ] && [ -d "$cwd/.git" ]; then
 fi
 
 line4=""
-# Git branch
+# Git branch + version tag
 if [ -n "$git_info" ]; then
   branch_name=$(echo "$git_info" | cut -d' ' -f1)
   line4="${C_KEY}Branch:${R} ${C_GIT}${branch_name}${R}"
+  # 版本 tag(距 HEAD 最近的 tag,无 tag 退空;d3fend 判例:tag 即部署语义)
+  if [ -n "${cache_age:-}" ] && [ "$cache_age" -ge 5 ] && [ -n "${branch:-}" ]; then
+    describe=$(git -C "$cwd" describe --tags --abbrev=0 2>/dev/null || echo "")
+    if [ -n "$describe" ]; then
+      head_sha=$(git -C "$cwd" rev-parse --short HEAD 2>/dev/null || echo "")
+      tag_sha=$(git -C "$cwd" rev-parse --short "${describe}^{commit}" 2>/dev/null || echo "")
+      if [ -n "$head_sha" ] && [ "$head_sha" != "$tag_sha" ]; then
+        ahead_tags=$(git -C "$cwd" rev-list --count "${describe}..HEAD" 2>/dev/null || echo "")
+        [ -n "$ahead_tags" ] && [ "$ahead_tags" -gt 0 ] && git_info="${git_info} Tag:${describe}+${ahead_tags}" && echo "$git_info" > "$cache_file"
+      else
+        git_info="${git_info} Tag:${describe}" && echo "$git_info" > "$cache_file"
+      fi
+    fi
+  fi
+  tag_part=$(echo "$git_info" | grep -oE 'Tag:[^ ]+' | sed 's/Tag://' || true)
+  if [ -n "${tag_part:-}" ]; then
+    line4="${line4}${sep}${C_KEY}Tag:${R} ${C_GIT}${tag_part}${R}"
+  fi
   # Staged
   staged_part=$(echo "$git_info" | grep -oE 'Staged:[0-9]+' | sed 's/Staged://' || true)
   if [ -n "${staged_part:-}" ]; then
