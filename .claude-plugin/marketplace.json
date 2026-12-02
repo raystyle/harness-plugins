@@ -19,8 +19,8 @@
     {
       "name": "context",
       "source": "./plugins/context",
-      "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ 远程 MCP gh-mcp(只读 GitHub 检索七工具 + graph 知识图三件套)。",
-      "version": "0.3.5",
+      "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
+      "version": "0.3.6",
       "category": "productivity"
     },
     {

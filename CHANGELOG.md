@@ -16,6 +16,7 @@
 
 ## context
 
+- **0.3.6** — 收录 gh-mcp 官方 gh-research skill(逐字,SKILL.md + reference.md):十一工具先例研究工作流
 - **0.3.5** — openobserve 遥测查询 MCP 迁往 dev 插件(遥测面归 dev);context 专注 gh-mcp
 - **0.3.4** — 同轮 bump
 - **0.3.2** — ctxs SKILL 重写(任务导向标题/首段);README 补 gh-mcp graph 三件套用法

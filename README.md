@@ -5,7 +5,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | 插件 | 能力 |
 |------|------|
 | share | 多机协作四域原语:文件交付 / 持久流消息 / 实时字节管道 / 端口映射 |
-| context | 对话历史检索(ctxs)+ 只读 GitHub 检索(gh-mcp,含 graph 知识图)|
+| context | 对话历史检索(ctxs)+ 先例研究(gh-research skill)+ gh-mcp MCP(含 graph 知识图)|
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
 | config | statusline 状态栏 + 修复类 hook + 环境探测 + 会话归档 + 六 LSP + evo 工具(Rust 单二进制 harness-call) |
 | dev | evo 七相进化循环 + telemetry 遥测接入与分析(openobserve MCP 自持)|
@@ -39,7 +39,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
 | [share](plugins/share/README.md) | 0.1.4 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.3.5 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
+| [context](plugins/context/README.md) | 0.3.6 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.4 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.10 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
 | [dev](plugins/dev/README.md) | 0.2.3 | evo 七相循环 + telemetry 双 skill | [README](plugins/dev/README.md) |
@@ -70,7 +70,7 @@ Cargo.toml + Cargo.lock           仓根 workspace(monorepo:Rust CLI + 插件市
 LICENSE                           MIT
 plugins/<插件>/README.md          每插件自持文档
 plugins/share/skills/             files / streams / pipes / ports
-plugins/context/skills/           ctxs
+plugins/context/skills/           ctxs + gh-research(gh-mcp 官方原文)
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)
 plugins/dev/.mcp.json            远程 MCP:openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
