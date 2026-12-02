@@ -52,4 +52,4 @@ docker run -d --name gh-mcp -p 8080:8080 \
 
 graph 三件套(对单仓做深度分析时用,与七检索工具同 server):`graph_build` 把 `owner/repo` 建成知识图(节点=函数/文件/配置,带社区聚类,返回句柄),`graph_query` 按句柄 + 自然语言问题取相关子图,`graph_list` 列已建图。例:对某仓 `graph_build` 后问"X 功能的调用链路涉及哪些文件"——大仓检索比逐文件 `get_file_contents` 高效得多。图状态持久在容器 `/app/data` 卷,重建即刷新。
 
-遥测写入与查询(OTel SDK → OTLP → openobserve SQL)见 [dev 插件 telemetry skill](../dev/skills/openobserve/SKILL.md)。
+遥测写入与查询(OTel SDK → OTLP → openobserve SQL)见 [dev 插件 telemetry skill](../dev/skills/tlm/SKILL.md)。

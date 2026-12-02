@@ -1,6 +1,6 @@
 ---
 name: evo
-description: Intent-trace driven rule formation for a project. Analyzes each code file's modification intent and errors from session history (harness-call evo trace), cross-checks every recurring pattern against the project's .claude/rules/ to find uncovered ones, alerts on missing rules, and writes new rules in the fixed progressive format so they load as path-scoped skills. Use when the user says 意图分析、自省、规则扫描、缺规则、补规则、rule 养成、intent trace, after a work session wraps up, or when the same mistake appears twice. Do not use for production telemetry analysis (openobserve skill) or for writing project code itself.
+description: Intent-trace driven rule formation for a project. Analyzes each code file's modification intent and errors from session history (harness-call evo trace), cross-checks every recurring pattern against the project's .claude/rules/ to find uncovered ones, alerts on missing rules, and writes new rules in the fixed progressive format so they load as path-scoped skills. Use when the user says 意图分析、自省、规则扫描、缺规则、补规则、rule 养成、intent trace, after a work session wraps up, or when the same mistake appears twice. Do not use for production telemetry analysis (tlm skill) or for writing project code itself.
 ---
 
 # evo — 意图轨迹分析与规则养成

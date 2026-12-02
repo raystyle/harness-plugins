@@ -1,6 +1,6 @@
 ---
 name: reflect
-description: Self-review and renewal of existing project code. Surveys what the project already has (intent history + current implementation), searches the industry-leading precedents for each discovered weakness, analyzes their strengths and our gaps, then improves the code against them. Use when the user says 自省、复盘现有代码、对照先例改进、体系升级、看看业界怎么做、reflect, or for periodic system upgrades after major requirements land. Do not use for new-feature precedent research (adr skill — that starts from a requirement, this starts from existing code), rule formation (evo skill), compliance scanning (lint), or telemetry (openobserve).
+description: Self-review and renewal of existing project code. Surveys what the project already has (intent history + current implementation), searches the industry-leading precedents for each discovered weakness, analyzes their strengths and our gaps, then improves the code against them. Use when the user says 自省、复盘现有代码、对照先例改进、体系升级、看看业界怎么做、reflect, or for periodic system upgrades after major requirements land. Do not use for new-feature precedent research (adr skill — that starts from a requirement, this starts from existing code), rule formation (evo skill), compliance scanning (lint), or telemetry (tlm).
 ---
 
 # reflect — 存量代码自省与先例改进

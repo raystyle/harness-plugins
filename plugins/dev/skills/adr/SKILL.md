@@ -1,6 +1,6 @@
 ---
 name: adr
-description: Requirement-driven implementation process with precedent research. Restates the requirement with acceptance form, uses gh-mcp to find the industry-leading projects, code, and libraries for the need, deep-analyzes them including their bugs, test cases, and commit history to mine pitfalls, then implements the requirement against the best precedent and records the decision. Use when the user says 实现需求、新功能、先例研究、对照先例、开个需求、how does the industry do X, or when starting any non-trivial feature. Do not use for compliance scanning (lint skill), rule formation from session history (evo skill), or telemetry (openobserve skill).
+description: Requirement-driven implementation process with precedent research. Restates the requirement with acceptance form, uses gh-mcp to find the industry-leading projects, code, and libraries for the need, deep-analyzes them including their bugs, test cases, and commit history to mine pitfalls, then implements the requirement against the best precedent and records the decision. Use when the user says 实现需求、新功能、先例研究、对照先例、开个需求、how does the industry do X, or when starting any non-trivial feature. Do not use for compliance scanning (lint skill), rule formation from session history (evo skill), or telemetry (tlm skill).
 ---
 
 # adr — 需求驱动先例实现流程

@@ -1,6 +1,6 @@
 ---
 name: lint
-description: Full-project compliance scan for directory structure, files, and document content. Wires the gate stack (harness-call evo lint relations + alint + rumdl + syntax checks) into a project, runs all gates, adjudicates every finding (fix / add rule / baseline with reason), and hardens project-specific invariants as new declarative rules. Use when the user says 扫描项目、合规检查、目录结构、文档合规、lint 一轮、gate the repo, or before a release, or when a project has no structural lint yet. Do not use for intent analysis and rule formation (evo skill) or production telemetry (openobserve skill).
+description: Full-project compliance scan for directory structure, files, and document content. Wires the gate stack (harness-call evo lint relations + alint + rumdl + syntax checks) into a project, runs all gates, adjudicates every finding (fix / add rule / baseline with reason), and hardens project-specific invariants as new declarative rules. Use when the user says 扫描项目、合规检查、目录结构、文档合规、lint 一轮、gate the repo, or before a release, or when a project has no structural lint yet. Do not use for intent analysis and rule formation (evo skill) or production telemetry (tlm skill).
 ---
 
 # lint — 项目合规扫描(目录结构 / 文件 / 文档内容)

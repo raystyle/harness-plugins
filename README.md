@@ -42,7 +42,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | [context](plugins/context/README.md) | 0.3.7 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.11 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.3.8 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.3.9 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
 能力面汇总:
 
@@ -74,7 +74,7 @@ plugins/context/skills/           ctxs + gh-research(gh-mcp 官方原文)
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)
 plugins/dev/.mcp.json            远程 MCP:openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
-plugins/dev/skills/           adr(先例实现)+ reflect(自省改进)+ evo(规则养成)+ lint(合规扫描)+ openobserve(遥测)
+plugins/dev/skills/           adr + reflect + evo + lint + tlm(遥测)
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)

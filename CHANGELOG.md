@@ -44,6 +44,7 @@
 
 ## dev
 
+- **0.3.9** — 遥测 skill 更名 openobserve → tlm(telemetry 缩写)
 - **0.3.8** — 五 skill 补 evals/evals.json(官方 skill-creator 范式:每 skill 2-3 条真实触发 prompt + 期望行为;能力矩阵先例对照主吸收项)
 - **0.3.7** — 自省轮:openobserve 清过时 evo-phase 引用(五 skill 互斥闭环);clippy 6→0 warning(crate)
 - **0.3.6** — reflect skill:存量代码自省与先例改进(与 adr 同骨架、起点相反:从已有代码出发,病灶→先例长处不足→差距三档→换新)
