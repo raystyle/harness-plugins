@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "dev",
-  "version": "0.1.4",
-  "description": "evo 八相进化循环 SKILL:理解需求后自省两线交叉(对话历史意图 + git 修改历史)→ 按自省结论对标业界最优(官方/高星项目/库/代码)→ 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp。",
+  "version": "0.2.0",
+  "description": "开发流程进化双 skill:evo 七相进化循环(理解需求后自省两线交叉——对话历史意图 + git 修改历史,按自省结论对标业界最优,图依赖换新)与 telemetry(项目遥测接入与分析:OTel SDK 埋点 → OTLP 推 openobserve → schema-first 查询定位慢查询/错误率/性能基线)。工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp,遥测查询来自 context 的 openobserve MCP。",
   "author": {
     "name": "raystyle"
   },

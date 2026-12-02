@@ -8,7 +8,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | context | 对话历史检索(ctxs)+ 只读 GitHub 检索(gh-mcp)+ 遥测查询(openobserve) |
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
 | config | statusline 状态栏 + 修复类 hook + 环境探测 + 会话归档 + 六 LSP + evo 工具(Rust 单二进制 harness-call) |
-| dev | evo 八相进化循环(需求驱动的全项目代码与文档换新) |
+| dev | evo 七相进化循环 + telemetry 遥测接入与分析 |
 
 上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(七只读检索工具,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
 
@@ -42,11 +42,11 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | [context](plugins/context/README.md) | 0.3.3 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.3 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.7 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.1.4 | evo 八相进化循环 SKILL | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.2.0 | evo 七相循环 + telemetry 双 skill | [README](plugins/dev/README.md) |
 
 能力面汇总:
 
-- **skill(9)**:share 四域 + ctxs + herdr 双官方 + views-dev + evo
+- **skill(10)**:share 四域 + ctxs + herdr 双官方 + views-dev + evo + telemetry
 - **MCP(2 远程)**:gh-mcp(Bearer 预共享 token)+ openobserve(OTel 查询),均 ohmymcp fleet 部署
 - **LSP(6)**:Python(ty)/ TypeScript / rust-analyzer / gopls / PowerShell / markdown(rumdl)
 - **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测 + 健康告警)、session-archive(SessionEnd 归档)
@@ -73,7 +73,7 @@ plugins/share/skills/             files / streams / pipes / ports
 plugins/context/skills/           ctxs
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)+ openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
-plugins/dev/skills/evo/           evo 八相进化循环 SKILL
+plugins/dev/skills/             evo(七相循环)+ telemetry(遥测接入分析)
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 plugins/config/statusline/        harness-call Rust crate(仓根 workspace 成员)

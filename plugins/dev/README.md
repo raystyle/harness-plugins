@@ -1,13 +1,19 @@
 # dev — 开发流程进化插件
 
-单 skill:evo 八相进化循环。需求驱动的全项目代码与文档换新:自省(理解需求后交叉分析对话历史意图 + git 代码修改历史)→ 按自省结论检索业界最优工具/库/代码/项目对标 → 差距对比 → 改进·扫描·测试·验收(图依赖,改一处对齐全部代码/测试/文档)→ 遥测(openobserve)回流。
+两个 skill,覆盖"怎么进化"与"怎么观测":
+
+| skill | 用途 |
+|---|---|
+| evo | 七相进化循环:理解需求 → 自省两线交叉(对话历史意图 + git 修改历史)→ 对标业界最优 → 差距对比 → 图依赖换新(改进·扫描·测试·验收)|
+| telemetry | 项目遥测接入与分析:OTel SDK 埋点 → OTLP 推 openobserve → schema-first 查询定位慢查询/错误率/性能基线 |
 
 ## 依赖面
 
 evo 不自带工具,依赖两个兄弟插件:
 
 - 工具:`harness-call evo trace/graph/lint`(config 插件的 Rust 单二进制)+ git(事实线)
-- 研究:gh-mcp 检索工具与 graph 知识图(context 插件);遥测:openobserve(context 插件)
+- 研究:gh-mcp 检索工具与 graph 知识图(context 插件)
+- 遥测:openobserve MCP(context 插件),埋点与查询指导见 telemetry skill
 
 ## 触发时机
 
