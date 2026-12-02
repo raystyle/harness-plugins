@@ -342,6 +342,7 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
     let manifest = load_runtimes();
 
     let mut lines: Vec<String> = Vec::new();
+    let mut health_notes: Vec<String> = Vec::new();
     for (group, items) in &manifest {
         let hits: Vec<String> = items
             .iter()
@@ -350,6 +351,14 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
                 // 版本走 6h 缓存(--version 每次真 spawn,慢环境下几十个
                 // 命令会拖爆 SessionStart;缓存一份在 state/,过期才真问)
                 let ver = version_cached(cmd).unwrap_or_else(|| "installed".into());
+                // 健康面:带轻量子命令的命令(files/streams/ctxs/ports/pipes
+                // 等原语),真跑一次看退出码——命令在但引擎缺位(如 ctxs 无
+                // ClickHouse 凭据)时点名,agent 不盲撞
+                if let Some(health) = HEALTH_PROBES.iter().find(|(c, _, _)| *c == cmd) {
+                    if let Some(note) = health_probe(cmd, health.1) {
+                        health_notes.push(format!("- {d}:{note}"));
+                    }
+                }
                 format!("- {d}: {ver}")
             })
             .collect();
@@ -357,6 +366,10 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
             lines.push(format!("### {group}"));
             lines.extend(hits);
         }
+    }
+    if !health_notes.is_empty() {
+        lines.push("### 健康告警(装了但不可用,按提示修)".into());
+        lines.extend(health_notes);
     }
 
     let ctx = format!(
@@ -372,7 +385,46 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
     Ok((Some(out.to_string() + "\n"), None))
 }
 
-// 探测清单:(组名, [(显示名, 命令)])。来源优先级:
+// 健康探测面:(命令, 轻量子命令, 缺失时的修复 hint)。
+// agent-primitives 五原语的引擎依赖(s5/ClickHouse/tailcat)缺位时,
+// 命令在但不可用——探测首行输出非 usage/正常退出 → 点名 + hint 排错。
+const HEALTH_PROBES: &[(&str, &str, &str)] = &[
+    ("files", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
+    ("streams", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
+    ("ctxs", "ls", "CTX_SSH_HOST/CTX_URL/CTX_USER/CTX_PASSWORD 环境变量(ClickHouse 凭据)缺位——设 ~/.ctx/reader.env 或 settings env"),
+    ("ports", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
+    ("pipes", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
+    ("hc", "--help", "herdr-core 未正常响应——查 ~/.herdr/ 配置与 herder 服务状态"),
+];
+
+// 探测一次轻量子命令:非零退出或输出含 structured error 指路 → Some(异常说明)
+fn health_probe(cmd: &str, probe: &str) -> Option<String> {
+    use std::process::Command;
+    let out = Command::new(cmd)
+        .arg(probe)
+        .output()
+        .ok()?;
+    if out.status.success() {
+        return None; // 健康
+    }
+    let stderr = String::from_utf8_lossy(&out.stderr);
+    let hint = HEALTH_PROBES
+        .iter()
+        .find(|(c, _, _)| *c == cmd)
+        .map(|(_, _, h)| h.to_string())
+        .unwrap_or_default();
+    // 首行错误摘录(截 80 字)排错用
+    let first_err = stderr
+        .lines()
+        .find(|l| !l.trim().is_empty())
+        .unwrap_or("no stderr")
+        .chars()
+        .take(80)
+        .collect::<String>();
+    Some(format!(" 异常(exit {}):{first_err} → 修:{hint}", out.status.code().unwrap_or(-1)))
+}
+
+
 //   1. ~/.config/harness-plugins/runtimes.local.json — 用户自持,升级不冲
 //   2. ~/.config/harness-plugins/runtimes.json — setup 从插件包刷新的随版清单
 //   3. 相对路径 runtimes.json(开发态在插件根直接跑)

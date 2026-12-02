@@ -216,6 +216,34 @@
     [
      "ffmpeg",
      "ffmpeg"
+    ],
+    [
+     "files (agent-primitives)",
+     "files"
+    ],
+    [
+     "streams (agent-primitives)",
+     "streams"
+    ],
+    [
+     "ctxs (agent-primitives)",
+     "ctxs"
+    ],
+    [
+     "ports (agent-primitives)",
+     "ports"
+    ],
+    [
+     "pipes (agent-primitives)",
+     "pipes"
+    ],
+    [
+     "hc (herdr-core)",
+     "hc"
+    ],
+    [
+     "herdr-app",
+     "herdr-app"
     ]
    ]
   },
