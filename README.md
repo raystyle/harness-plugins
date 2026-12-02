@@ -1,6 +1,6 @@
 # harness-plugins — herdr 生态 harness 插件市场
 
-> 一句话定位:Claude Code 插件市场仓 + Rust CLI 同仓 monorepo,接替 project-evo 的生态位。五插件:share(搬运四域)、context(对话历史 + 远程 MCP 双子 gh-mcp/openobserve)、herdr(官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline(Rust 单二进制 harness-call)+ 五 LSP)、dev(evo 八相进化循环)。原语命令 = [raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes);GitHub 检索 = [raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(uv 工具 `gh-mcp`,七只读工具)。
+> 一句话定位:Claude Code 插件市场仓 + Rust CLI 同仓 monorepo,接替 project-evo 的生态位。五插件:share(搬运四域)、context(对话历史 + 远程 MCP 双子 gh-mcp/openobserve)、herdr(官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline(Rust 单二进制 harness-call)+ 六 LSP)、dev(evo 八相进化循环)。原语命令 = [raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes);GitHub 检索 = [raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(uv 工具 `gh-mcp`,七只读工具)。
 
 ## 安装
 
@@ -32,7 +32,7 @@
 | **context** | 0.3.0 | `ctxs`(对话历史域) | `gh-mcp`(只读 GitHub 检索七工具)+ `openobserve`(遥测查询:SearchSQL / GetLatestTraces),远程 LAN 部署 | — | — | 查历史对话、搜公开仓库/代码/issue/PR、evo 遥测分析 |
 | **herdr** | 0.2.0 | `herdr-core`(hc 编排)+ `herdr-app`(窗口面)官方原文 + `views-dev`(views mod 开发规范) | — | — | 配套 `views_check.py` / `views_sync.py`(检测/装卸) | 委派任务、编排 agent、开空间分屏、开发 views mod |
 | **dev** | 0.1.0 | `evo`(八相进化循环) | —(研究骑 context 的 gh-mcp,遥测骑 openobserve) | — | 骑 config 的 `harness-call evo trace/graph/lint` 工具 | 需求驱动全项目换新、"evo 一轮"、周期性体系升级 |
-| **config** | 0.3.3 | — | — | **六个**:Python(ty)/ TypeScript / rust-analyzer / gopls / PowerShell(PSES)/ markdown(rumdl) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、六语言代码智能 |
+| **config** | 0.3.4 | — | — | **六个**:Python(ty)/ TypeScript / rust-analyzer / gopls / PowerShell(PSES)/ markdown(rumdl) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、六语言代码智能 |
 
 能力面明细:
 
@@ -72,8 +72,9 @@ plugins/config/statusline/        harness-call Rust crate(仓根 Cargo workspace
                                   六行渲染 + hook 派发(bash-fix/bash-hint/
                                   runtime-detect/session-archive)+ evo 工具
                                   + 会话运行日志(~/.config/harness-plugins/state/)
-plugins/config(LSP manifest)      五 LSP:typescript-language-server / ty /
-                                  rust-analyzer / gopls / powershell(PSES)
+plugins/config(LSP manifest)      六 LSP:typescript-language-server / ty /
+                                  rust-analyzer / gopls / powershell(PSES)/
+                                  markdown(rumdl)
 ```
 
 statusline = Rust 单二进制 **harness-call**(0.3.0 起;monorepo:crate 在
@@ -93,12 +94,14 @@ MCP/LSP 60s 缓存;三平台(Windows/macOS/Linux)由 CI 矩阵把门
 
 hook 面(Rust 接管):Windows 修复类(bash-fix / bash-hint)二进制
 `cfg!(windows)` 守卫,macOS/Linux 静默放行零开销;三平台类(runtime-detect /
-session-archive)恒跑。plugin.json 注册统一指 `hook.sh <name>` 薄壳,实现在
+session-archive)恒跑。plugin.json 四注册(SessionStart/PreToolUse/
+PostToolUseFailure/SessionEnd)统一指 `hook.sh <name>` 薄壳,实现在
 harness-call 单二进制内。bash-fix = chcp/UTF-8 环境前缀 + MSYS 路径保护 +
 venv 条件激活;bash-hint = 反斜杠路径 / PowerShell 语法失败提示;
 runtime-detect = SessionStart 探测 PATH 编程环境,additionalContext 注入
 (agent 开工即知本机有什么,探测清单外置 runtimes.json,版本 6h 缓存);
-session-archive = SessionEnd 会话归档(transcript 增量镜像到
+session-archive = SessionEnd 会话归档(plugin.json 注册,`${CLAUDE_PLUGIN_ROOT}`
+路径跨机恒稳;transcript 增量镜像到
 `<项目>/.claude/sessions/` + INDEX.md,字节游标 + 前缀校验,
 `HC_SESSION_ARCHIVE=0` 可关)。退出纪律(fail-open):内部错误/panic/未知载荷
 一律 exit 0 空输出,绝不挡工具调用;每次运行落会话 jsonl
@@ -117,8 +120,9 @@ evo 工具(`harness-call evo <子命令>`,三平台):
   STALE=0 才许验收——⑤-⑧ 四相图依赖咬合的把门器
 - `lint`:标准四查(skills 头/sessions 对账/memory 指针/evo 配置)
 
-config 插件五 LSP:TypeScript-language-server / ty(Python)等同
+config 插件六 LSP:TypeScript-language-server / ty(Python)等同
 anthropics/claude-plugins-official 挂载;rust-analyzer / gopls 同官方形;
-PowerShell = PSES(GitHub release 包,`PSES_HOME` 定位,stdio)。
+PowerShell = PSES(GitHub release 包,`PSES_HOME` 定位,stdio);
+markdown = rumdl(server 子命令,stdio)。
 
 skill 均为薄壳:动词面 + 判读 + 示例,真源在 agent-primitives 仓(`--llms` 手册单源)。改动词面 = 先改 agent-primitives 再同步此仓 skill。

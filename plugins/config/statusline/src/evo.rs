@@ -11,7 +11,7 @@ pub fn run(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
         Some("trace") => {
             let file = args.get(1);
-            match file.map(|f| trace(f, args.get(2).map(String::as_str))) {
+            match file.map(|f| trace(f, limit_arg(&args[1..]).as_deref())) {
                 Some(Ok(())) => 0,
                 Some(Err(e)) => {
                     eprintln!("evo trace: {e}");
@@ -32,6 +32,44 @@ pub fn run(args: &[String]) -> i32 {
     }
 }
 
+// --limit 归一:两 token(`--limit N`,SKILL 文档形)/ 融合形 `--limitN` /
+// 裸数字位置形都收。入参是 trace 子命令的剩余参数(args[1..],首项是文件)。
+pub fn limit_arg(rest: &[String]) -> Option<String> {
+    for (i, a) in rest.iter().enumerate() {
+        if a == "--limit" {
+            return rest.get(i + 1).cloned();
+        }
+        if let Some(n) = a.strip_prefix("--limit") {
+            if !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()) {
+                return Some(n.to_string());
+            }
+        }
+    }
+    rest.get(1)
+        .filter(|a| !a.is_empty() && a.chars().all(|c| c.is_ascii_digit()))
+        .cloned()
+}
+
+// limit 值解析:None → 默认 10;非法形 → None(测试断言用)
+pub fn parse_limit(s: Option<&str>) -> Option<usize> {
+    s.and_then(|l| l.parse().ok())
+}
+
+pub fn is_within_pub(path: &str, dir: &str) -> bool {
+    is_within(path, dir)
+}
+
+pub fn ts_hms_for(ts: &str) -> String {
+    let e = TraceEvent {
+        ts: ts.to_string(),
+        file: String::new(),
+        prompt: String::new(),
+        intent: String::new(),
+        turn: 0,
+    };
+    ts_hms(Some(&&e))
+}
+
 // ── trace:per-file 修改意图轨迹(自省流程的量化数据源)──
 // 对 transcript JSONL 里每个 Edit/Write/MultiEdit 事件,取其前最近的用户
 // prompt(驱动请求)与 thinking(背后计划),产出"这个文件为什么改、何时改、
@@ -45,11 +83,7 @@ struct TraceEvent {
 }
 
 pub fn trace(path: &str, limit: Option<&str>) -> Result<(), String> {
-    let limit: usize = limit
-        .and_then(|l| l.strip_prefix("--limit "))
-        .or_else(|| limit.filter(|l| l.chars().all(|c| c.is_ascii_digit())))
-        .and_then(|l| l.parse().ok())
-        .unwrap_or(10);
+    let limit: usize = parse_limit(limit).unwrap_or(10);
     let text = std::fs::read_to_string(path).map_err(|e| format!("read {path}: {e}"))?;
 
     let mut events: Vec<TraceEvent> = Vec::new();
@@ -141,9 +175,7 @@ pub fn trace(path: &str, limit: Option<&str>) -> Result<(), String> {
         interrupts
     );
     for (f, evs) in files.iter().take(limit) {
-        let first = evs.first().map(|e| e.ts.as_str()).unwrap_or("");
-        let last = evs.last().map(|e| e.ts.as_str()).unwrap_or("");
-        println!("  {} ×{}  [{}..{}]", shorten(f), evs.len(), &first[11..first.len().min(19)], &last[11..last.len().min(19)]);
+        println!("  {} ×{}  [{}..{}]", shorten(f), evs.len(), ts_hms(evs.first()), ts_hms(evs.last()));
         let mut last_turn = usize::MAX;
         for e in evs.iter() {
             if e.turn != last_turn && !e.prompt.is_empty() {
@@ -208,6 +240,22 @@ fn shorten(p: &str) -> String {
     }
 }
 
+// ISO 时间戳取 HH:MM:SS(2026-12-02T06:46:05… → 06:46:05);非形/缺省 → "-"
+fn ts_hms(e: Option<&&TraceEvent>) -> String {
+    let ts = e.map(|e| e.ts.as_str()).unwrap_or("");
+    // 空或前 11 字符不足 → 非法形
+    if ts.len() < 11 || !ts.as_bytes()[..11].is_ascii() {
+        return "-".into();
+    }
+    let end = ts.len().min(19);
+    let slice = &ts[11..end];
+    if slice.len() == 8 && slice.as_bytes()[2] == b':' && slice.as_bytes()[5] == b':' {
+        slice.to_string()
+    } else {
+        "-".into()
+    }
+}
+
 // ── graph:事实源 → 派生物边表(项目自持 .claude/evo.json)──
 // health:src 比 dst 新 = STALE(改了事实源,派生物没回看)。
 // deps <路径>:反查"改这个文件,哪些面要同步"。
@@ -226,7 +274,7 @@ fn graph(mode: Option<&str>, target: Option<&str>) -> i32 {
             };
             let t = t.replace('\\', "/");
             for (src, dst, why) in &edges {
-                if src.starts_with(&t) || t.starts_with(src.as_str()) {
+                if is_within(&t, src) || is_within(src, &t) {
                     println!("  改 {src} → 回看 {dst}({why})");
                 }
             }
@@ -256,6 +304,13 @@ fn graph(mode: Option<&str>, target: Option<&str>) -> i32 {
 }
 
 type Edge = (String, String, String);
+
+// 路径段边界前缀:dir 是 path 的祖先(或相等)。"src" 不算 "srcX" 的祖先
+fn is_within(path: &str, dir: &str) -> bool {
+    (path == dir)
+        || (path.starts_with(dir)
+            && path.as_bytes().get(dir.len()) == Some(&b'/'))
+}
 
 fn load_edges(cfg: &Path) -> Vec<Edge> {
     let Some(j) = crate::util::read_json(cfg) else { return vec![] };
@@ -339,9 +394,6 @@ fn lint() -> i32 {
         if let Ok(idx) = std::fs::read_to_string(sess_dir.join("INDEX.md")) {
             for row in idx.lines().filter(|l| l.starts_with('|')) {
                 let id = row.split('|').nth(2).map(|s| s.trim().to_string()).unwrap_or_default();
-                if !id.is_empty() && !id.contains('-') == false {
-                    // 形如 UUID 行
-                }
                 if id.chars().next().map(|c| c.is_ascii_hexdigit()).unwrap_or(false) {
                     let f = sess_dir.join(format!("{id}.jsonl"));
                     if !f.is_file() {
@@ -363,13 +415,18 @@ fn lint() -> i32 {
         }
     }
 
-    // 3. memory 指针
+    // 3. memory 指针:](target) 截到首个 ')' 为止,容忍行尾说明文字;http(s) 外链不查
     if let Ok(mem) = std::fs::read_to_string(".claude/memory/MEMORY.md") {
         for line in mem.lines() {
-            if let Some(rest) = line.split("](").nth(1) {
-                let target = rest.trim_end_matches(')');
-                if !target.is_empty() && !Path::new(".claude/memory").join(target).is_file() {
-                    findings.push(format!("memory: MEMORY.md 指针 {target} 不存在"));
+            if let Some(open) = line.find("](") {
+                if let Some(target) = line[open + 2..].split(')').next() {
+                    if !target.is_empty()
+                        && !target.starts_with("http://")
+                        && !target.starts_with("https://")
+                        && !Path::new(".claude/memory").join(target).is_file()
+                    {
+                        findings.push(format!("memory: MEMORY.md 指针 {target} 不存在"));
+                    }
                 }
             }
         }

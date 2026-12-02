@@ -11,6 +11,7 @@ pub mod util;
 
 #[cfg(test)]
 mod tests {
+    use crate::evo::{limit_arg, parse_limit};
     use crate::gitinfo::{parse_branch_header, parse_describe_pub as parse_describe};
     use crate::hookctl::wants_venv;
     use crate::services::version_key;
@@ -59,5 +60,55 @@ mod tests {
         assert!(!wants_venv("uv run pytest"));
         assert!(!wants_venv("pythons --help")); // 词边界:pythons 不匹配 python
         assert!(!wants_venv("ls"));
+    }
+
+    // ── evo trace --limit:两 token / 融合形 / 位置形(判例:两 token 曾被静默忽略)──
+    #[test]
+    fn trace_limit_two_token() {
+        let args: Vec<String> = ["x.jsonl", "--limit", "2"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(limit_arg(&args), Some("2".to_string()));
+        assert_eq!(parse_limit(limit_arg(&args).as_deref()), Some(2));
+    }
+
+    #[test]
+    fn trace_limit_fused() {
+        let args: Vec<String> = ["x.jsonl", "--limit2"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(parse_limit(limit_arg(&args).as_deref()), Some(2));
+    }
+
+    #[test]
+    fn trace_limit_bare_positional() {
+        let args: Vec<String> = ["x.jsonl", "3"].iter().map(|s| s.to_string()).collect();
+        assert_eq!(parse_limit(limit_arg(&args).as_deref()), Some(3));
+    }
+
+    #[test]
+    fn trace_limit_default() {
+        let args: Vec<String> = vec!["x.jsonl".to_string()];
+        assert_eq!(limit_arg(&args), None);
+        assert_eq!(parse_limit(None), None);
+    }
+
+    #[test]
+    fn trace_limit_non_numeric() {
+        assert_eq!(parse_limit(Some("abc")), None);
+        assert_eq!(parse_limit(Some("--limit")), None);
+    }
+
+    #[test]
+    fn ts_hms_shape() {
+        // 非法/缺省时间戳不 panic,回 "-"
+        assert_eq!(crate::evo::ts_hms_for(""), "-");
+        assert_eq!(crate::evo::ts_hms_for("short"), "-");
+        assert_eq!(crate::evo::ts_hms_for("2026-12-02T06:46:05.123Z"), "06:46:05");
+    }
+
+    #[test]
+    fn graph_deps_boundary() {
+        // 裸前缀不误命中:"src" 不是 "srcX" 的祖先
+        assert!(crate::evo::is_within_pub("plugins/config/statusline/src", "plugins/config/statusline/src"));
+        assert!(crate::evo::is_within_pub("plugins/config/statusline/src/evo.rs", "plugins/config/statusline/src"));
+        assert!(!crate::evo::is_within_pub("plugins/config/statusline/srcX", "plugins/config/statusline/src"));
+        assert!(!crate::evo::is_within_pub("plugins/config/statusline/sr", "plugins/config/statusline/src"));
     }
 }

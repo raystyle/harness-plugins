@@ -4,10 +4,12 @@
 #   1. cargo build --release 源码构建(target 钉在 crate 内,repo/缓存两种
 #      部署形产物路径一致;无 cargo 时可用预投放二进制 scripts/bin/harness-call)
 #   2. 部署 bin/harness-call + 渲染入口 + runtimes.json 探测清单
-#   3. settings 接线:statusLine + SessionEnd 归档(裸命令,零本机路径)+
+#   3. settings 接线:statusLine(裸命令,零本机路径)+
 #      项目级记忆归档 + gitignore 会话实体
 # 二进制子命令面:harness-call(渲染)/ hook <name>(bash-fix/bash-hint/
 #   runtime-detect/session-archive)/ evo trace|graph|lint
+# SessionEnd(session-archive)由 plugin.json 插件注册面接管(0.3.4 起),
+# 不再写全局 settings。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 
@@ -38,19 +40,9 @@ else
   exit 1
 fi
 [ -f "$exe" ] || { echo "setup: 构建产物缺失:$exe" >&2; exit 1; }
-# 部署到两处,均直拷(ln 硬链接会被 cp 的"新文件+rename"写法打破,
-# PATH 位指向旧二进制——实测踩过):~/.config/harness-plugins/bin +
-# ~/.local/bin(SessionEnd 裸命令走 PATH 命中后者)。统一无后缀名。
-path_bin="$HOME/.local/bin"
-[ -d "$path_bin" ] || mkdir -p "$path_bin"
+# 部署 ~/.config/harness-plugins/bin(渲染入口走它;hook 由 plugin.json 经
+# hook.sh 解析,预部署位优先)。统一无后缀名。
 cp -f "$exe" "$bin_dir/harness-call"
-if [ "$path_bin" != "$bin_dir" ]; then
-  cp -f "$exe" "$path_bin/harness-call"
-fi
-case ":$PATH:" in
-  *":$path_bin:"*) : ;;
-  *) echo "setup: 注意 $path_bin 不在 PATH——SessionEnd hook 裸命令需要它;请把它加进 shell rc" >&2 ;;
-esac
 
 # ── 2. 部署 runtime 探测清单(随版刷新;local 覆盖件用户自持不动)──
 if [ -f "$plugin_root/runtimes.json" ]; then
@@ -67,32 +59,21 @@ exec "$(dirname "$0")/bin/harness-call"
 EOF
 chmod +x "$deploy_dir/harness-call-render.sh"
 
-# ── 4. settings 接线(保留其余字段;幂等;三平台)──
-# statusline 与 SessionEnd 都指稳定部署位(~/.config/harness-plugins/,三平台
-# 同形),settings 里无本机仓路径——跨机拷贝/同步不破。
+# ── 4. settings 接线(仅 statusline;保留其余字段;幂等)──
+# SessionEnd(session-archive)不再写全局 settings:0.3.4 起由 plugin.json 插件
+# 注册面接管(`bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh session-archive`),
+# 路径跨机恒稳,免 ~/.local/bin PATH 依赖。老版本 setup 写进 settings 的
+# SessionEnd 残留条目在此撤除(幂等)。
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
 cmd="bash $deploy_dir/harness-call-render.sh"
 tmp_file="${settings_file}.tmp.$$"
 printf '%s' "$content" | jq --indent 2 \
   --arg cmd "$cmd" \
-  '. + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 },
-       "hooks": ((.hooks // {}) + {
-         "SessionEnd": [
-           {
-             "hooks": [
-               {
-                 "type": "command",
-                 "command": "harness-call hook session-archive",
-                 "timeout": 10
-               }
-             ]
-           }
-         ]
-       }) }' \
+  'del(.hooks.SessionEnd) + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 } }' \
   > "$tmp_file" && mv "$tmp_file" "$settings_file"
 echo "statusline 已切 harness-call(Rust 单二进制):$cmd"
-echo "SessionEnd 会话归档已注册(全局,直呼 PATH 上的 harness-call;HC_SESSION_ARCHIVE=0 可关)"
+echo "SessionEnd 会话归档 = 插件注册面(plugin.json,0.3.4 起);settings 残留已清"
 
 # ── 5. 项目级记忆归档(autoMemoryDirectory → <项目>/.claude/memory)──
 # 全局设置只能一个路径,记忆跟项目走必须每项目落 settings.local.json;
@@ -117,8 +98,20 @@ else
   echo "记忆归档已配(本项目),跳过"
 fi
 
-# ── 6. 会话归档实体不进 git(gitignore 条目;幂等)──
-if [ -d .git ] && [ -f .gitignore ] && ! grep -qx '.claude/sessions/*.jsonl' .gitignore 2>/dev/null; then
-  printf '\n.claude/sessions/*.jsonl\n' >> .gitignore
-  echo "已加 .gitignore:.claude/sessions/*.jsonl"
+# ── 6. 会话归档实体不进 git(gitignore 条目;幂等 + 去重)──
+# autocrlf 检出的 .gitignore 行尾是 CRLF,直接 grep -qx 匹配不上带 \r 的行
+# (harness-plugins 实抓:同条目重复追加 6 次)。先剥 \r 再查,且清掉历史重复。
+if [ -d .git ] && [ -f .gitignore ]; then
+  if tr -d '\r' < .gitignore | grep -qx '.claude/sessions/\*.jsonl'; then
+    if [ "$(tr -d '\r' < .gitignore | grep -cx '.claude/sessions/\*.jsonl')" -gt 1 ]; then
+      dedup="$(mktemp)"
+      tr -d '\r' < .gitignore | awk 'NR==1 || $0 != prev { print } { prev = $0 }' > "$dedup"
+      printf '%s\n' "$(cat "$dedup")" > .gitignore
+      rm -f "$dedup"
+      echo "已去重 .gitignore 的 sessions 条目"
+    fi
+  else
+    printf '\n.claude/sessions/*.jsonl\n' >> .gitignore
+    echo "已加 .gitignore:.claude/sessions/*.jsonl"
+  fi
 fi
