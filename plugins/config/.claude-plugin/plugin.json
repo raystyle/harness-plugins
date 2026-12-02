@@ -1,7 +1,7 @@
 {
   "name": "config",
-  "version": "0.3.1",
-  "description": "开发环境面合一插件:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + bash-hint 纠偏,由 Rust 单二进制 harness-call 派发,fail-open + 运行日志)+ statusline(状态栏六行 + HOOK 运行态,三平台)+ runtime-detect(SessionStart 环境探测)+ session-archive(会话归档)+ evo 流程(trace/graph/lint 八相循环)+ 五 LSP(typescript/python/rust/go/powershell)",
+  "version": "0.3.2",
+  "description": "开发环境面合一插件:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + bash-hint 纠偏,由 Rust 单二进制 harness-call 派发,fail-open + 运行日志)+ statusline(状态栏六行 + HOOK 运行态,三平台)+ runtime-detect(SessionStart 环境探测)+ session-archive(会话归档)+ 五 LSP(typescript/python/rust/go/powershell) + evo 工具子命令(trace/graph/lint,流程 SKILL 在 dev 插件)",
   "author": {
     "name": "raystyle"
   },
@@ -103,10 +103,14 @@
       "args": [
         "-NoLogo",
         "-NoProfile",
-        "-ExecutionPolicy", "Bypass",
-        "-File", "${PSES_HOME}/Start-EditorServices.ps1",
-        "-HostName", "ClaudeCode",
-        "-HostProfileId", "ClaudeCode.LSP",
+        "-ExecutionPolicy",
+        "Bypass",
+        "-File",
+        "${PSES_HOME}/Start-EditorServices.ps1",
+        "-HostName",
+        "ClaudeCode",
+        "-HostProfileId",
+        "ClaudeCode.LSP",
         "-Stdio"
       ],
       "env": {

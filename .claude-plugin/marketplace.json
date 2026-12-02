@@ -33,7 +33,14 @@
       "name": "config",
       "source": "./plugins/config",
       "description": "开发环境面合一:dev-fix hook(Windows 修复)+ statusline(Rust 单二进制 harness-call)+ runtime-detect + session-archive + evo 八相进化循环 + 五 LSP(typescript/python/rust/go/powershell)",
-      "version": "0.3.1",
+      "version": "0.3.2",
+      "category": "productivity"
+    },
+    {
+      "name": "dev",
+      "source": "./plugins/dev",
+      "description": "开发流程进化:evo 八相循环 SKILL(自省/先例/差距/图依赖换新/遥测),工具骑 harness-call,检索骑 gh-mcp",
+      "version": "0.1.0",
       "category": "productivity"
     }
   ]
