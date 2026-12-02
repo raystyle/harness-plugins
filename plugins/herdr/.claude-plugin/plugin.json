@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "herdr",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
   "author": {
     "name": "raystyle"

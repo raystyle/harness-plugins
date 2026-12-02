@@ -18,29 +18,33 @@ description: Eight-phase evolution loop that renews a whole project's code and d
 
 入口:用户指令 / 遥测告警 / 自省产出的差距。需求要带验收形态(⑧ 用什么证明满足)。
 
-## ② 自省(数据面)
+## ② 自省(需求理解 + 两线交叉)
 
-历史对话两条检索路径:项目归档(`.claude/sessions/*.jsonl`)用 `harness-call evo trace`;跨会话/已结束请求检索用 **ctxs**(share 原语:`ctxs ls` / `ctxs search` 跨请求全文搜)。
+先理解需求本身(用户要什么、验收形态是什么),再对两线历史交叉分析——**意图线**解释"为什么改",**事实线**解释"改成了什么样",对照出偏差与病灶。
+
+**意图线(对话历史)**:项目归档(`.claude/sessions/*.jsonl`)用 `harness-call evo trace` 看每文件意图轨迹;跨会话用 **ctxs**(`ctxs search "<需求关键词>"`)找历史裁定与反复踩坑。
 
 ```bash
 harness-call evo trace .claude/sessions/<id>.jsonl --limit 10
 ctxs search "<需求关键词>"          # 跨会话找历史裁定/反复踩坑
 ```
 
-四组数(文件/事件/prompt/中断)+ 每文件意图轨迹。五类信号:
+**事实线(代码修改历史)**:对需求涉及的路径跑 `git log --oneline --follow <路径>`(改了几轮、每轮解决什么、哪些在反复修补)。同文件 ≥3 轮修补 = 结构问题信号,不是继续打补丁的许可。
+
+**交叉分析产出**(进 ④ 对比的输入):
 
 | 信号 | 数据特征 | 裁定去向 |
 |---|---|---|
-| 重复指令 | 同意图 prompt ≥2 次 | rule/lint(我第一次没做对) |
+| 重复指令 | 同意图 prompt ≥2 次 | rule/lint(第一次没做对) |
 | 术语纠正 | "不要 X 应该 Y" | **受控词表 review**(见下) |
 | 边界裁定 | 目录归属/什么不是什么 | ADR + graph 边 |
-| 卡壳重试 | 同文件同意图编辑 ≥3 次 | skill 流程(批量收集) |
+| 反复修补 | 同文件同意图编辑 ≥3 次 / git 同文件连续 fix | 结构重构(进 ④) |
 | 中断集群 | 时段中断密度高 | 方向性:记候选,下次自省对照 |
 
 **受控词表 review**(术语纠正信号的晋级路径,每轮 evo 跑):
 
 1. ②自省收集全部术语纠正信号(ctxs search "不要/应该/写错" + 本轮会话)
-2. 每条裁定:进词表 / 黑话豁免(『骑』类口语不进正式文档)/ 一次性事件(不改)
+2. 每条裁定:进词表 / 黑话豁免(口语不进正式文档)/ 一次性事件(不改)
 3. **ASCII 术语** → `.rumdl.toml` `[MD044] names`(rumdl 结构门禁之外的受控面,
    大小写/品牌名纠正,autofix)
 4. **中文术语** → `prh.yml` 候选表(textlint-rule-prh,YAML 映射 `expected ← patterns`,
@@ -49,16 +53,24 @@ ctxs search "<需求关键词>"          # 跨会话找历史裁定/反复踩坑
 
 记忆面:`.claude/memory/` 判例跨会话 corroborations 累积。历史包袱同轮点名——**换新不护旧**。
 
-## ③ 研究(证据面)
+## ③ 研究(业界最优对标)
 
-gh-mcp 七工具(MCP `plugin:context:gh-mcp`)按需求域搜:
+由**需求 + ②的自省结论**驱动,不是泛搜:自省发现的每个具体问题转成检索锚点,去找"这个问题业界做得最好的是谁"。
 
-- 代码先例:`search_code` + `get_file_contents`
-- 上游/活跃度:`search_repositories` + 仓库树
-- 踩坑记录:`search_issues` + `get_issue`(负先例 = 别走这条路)
-- 演进史:`search_pull_requests` + `get_pull_request`
+**选对标物的次序**:官方/第一方出品 > 同域高星且活跃 > 标准实现;**工具与库优先于自研代码,代码片段优先于文字描述**——能引用依赖就不抄形,能抄标准形就不自创。
 
-本地先例:`.reference/` 或本机 `D:/repos/` 实现仓直读。**先例优先于自创**。
+gh-mcp 四层证据,每层回答一个问题:
+
+| 层 | 工具 | 回答什么 |
+|---|---|---|
+| 项目层 | `search_repositories` | 这个领域做得最好的项目是谁(stars/活跃度/官方出品) |
+| 实现层 | `search_code` + `get_file_contents` | 它的这套功能具体怎么写(抄标准形,注明出处) |
+| 演进层 | `search_pull_requests` + `get_pull_request` | 这功能怎么改到今天这样(对照我们的演进差距) |
+| 踩坑层 | `search_issues` + `get_issue` | 它避开了什么(负先例 = 别走这条路) |
+
+深度分析单个大仓用 `graph_build`/`graph_query`(知识图查调用链,比逐文件读高效)。
+
+本地先例:`.reference/` 或本机实现仓直读。**先例优先于自创**。
 
 ## ④ 对比
 
