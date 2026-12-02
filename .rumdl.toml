@@ -1,68 +1,14 @@
-# Markdown 薄门禁(rumdl):中文排版惯例对齐,宽进严出
-# markdown-lsp(rumdl server)负责文档结构 + 术语 LINT 清理:
+# Markdown 结构门禁(rumdl):专注格式是否符合技术文档/项目文档标准
+# 结构规则全开(91 规则默认),豁免仅中文排版与 SKILL 形态:
 # - MD013 关:中文行宽不适用 80 列
 # - MD041 关:SKILL.md 带 YAML frontmatter,正文从二级标题起是常态
-# - MD044 术语受控:产品/技术名规范大小写(叙述面)。LSP 配置键等
-#   技术面小写不算违例——违例时 inline 豁免(rumdl-disable-next-line)或调表
-# 词表来源:各仓文档实勘 + herdr-ccoe 自省账的术语纠正信号
+# - MD024 siblings_only:允许不同章节同名标题
+# - MD033 关:技术文档允许内联 HTML(图标/锚点)
+# - MD060 关:紧凑表格分隔线(|---|)是本仓惯例
+# 术语面(MD044)不归 rumdl:受控词表 review 进 evo 流程
+# (②自省收集纠正信号 → 晋级词表;ASCII 词 rumdl 仍可服务,中文走 textlint 道)
 [global]
-disable = ["MD013", "MD041"]
+disable = ["MD013", "MD041", "MD033", "MD060"]
 
-[MD044]
-names = [
-    # 本生态产品名(强受控)
-    "Claude Code",
-    "herdr",
-    "herdr-core",
-    "herdr-app",
-    "herdr-ccoe",
-    "herdr-chat",
-    "agent-primitives",
-    "harness-plugins",
-    "harness-call",
-    "gh-mcp",
-    "pve-mcp",
-    "mcp2cli",
-    "openobserve",
-    "OpenObserve",
-    "ohmymcp",
-    "vulnforge",
-    "tailcat",
-    "ohmyenv",
-    # 数据/遥测栈
-    "ClickHouse",
-    "chdb",
-    "OpenTelemetry",
-    "OTel",
-    # 语言/运行时
-    "Rust",
-    "Go",
-    "Python",
-    "TypeScript",
-    "PowerShell",
-    "Node.js",
-    "Zig",
-    # 工具链
-    "Git",
-    "GitHub",
-    "Docker",
-    "rustup",
-    "gopls",
-    "rust-analyzer",
-    "PSES",
-    "rumdl",
-    "fnm",
-    "uv",
-    "pnpm",
-    "Neovim",
-    "VS Code",
-    "Ghostty",
-    "Tailscale",
-    # 平台
-    "Windows",
-    "macOS",
-    "Linux",
-    "MSVC",
-    "MSYS",
-    "Git Bash",
-]
+[MD024]
+siblings_only = true
