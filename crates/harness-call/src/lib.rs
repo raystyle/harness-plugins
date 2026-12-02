@@ -1,5 +1,6 @@
 // 单元测试面(harness-call 二进制 crate,test 目标挂 lib 壳):
 // describe 解析 / 版本号语义排序 / branch 头解析 三个纯函数把门。
+pub mod adr;
 pub mod evo;
 pub mod gitinfo;
 pub mod hookctl;

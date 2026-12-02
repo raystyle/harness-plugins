@@ -26,6 +26,10 @@ fn main() {
             let name = args.get(1).cloned().unwrap_or_default();
             std::process::exit(hookctl::run(&name));
         }
+        Some("adr") => {
+            args.remove(0);
+            std::process::exit(harness_call::adr::run(&args));
+        }
         Some("evo") => {
             args.remove(0);
             std::process::exit(harness_call::evo::run(&args));
