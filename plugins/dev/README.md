@@ -1,24 +1,18 @@
-# dev — 开发流程进化插件
+# dev — openobserve 遥测专精插件
 
-两个 skill,覆盖"怎么进化"与"怎么观测":
+单 skill(telemetry)+ 自持 openobserve 远程 MCP,专注生产环境可观测性。
+
+## skill
 
 | skill | 用途 |
 |---|---|
-| evo | 七相进化循环:理解需求 → 自省两线交叉(对话历史意图 + git 修改历史)→ 对标业界最优 → 差距对比 → 图依赖换新(改进·扫描·测试·验收)|
-| telemetry | 生产环境遥测分析改进:OTel SDK 埋点 → 线上真实流量查询定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
+| openobserve | 生产环境遥测接入与分析:OTel SDK 埋点部署(各语言 + 环境变量接线)→ openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 
-## 依赖面
+## 自持远程 MCP(openobserve)
 
-evo 不自带工具,依赖两个兄弟插件:
+`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(`.mcp.json` 注册,私有网络部署,连接变量见 telemetry skill)。
 
-- 工具:`harness-call evo trace/graph/lint`(config 插件的 Rust 单二进制)+ git(事实线)
-- 研究:gh-mcp 检索工具与 graph 知识图(context 插件)
-- 遥测:本插件自持 openobserve 远程 MCP(`.mcp.json`,SearchSQL / GetLatestTraces / StreamList / StreamSchema);埋点与查询指导见 telemetry skill
+## 边界
 
-## 触发时机
-
-- 用户说"evo 一轮 / 进化这个项目 / 全换新"
-- 重大需求落地后
-- 周期性体系升级 / 遥测告警
-
-流程细节见 [SKILL.md](skills/evo/SKILL.md)。
+- evo 循环工具(`harness-call evo trace/graph/lint`)在 config 插件的 harness-call 二进制内,各项目自持 `.claude/evo.json` 使用;流程面不在本插件
+- GitHub 检索与对话历史在 context 插件

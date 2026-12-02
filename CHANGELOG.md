@@ -40,6 +40,8 @@
 
 ## dev
 
+- **0.3.1** — skill 更名 telemetry → openobserve(与插件定位同名)
+- **0.3.0** — 裁定收敛:evo/clean skill 删除,遥测专精(OTel SDK 部署 + openobserve MCP 使用);evo 工具保留在 config 的 harness-call,项目自持 evo.json
 - **0.2.3** — 自持 openobserve 远程 MCP(遥测查询面归 dev)
 - **0.2.1** — telemetry 定位修正:生产环境遥测分析改进(线上真实流量 → 修复清单 → 同形查询验证回落),非开发期基准
 - **0.2.0** — telemetry 独立成 skill(埋点/查询/分析,对齐 openobserve/claude-code-plugin 范式);evo 删 ⑨遥测相,八相 → 七相

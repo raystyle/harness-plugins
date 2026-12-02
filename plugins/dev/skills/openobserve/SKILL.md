@@ -1,9 +1,9 @@
 ---
-name: telemetry
+name: openobserve
 description: Production telemetry for improving a running project — instrument it with the OTel SDK, ship logs/metrics/traces to OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes. Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (that is evo phase 8's local baseline run) or for the evo loop itself.
 ---
 
-# telemetry — 生产环境遥测分析与改进(OpenObserve)
+# openobserve — 生产环境遥测接入与分析
 
 用**真实流量数据**驱动项目改进:项目跑在生产(或类生产的真实负载)后,接入遥测 → 查询线上行为 → 定位慢路径、错误热点、性能回退 → 产出修复清单。定位是生产环境分析改进,不是开发期基准测试(那归 evo ⑧ 本地实跑)。
 

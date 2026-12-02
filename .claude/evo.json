@@ -12,19 +12,9 @@
       "why": "二进制入口/子命令变,部署脚本回看"
     },
     {
-      "src": "plugins/dev/skills/evo/SKILL.md",
-      "dst": "README.md",
-      "why": "evo 流程面变,README 技能表同步"
-    },
-    {
       "src": "plugins/config/.claude-plugin/plugin.json",
       "dst": "plugins/config/README.md",
       "why": "hook 注册面/LSP 清单/版本变,插件 README 同步"
-    },
-    {
-      "src": "plugins/dev/skills/telemetry/SKILL.md",
-      "dst": "plugins/dev/README.md",
-      "why": "telemetry 流程面变,dev README 同步"
     },
     {
       "src": ".claude/evo.json",

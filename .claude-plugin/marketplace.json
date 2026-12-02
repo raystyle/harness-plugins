@@ -4,9 +4,9 @@
   "owner": {
     "name": "raystyle"
   },
-  "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 七相进化循环 + telemetry 遥测)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
+  "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 七相进化循环 + telemetry 遥测)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
+    "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
   },
   "plugins": [
     {
@@ -40,8 +40,8 @@
     {
       "name": "dev",
       "source": "./plugins/dev",
-      "description": "开发流程进化双 skill:evo 七相进化循环(自省两线交叉,按自省结论对标业界最优,图依赖换新)与 telemetry(生产环境遥测分析改进:OTel SDK 埋点 → 线上真实流量查询定位慢路径/错误热点/性能回退 → 修复清单进开发流程)。自持远程 MCP openobserve(遥测查询);工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp。",
-      "version": "0.2.3",
+      "description": "openobserve 遥测专精:单 skill openobserve(OTel SDK 埋点部署 → openobserve 自持远程 MCP 查询 → 线上真实流量分析定位慢路径/错误热点/性能回退 → 修复清单)+ 自持 openobserve MCP。evo 循环工具(trace/graph/lint)在 config 插件 harness-call,各项目自持 .claude/evo.json 使用。",
+      "version": "0.3.1",
       "category": "productivity"
     }
   ]

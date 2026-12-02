@@ -61,4 +61,4 @@ graph 三件套(对单仓做深度分析时用,与七检索工具同 server):`gr
 | `GH_MCP_HOST` | 100.64.0.4 | gh-mcp 服务地址 |
 | `GH_MCP_BEARER_TOKEN` | — | 预共享 token,与服务端 `GH_MCP_BEARER_TOKEN` 同值 |
 
-遥测写入与查询(OTel SDK → OTLP → openobserve SQL)见 [dev 插件 telemetry skill](../dev/skills/telemetry/SKILL.md)。
+遥测写入与查询(OTel SDK → OTLP → openobserve SQL)见 [dev 插件 telemetry skill](../dev/skills/openobserve/SKILL.md)。
