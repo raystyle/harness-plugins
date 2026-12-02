@@ -36,16 +36,23 @@ fn lint() -> i32 {
     }
 
     // 2. sessions INDEX ↔ jsonl 对账
+    // INDEX.md 进 git、jsonl 实体不进(gitignore 判例)——CI 上实体必然缺位,
+    // 此时"INDEX 行无 jsonl"降为提示不计红;只有本机实体齐全时才把门。
     let sess_dir = Path::new(".claude/sessions");
     if sess_dir.is_dir() {
         let mut indexed: Vec<String> = Vec::new();
+        let mut has_any_jsonl = false;
         if let Ok(idx) = std::fs::read_to_string(sess_dir.join("INDEX.md")) {
             for row in idx.lines().filter(|l| l.starts_with('|')) {
                 let id = row.split('|').nth(2).map(|s| s.trim().to_string()).unwrap_or_default();
                 if id.chars().next().map(|c| c.is_ascii_hexdigit()).unwrap_or(false) {
                     let f = sess_dir.join(format!("{id}.jsonl"));
-                    if !f.is_file() {
-                        findings.push(format!("sessions: INDEX 行 {id} 无对应 jsonl"));
+                    if f.is_file() {
+                        has_any_jsonl = true;
+                    } else if has_any_jsonl {
+                        findings.push(format!("sessions: INDEX 行 {id} 无对应 jsonl(本机有实体时才把门)"));
+                    } else {
+                        eprintln!("  note: INDEX 行 {id} 的 jsonl 不在本仓(gitignore 实体,正常)");
                     }
                     indexed.push(id);
                 }
