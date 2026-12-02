@@ -47,6 +47,7 @@
 
 ## dev
 
+- **0.3.11** — tlm 查询节补工具优先级表(SearchSQL traces bug 实抓,GetLatestTraces/StreamSchema 优先);自省轮晋级纪律「自己的工具自己走」进 CLAUDE.md(3 corroborations)
 - **0.3.10** — tlm skill 实弹验证:补 harness-call 内建遥测节(零 SDK 接入面)+ ingest 校验节(curl 直查形,µs 窗口,retention 坑);evals +1(验证遥测已发上去)
 - **0.3.9** — 遥测 skill 更名 openobserve → tlm(telemetry 缩写)
 - **0.3.8** — 五 skill 补 evals/evals.json(官方 skill-creator 范式:每 skill 2-3 条真实触发 prompt + 期望行为;能力矩阵先例对照主吸收项)

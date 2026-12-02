@@ -42,7 +42,17 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 ## ② 分析(线上真实流量查询)
 
-查询工具来自本插件(dev)自持的 openobserve 远程 MCP(`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 字段优先于自动探测),再写 SQL——不猜字段名是查询成功率的第一保障。
+查询工具来自本插件(dev)自持的 openobserve 远程 MCP。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
+
+**工具优先级**(实测:当前 server 版 SearchSQL 对 traces 流报 "stream not found",type 参数透传缺失;GetLatestTraces/StreamSchema 正常):
+
+| 查什么 | 首选 | 备注 |
+|---|---|---|
+| 最近 span 列表 | `GetLatestTraces`(filter `service_name='...'`) | 窗口 µs |
+| 字段/类型 | `StreamSchema`(type: traces) | schema-first 第一步 |
+| SQL 聚合(logs 流) | `SearchSQL` | logs 正常;traces 有上述 bug,降级用 GetLatestTraces + 直查 |
+
+降级道(curl REST 直查)与判据见「验证已发上去」节——降级要写明正道与原因。
 
 验证式写作:写完先小窗口小 `size` 跑一遍(`start_time`/`end_time` 微秒时间戳,不在 SQL 里写时间谓词),报错读信息修,同错两现或三试不过就停下带错误给用户。
 
