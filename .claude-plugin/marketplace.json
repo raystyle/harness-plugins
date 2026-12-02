@@ -4,44 +4,44 @@
   "owner": {
     "name": "raystyle"
   },
-  "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具 + 遥测查询 openobserve)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + runtime-detect + session-archive + 六 LSP + evo 工具)、dev(evo 八相进化循环)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)",
+  "description": "herdr 生态 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
   "metadata": {
-    "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具 + 遥测查询 openobserve)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + runtime-detect + session-archive + 六 LSP + evo 工具)、dev(evo 八相进化循环)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)"
+    "description": "herdr 生态 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
   },
   "plugins": [
     {
       "name": "share",
       "source": "./plugins/share",
-      "description": "搬运四域插件:files(文件)/ streams(持久流)/ pipes(实时字节)/ ports(端口映射),薄壳 skill 指 agent-primitives 五入口 CLI",
-      "version": "0.1.0",
+      "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
+      "version": "0.1.1",
       "category": "productivity"
     },
     {
       "name": "context",
       "source": "./plugins/context",
-      "description": "上下文检索:ctxs skill(对话历史)+ 远程 MCP 双子:gh-mcp(只读 GitHub 检索)+ openobserve(遥测分析)",
-      "version": "0.3.0",
+      "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ 两个远程 MCP——gh-mcp(只读 GitHub 检索七工具)与 openobserve(遥测查询)。",
+      "version": "0.3.1",
       "category": "productivity"
     },
     {
       "name": "herdr",
       "source": "./plugins/herdr",
-      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面),官方原文逐字;另含 views-dev(views mod 开发与安装规范,可关闭的工作台 pane,配套检测/部署脚本)",
-      "version": "0.2.0",
+      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
+      "version": "0.2.1",
       "category": "productivity"
     },
     {
       "name": "config",
       "source": "./plugins/config",
-      "description": "开发环境面合一:dev-fix hook(Windows 修复)+ statusline(Rust 单二进制 harness-call)+ runtime-detect + session-archive + evo 工具 + 六 LSP(typescript/python/rust/go/powershell/markdown)",
-      "version": "0.3.4",
+      "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
+      "version": "0.3.5",
       "category": "productivity"
     },
     {
       "name": "dev",
       "source": "./plugins/dev",
-      "description": "开发流程进化:evo 八相循环 SKILL(自省/先例/差距/图依赖换新/遥测),工具骑 harness-call,检索骑 gh-mcp",
-      "version": "0.1.0",
+      "description": "evo 八相进化循环 SKILL:自省历史(ctxs/sessions)→ gh-mcp 先例检索 → 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call,检索来自 context 的 gh-mcp。",
+      "version": "0.1.1",
       "category": "productivity"
     }
   ]

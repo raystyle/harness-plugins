@@ -59,5 +59,5 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 ## 故障排查
 
 - **状态栏不显示 / HOOK 行全灰**:setup 未跑或二进制缺失,重跑 setup
-- **会话不归档**:确认插件已升到 0.3.4+(SessionEnd 由 plugin.json 注册);`HC_SESSION_ARCHIVE=0` 为显式关闭
+- **会话不归档**:确认插件版本 ≥0.3.4(SessionEnd 由 plugin.json 注册);`HC_SESSION_ARCHIVE=0` 为显式关闭
 - **runtime-detect 版本过期**:6h 缓存,删 `~/.config/harness-plugins/state/version-<cmd>.json` 强制重探

@@ -1,15 +1,9 @@
 ---
 name: views-dev
-description: >-
-  views mod 开发与安装规范(herdr-app 数据面板,任意项目自持):命名防撞、
-  数据道/视图道标准形、调试闭环、安装卸载、三条铁律。
-  Use when 任何项目要开发/安装/卸载自己的 views mod(数据面板、拓扑视图、
-  资源矩阵),或 views mod 渲染出错、数据断链排查时。
-  触发词:views、views mod、数据面板、面板开发、mod 开发、mod 安装。
-  不要用于 herdr-app 布局结构调试(走 herdr-app --skill)或 mods 目录写状态。
+description: Develop, install, and uninstall views mods (herdr-app data panels owned by any project) — naming collision rules, data/view layer standard forms, debug loop, and the four iron rules learned from real incidents. Use this skill whenever the user wants to build, install, or remove a views mod (数据面板、拓扑视图、资源矩阵) for any project, or when a views mod renders incorrectly or its data link breaks. Do not use for herdr-app layout-structure debugging (use herdr-app --skill) or for writing state into the mods directory.
 ---
 
-# views-dev:views mod 开发与安装(任意项目)
+# views-dev — views mod 开发与安装(任意项目)
 
 views mod = herdr-app 布局里挂载的数据面板(QuickJS + gpui-kit)。mod 安装位全局唯一(`~/.config/herdr-app/mods/`),跨项目共享——**本项目自持开发,装进全局位用**。
 

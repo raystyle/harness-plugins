@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "dev",
-  "version": "0.1.0",
-  "description": "开发流程进化插件:evo 八相进化循环 SKILL(需求→自省→研究→对比→改进·扫描·测试·验收图依赖→遥测回流)。工具面骑 config 插件的 harness-call 二进制(evo trace/graph/lint 子命令),先例研究骑 context 插件的 gh-mcp,遥测骑 openobserve",
+  "version": "0.1.1",
+  "description": "evo 八相进化循环 SKILL:自省历史(ctxs/sessions)→ gh-mcp 先例检索 → 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call,检索来自 context 的 gh-mcp。",
   "author": {
     "name": "raystyle"
   },

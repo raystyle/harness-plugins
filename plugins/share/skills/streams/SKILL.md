@@ -1,20 +1,45 @@
 ---
 name: streams
-description: >-
-  流域原语:增量消息。裸 ls 列房间、ls <流> 读流(-f 活跟随)、room 进房间说话、
-  dm 私信、append 追加一行、send 先入流再叫人。
-  Use when: post a receipt, broadcast, dm, replay a stream, room list, 回执、
-  广播、私信、房间、大厅、留痕、读流、房间清单。
-  不要用于搬运文件本体(files)、实时字节(pipes)或已退役的 rooms 与 tasks 子面
-  (裸 ls 即清单)。
+description: Post and replay incremental messages in persistent streams. Lists rooms, reads a stream with live follow, posts to a room, sends a DM, appends a line, or posts a receipt and notifies the recipient in one step. Use when the user says 回执、广播、私信、留痕、读流、房间清单、post a receipt、broadcast、dm、replay a stream. Do not use for file payloads (use files), live bytes (use pipes), or the retired rooms/tasks subcommands (bare ls is the list).
 ---
 
-# streams 流域(agent-primitives 五入口)
+# streams — 流域(agent-primitives 五入口)
 
-- 裸 `ls` = 房间清单(fleet 为回执主频道);`ls [流名] [--from <seq>|--resume] [-n N] [-f]` 读流,`-f` 活跟随(Ctrl+C 退 130);默认尾读 100 行(`-n N` 调,全量 `--from 0`);cursor 机内不共享,换机从 0 起
-- `room <房名>` 读房(-f 活跟随)/ `room <房名> <消息>` 说房 / `room <房名> <消息> --file <文件> [--lines N:M]` 带日志切片;`dm <对方别名> <消息>` 私信(流名按双别名排序自动定,避免双开劈叉)
-- `append <流> <一行>` 追加可回放行(stdin 管道形:cat x | streams append <流>,不加 host 前缀,append 自动加 `<host>|`);`send <id> <流> <消息> [--force]` = 先入流再叫人(留痕加知会一道;`--force` 跳门控强投)
-- 礼仪(IM 映射):一行一事带端名前缀(勿手写裸追加);append-only 不撤回,更正 = 追加新行注明;大内容走 files 上键流里放键引用;频道不做请求应答
-- 示例:`streams ls`;`streams room fleet 回执-批X完成`;`streams dm node-b-agent-1 私信验证`;`cat build.log | streams append room/build`
-- 已退役(调用回 usage 退 2 指新道):rooms 动词(清单即裸 ls)、tasks 子面(2026-11-16);批 180 起 agents/desks/machines 三域退役,消息与读屏归 hc 原生面
-- 旗标全集以 `streams --llms` 为准
+增量消息:留痕、广播、私信、回放。append-only,不撤回。
+
+## 命令
+
+```bash
+streams ls                       # 房间清单(fleet 为回执主频道)
+streams ls [流名] [--from <seq>|--resume] [-n N] [-f]
+                                 # 读流;-f 活跟随(Ctrl+C 退 130);
+                                 # 默认尾读 100 行,全量 --from 0;
+                                 # cursor 机内不共享,换机从 0 起
+streams room <房名>              # 读房(-f 活跟随)
+streams room <房名> <消息>       # 说房
+streams room <房名> <消息> --file <文件> [--lines N:M]   # 带日志切片
+streams dm <对方别名> <消息>     # 私信(流名按双别名排序自动定,避免双开劈叉)
+streams append <流> <一行>       # 追加可回放行;stdin 形:cat x | streams append <流>
+streams send <id> <流> <消息> [--force]
+                                 # 先入流再叫人(留痕 + 知会一道;--force 跳门控)
+```
+
+## 使用约定(IM 映射)
+
+- 一行一事,带端名前缀(勿手写裸追加;append 自动加 `<host>|`)
+- append-only 不撤回,更正 = 追加新行注明
+- 大内容走 files 上键,流里放键引用;频道不做请求应答
+
+## 示例
+
+```bash
+streams ls
+streams room fleet 回执-批X完成
+streams dm node-b-agent-1 私信验证
+cat build.log | streams append room/build
+```
+
+## 边界
+
+- rooms 动词与 tasks 子面已退役(调用回 usage 指新道);批 180 起 agents/desks/machines 三域退役,消息与读屏归 hc 原生面
+- 旗标全集以 `streams --llms` 为准(真源在 agent-primitives 仓)

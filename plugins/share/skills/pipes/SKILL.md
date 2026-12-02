@@ -1,17 +1,31 @@
 ---
 name: pipes
-description: >-
-  实时字节域原语:管道收发与转发。ls 列管道面,start 起收听管道常驻至
-  close,close 停管道,send 连对方管道 stdin 字节直通。
-  Use when: pipe, byte stream, live bytes, 管道、字节流、实时字节、
-  转发日志流、连管道。
-  不要用于留痕知会(走 streams send)或写完的文件(走 files)。
+description: Send and forward live bytes between machines through listening pipes. Lists pipes, starts a listening pipe that stays resident until closed, stops one, or connects to a remote pipe's stdin and streams bytes through. Use when the user says 管道、字节流、实时字节、转发日志流、连管道、pipe、byte stream、live bytes. Do not use for recorded notifications (use streams send) or finished files (use files).
 ---
 
-# pipes 实时字节域(agent-primitives 五入口)
+# pipes — 实时字节域(agent-primitives 五入口)
 
-- `ls [host]`(管道面清单);`start`(起收听管道,常驻至 close;原 open 更名);`close <地址或pid>`(杀进程收档广播);`send <addr>`(连对方管道,stdin 直通:字节写,非消息留痕)
-- 语义澄清(2026-11-18):send = 字节写;留痕知会道归 `streams send`,不在本域
-- 典型形:`cat x.log | pipes send tcADDR`(把本地日志字节流灌进对方管道);`pipes start` 起本机收听
-- 沿革:carry 域退役(2026-11-16);pipes 直入五入口(2026-11-18,原 carry 域显式道)
-- 旗标全集以 `pipes --llms` 为准
+管道收发与转发:把本地进程的输出字节流实时灌进对方管道。
+
+## 命令
+
+```bash
+pipes ls [host]                 # 管道面清单
+pipes start                     # 起本机收听管道,常驻至 close
+pipes close <地址或pid>          # 杀进程收档广播
+pipes send <addr>               # 连对方管道,stdin 字节直通
+```
+
+`send` = 字节写;留痕知会不在本域(归 `streams send`)。
+
+## 示例
+
+```bash
+cat x.log | pipes send tcADDR   # 本地日志字节流灌进对方管道
+pipes start                     # 起本机收听
+```
+
+## 边界
+
+- carry 域已退役;pipes 直入五入口
+- 旗标全集以 `pipes --llms` 为准(真源在 agent-primitives 仓)

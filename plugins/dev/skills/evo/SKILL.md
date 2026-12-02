@@ -1,6 +1,6 @@
 ---
 name: evo
-description: 八相进化循环:需求驱动的全项目代码与文档换新。自省历史对话与记忆(ctxs+sessions)→ gh-mcp 检索先例 → 对比差距 → 改进·扫描·测试·验收(图依赖,改一处对齐全部代码/测试/文档)→ 遥测(openobserve)回流。当用户说"evo 一轮/进化这个项目/全换新"、重大需求落地后、或周期性体系升级时使用。
+description: Eight-phase evolution loop that renews a whole project's code and docs from a single requirement. Reflects on session history and memory (ctxs + sessions), researches industry precedents via gh-mcp, converts gaps into a fix list, then improves, scans, tests, and accepts as one dependency graph — any change drags its code, tests, and docs into the same round. Telemetry flows back into the next loop. Use when the user says "evo 一轮"、"进化这个项目"、"全换新", after a major requirement lands, or for periodic system upgrades.
 ---
 
 # evo — 八相进化循环
@@ -8,15 +8,8 @@ description: 八相进化循环:需求驱动的全项目代码与文档换新。
 需求进 → 闭环出。一轮 evo = 把"需求 + 历史包袱 + 业界先例"全部喂进去,吐出"验证过、清理过、遥测可观测"的新状态。业界对齐:PDCA 循环 + SRE postmortem + 先例驱动开发 + Well-Architected 差距审查。
 
 ```text
-┌───────────────────────────────────────────────────────────┐
-│ ①需求 → ②自省 → ③研究 → ④对比                              │
-│         sessions/memory  gh-mcp 先例  差距清单(吸收/改进)    │
-│              ↓                                            │
-│  ⑤改进 ⇄ ⑥扫描 ⇄ ⑦测试 ⇄ ⑧验收   ← 图依赖,非线性流水线      │
-│  ── 四相咬合成图:改一处 → 代码/测试/文档全部连带对齐 ──        │
-│                                                            │
-│  ⑨遥测(OpenObserve)── 数据回流 → 下一轮 ②自省               │
-└───────────────────────────────────────────────────────────┘
+①需求 → ②自省 → ③研究 → ④对比 → ⑤改进 ⇄ ⑥扫描 ⇄ ⑦测试 ⇄ ⑧验收
+                                       ⑨遥测回流 → 下一轮②自省
 ```
 
 **核心机制:⑤⑥⑦⑧ 是图,不是流水线。** 改动一处(`harness-call evo graph deps <路径>` 反查),所有受影响的代码、测试、文档必须在同一轮对齐——graph health 全绿(STALE=0)才允许验收。不是"改完代码再补文档",而是图上每条边都闭合。

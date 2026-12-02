@@ -1,6 +1,16 @@
-# harness-plugins — herdr 生态 harness 插件市场
+# harness-plugins — Claude Code 插件市场(herdr 生态)
 
-> 一句话定位:Claude Code 插件市场仓 + Rust CLI 同仓 monorepo,接替 project-evo 的生态位。五插件:share(搬运四域)、context(对话历史 + 远程 MCP 双子 gh-mcp/openobserve)、herdr(官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + 六 LSP)、dev(evo 八相进化循环)。原语命令 = [raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes);GitHub 检索 = [raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(uv 工具 `gh-mcp`,七只读工具)。
+harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:五个插件覆盖多机协作、上下文检索、终端编排、开发环境与流程进化,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
+
+| 插件 | 能力 |
+|------|------|
+| share | 多机协作四域原语:文件交付 / 持久流消息 / 实时字节管道 / 端口映射 |
+| context | 对话历史检索(ctxs)+ 只读 GitHub 检索(gh-mcp)+ 遥测查询(openobserve) |
+| herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
+| config | statusline 状态栏 + 修复类 hook + 环境探测 + 会话归档 + 六 LSP + evo 工具(Rust 单二进制 harness-call) |
+| dev | evo 八相进化循环(需求驱动的全项目代码与文档换新) |
+
+上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(七只读检索工具,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
 
 ## 安装
 
@@ -28,11 +38,11 @@
 
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
-| [share](plugins/share/README.md) | 0.1.0 | 搬运四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.3.0 | 对话历史 ctxs + 远程 MCP 双子 gh-mcp / openobserve | [README](plugins/context/README.md) |
-| [herdr](plugins/herdr/README.md) | 0.2.0 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.3.4 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.1.0 | evo 八相进化循环 SKILL | [README](plugins/dev/README.md) |
+| [share](plugins/share/README.md) | 0.1.1 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
+| [context](plugins/context/README.md) | 0.3.1 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
+| [herdr](plugins/herdr/README.md) | 0.2.1 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
+| [config](plugins/config/README.md) | 0.3.5 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
+| [dev](plugins/dev/README.md) | 0.1.1 | evo 八相进化循环 SKILL | [README](plugins/dev/README.md) |
 
 能力面汇总:
 
@@ -61,7 +71,7 @@ LICENSE                           MIT
 plugins/<插件>/README.md          每插件自持文档
 plugins/share/skills/             files / streams / pipes / ports
 plugins/context/skills/           ctxs
-plugins/context/.mcp.json         远程 MCP 双子:gh-mcp(Bearer)+ openobserve(OTel)
+plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)+ openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
 plugins/dev/skills/evo/           evo 八相进化循环 SKILL
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)

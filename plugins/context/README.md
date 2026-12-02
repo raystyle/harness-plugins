@@ -1,12 +1,12 @@
 # context — 上下文检索插件
 
-对话历史(ctxs skill)+ 远程 MCP 双子:gh-mcp(只读 GitHub 检索七工具)+ openobserve(遥测查询)。
+对话历史(ctxs skill)+ 两个远程 MCP:gh-mcp(只读 GitHub 检索七工具)+ openobserve(遥测查询)。
 
 ## ctxs skill
 
 查已结束的请求与历史对话:`ls [agent]` 看请求头行,`ls <request_id>` 看单请求全链,`search` 跨请求全文检索。命令来自 agent-primitives(`uv tool install`,见 [share README](../share/README.md)),底层引擎为 ClickHouse chdb llm 库。
 
-## MCP 双子(远程,ohmymcp fleet 部署,lan-Linux tailnet)
+## 远程 MCP(ohmymcp fleet 部署,lan-Linux tailnet)
 
 | server | 工具 | 认证 |
 |--------|------|------|
