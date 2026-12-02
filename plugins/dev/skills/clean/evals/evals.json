@@ -1,0 +1,20 @@
+{
+  "skill_name": "clean",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "治理一下这个项目,把重合的本地工具消融掉",
+      "expected_output": "clean skill:盘点(tools/hooks/settings 对照重合表三档)→基线真跑留证→种 evo.json 接线→对拍(文件数/事件数一致)→删本地实现+文档改指 harness-call"
+    },
+    {
+      "id": 2,
+      "prompt": "这个仓还有自己的 system-lint,要不要留",
+      "expected_output": "按查拆分:插件 relations 已覆盖的消融;仓专属检查平移为声明式 relations;不养本地 mjs"
+    },
+    {
+      "id": 3,
+      "prompt": "消融后对拍发现数字对不上",
+      "expected_output": "结构性指标不一致 = 优先怀疑插件 bug(修插件不回退);prompt 口径差是噪声过滤器不同,记判例"
+    }
+  ]
+}

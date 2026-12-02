@@ -47,6 +47,7 @@
 
 ## dev
 
+- **0.4.0** — clean skill 恢复并重定义:按插件形态治理项目(用户裁定);带三役判例(herdr-ccoe/pve-mcp/mcp2cli 进行中)、对拍基准指标、INDEX 双形/克隆态坑、guard→permissions.deny 转译表
 - **0.3.11** — tlm 查询节补工具优先级表(SearchSQL traces bug 实抓,GetLatestTraces/StreamSchema 优先);自省轮晋级纪律「自己的工具自己走」进 CLAUDE.md(3 corroborations)
 - **0.3.10** — tlm skill 实弹验证:补 harness-call 内建遥测节(零 SDK 接入面)+ ingest 校验节(curl 直查形,µs 窗口,retention 坑);evals +1(验证遥测已发上去)
 - **0.3.9** — 遥测 skill 更名 openobserve → tlm(telemetry 缩写)
