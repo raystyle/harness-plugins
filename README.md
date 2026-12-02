@@ -38,9 +38,9 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
-| [share](plugins/share/README.md) | 0.1.4 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.3.6 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
-| [herdr](plugins/herdr/README.md) | 0.2.4 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
+| [share](plugins/share/README.md) | 0.1.5 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
+| [context](plugins/context/README.md) | 0.3.7 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
+| [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.10 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
 | [dev](plugins/dev/README.md) | 0.3.6 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
@@ -56,7 +56,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 - share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,五命令 files/streams/ctxs/ports/pipes)
 - config 的 statusline 需 Rust 工具链(`rustup` 装 cargo,Windows/macOS/Linux 三平台),构建由 setup.sh 自动完成;无 Rust 环境可投放预构建 `scripts/bin/harness-call`
 - 引擎依赖按域:files/streams 基于 s5,pipes/ports 基于 tailcat,ctxs 基于 ClickHouse chdb llm 库(证书 `CTX_URL/CTX_CERT/CTX_KEY/CTX_CA`,ssh 道兜底);缺位时 structured error 指路
-- context 插件两个远程 MCP 的连接变量见 [context README](plugins/context/README.md#环境变量);变量放 `~/.claude/settings.json` 的 `env` 里,不进本仓
+- context 插件两个远程 MCP 的连接变量见 [context README](plugins/context/README.md#客户端配置装插件即接);变量放 `~/.claude/settings.json` 的 `env` 里,不进本仓
 - 各语言项目遥测:OTel 标准 SDK(OTLP http/protobuf)推 openobserve,`OTEL_EXPORTER_OTLP_ENDPOINT=$OPENOBSERVE_URL/api/<org>`;ingest 凭据见 ohmymcp 仓 `services/openobserve/clients/otlp.env` 模板
 - herdr 插件的 herdr-core / herdr-app 两份 SKILL 为官方原文逐字收录,运行时手册以 `hc --skill` / `herdr-app --skill` 为准;`views-dev` 为本仓自写,脚本需 Python ≥3.10
 - 客户端:Claude Code(插件市场面)

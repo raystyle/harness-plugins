@@ -28,4 +28,3 @@ pipes start                     # 起本机收听
 ## 边界
 
 - 旗标全集以 `pipes --llms` 为准(真源在 agent-primitives 仓)
-- 旗标全集以 `pipes --llms` 为准(真源在 agent-primitives 仓)

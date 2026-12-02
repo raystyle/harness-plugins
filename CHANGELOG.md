@@ -16,6 +16,7 @@
 
 ## context
 
+- **0.3.7** — README 环境变量重复节并入客户端配置;README 表链接修正
 - **0.3.6** — 收录 gh-mcp 官方 gh-research skill(逐字,SKILL.md + reference.md):十一工具先例研究工作流
 - **0.3.5** — openobserve 遥测查询 MCP 迁往 dev 插件(遥测面归 dev);context 专注 gh-mcp
 - **0.3.4** — 同轮 bump
@@ -25,6 +26,7 @@
 
 ## herdr
 
+- **0.2.5** — herdr-app/herdr-core 刷新到官方最新手册逐字(旧摘缺 agent.select/worktrees/checking 守卫等 12+ 行);
 - **0.2.4** — 同轮 bump
 - **0.2.3** — 描述同步
 - **0.2.2** — views-dev SKILL:删内嵌 sync.sh(与随包 views_sync.py 双装机,且绕过预检红线);术语规范化(数据道→数据层等)
@@ -33,6 +35,7 @@
 
 ## share
 
+- **0.1.5** — pipes/ports 边界重复行去重;四 skill 示例命令实弹校验过
 - **0.1.4** — 黑话门修复(搬运面→文件清单)
 - **0.1.2** — 四 SKILL 重写:标题/首段任务导向,删沿革元数据;命令/约定/示例/边界分节
 - **0.1.1** — 描述规范化

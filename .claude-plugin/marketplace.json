@@ -13,21 +13,21 @@
       "name": "share",
       "source": "./plugins/share",
       "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
-      "version": "0.1.4",
+      "version": "0.1.5",
       "category": "productivity"
     },
     {
       "name": "context",
       "source": "./plugins/context",
       "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
-      "version": "0.3.6",
+      "version": "0.3.7",
       "category": "productivity"
     },
     {
       "name": "herdr",
       "source": "./plugins/herdr",
       "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
-      "version": "0.2.4",
+      "version": "0.2.5",
       "category": "productivity"
     },
     {
