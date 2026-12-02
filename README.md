@@ -22,21 +22,24 @@
 
 开发态(指向工作树,改动即生效,免推送):把 `marketplace add` 的源换成仓根路径,如 `/plugin marketplace add D:/repos/herdr-ccoe/harness_plugins`。
 
-## 插件与 SKILL
+## 插件市场清单
 
-| 插件 | skill | 做什么 | 何时用 |
-|------|-------|--------|--------|
-| share | `files` | 文件域:put 上架回内容哈希键 / get 取回 / send 留痕加知会 | 传文件、交付产物、取回共享时 |
-| share | `streams` | 流域:room/dm/append/send,流即房间,fleet 回执主频道 | 交回执、广播、私信、回放续读时 |
-| share | `pipes` | 实时字节域:start 起收听管道 / send 字节直通 | 实时转发日志流、连管道时 |
-| share | `ports` | 端口映射域:serve 面板端口与服务映射 / fwd 本地转发 | 开端口转发、映射远端端口时 |
-| context | `ctxs` | 对话历史域:请求头行 / 单请求全链 / 跨请求全文检索 | 查历史对话、回溯细节、跨请求搜索时 |
-| context | —(远程 MCP `gh-mcp` + `openobserve`) | **gh-mcp**:只读 GitHub 检索七工具(search_repositories / search_code / search_issues / search_pull_requests / get_file_contents / get_issue / get_pull_request);**openobserve**:遥测查询分析(SearchSQL 查日志/指标/链路,GetLatestTraces)。两服务端点走 LAN 部署(ohmymcp fleet),Bearer/Basic 凭据环境变量注入 | 搜公开仓库、代码、issue/PR;evo 遥测分析时 |
-| herdr | `herdr-core` | hc 官方 SKILL:常驻终端跑程序与 agent、子代理委派、消息等待读屏 | 委派任务、编排 agent、跨机操作时 |
-| herdr | `herdr-app` | herdr-app 官方 SKILL:spaces/tabs/panes 显示与排布、mod/layout 开发 | 开空间分屏、驱动用户窗口、开发 mod 时 |
-| herdr | `views-dev` | views mod(可关闭的工作台 pane)开发与安装规范,任意项目自持:四条铁律、命名防撞、数据道/视图道标准形、调试闭环、安装卸载;配套 `views_check.py`(环境检测 + 心跳诊断)与 `views_sync.py`(装/卸/对照) | 任何项目要开发、安装或排查自己的 views mod 时 |
-| dev | `evo` | 八相进化循环:①需求 → ②自省(sessions/记忆)→ ③研究(**依赖 gh-mcp** 检索代码/库/bug/PR 先例)→ ④对比(吸收/改进/自创)→ ⑤-⑧ 改进·扫描·测试·验收(**图依赖咬合**:`evo graph deps` 反查,改一处对齐全部代码/测试/文档;**依赖 lint** 全项目对齐 + **依赖测试**暴露错误和告警)→ ⑨遥测(**依赖 OpenObserve** OTel 分析,数据回流下轮自省) | 需求驱动全项目换新、周期性体系升级、"evo 一轮"时 |
-| config | —(hook+LSP+Rust) | 开发环境面合一:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + bash-hint 失败命令纠偏提示,Rust 单二进制 harness-call 派发,fail-open + 运行日志)+ statusline 状态栏(同二进制渲染,三平台,手动 setup 注入)+ runtime-detect(SessionStart 环境探测注入)+ session-archive(会话归档项目 .claude/)+ evo 工具(`harness-call evo trace/graph/lint`)+ 五 LSP(python/typescript/rust/go/powershell) | Windows 开发环境修复、状态栏、TS/JS/Python/Rust/Go/PowerShell 代码智能、体系进化 |
+五插件,各自的能力面(skill / MCP / LSP / hook / 命令工具)分列:
+
+| 插件 | 版本 | skill | MCP | LSP | hook / 工具 | 何时用 |
+|------|------|-------|-----|-----|-------------|--------|
+| **share** | 0.1.0 | `files` `streams` `pipes` `ports`(搬运四域) | — | — | 骑 PATH 上五命令 files/streams/ctxs/ports/pipes(agent-primitives) | 传文件、交回执、广播私信、实时管道、端口映射 |
+| **context** | 0.3.0 | `ctxs`(对话历史域) | `gh-mcp`(只读 GitHub 检索七工具)+ `openobserve`(遥测查询:SearchSQL / GetLatestTraces),远程 LAN 部署 | — | — | 查历史对话、搜公开仓库/代码/issue/PR、evo 遥测分析 |
+| **herdr** | 0.2.0 | `herdr-core`(hc 编排)+ `herdr-app`(窗口面)官方原文 + `views-dev`(views mod 开发规范) | — | — | 配套 `views_check.py` / `views_sync.py`(检测/装卸) | 委派任务、编排 agent、开空间分屏、开发 views mod |
+| **dev** | 0.1.0 | `evo`(八相进化循环) | —(研究骑 context 的 gh-mcp,遥测骑 openobserve) | — | 骑 config 的 `harness-call evo trace/graph/lint` 工具 | 需求驱动全项目换新、"evo 一轮"、周期性体系升级 |
+| **config** | 0.3.2 | — | — | **五个**:python(ty)/ typescript / rust-analyzer / gopls / powershell(PSES) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、五语言代码智能 |
+
+能力面明细:
+
+- **skill 汇总(9)**:share 四域 + ctxs + herdr 双官方 + views-dev + evo
+- **MCP(2 远程)**:gh-mcp(Bearer 预共享 token)+ openobserve(OTel 查询),均 ohmymcp fleet 部署
+- **LSP(5)**:python / typescript / rust / go / powershell
+- **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测+健康告警)、session-archive(SessionEnd 归档)
 
 ## 环境前提
 
