@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# hpline 状态栏部署器(0.3.0,Rust 单二进制重写 bash/jq/node 渲染管线)。
+# harness-call 状态栏部署器(0.3.0,Rust 单二进制重写 bash/jq/node 渲染管线)。
 # 三步,三平台(Git Bash/WSL/macOS/Linux)通用:
 #   1. cargo build --release 源码构建(target 钉在 crate 内,repo/缓存两种
-#      部署形产物路径一致;无 cargo 时可用预投放二进制 scripts/bin/hpline)
-#   2. 部署稳定渲染入口 ~/.config/harness-plugins/hpline-render.sh + bin/hpline
-#   3. statusLine.command 接到稳定入口(hpline 升级免改 settings,t43 判例延续)
+#      部署形产物路径一致;无 cargo 时可用预投放二进制 scripts/bin/harness-call)
+#   2. 部署稳定渲染入口 ~/.config/harness-plugins/harness-call-render.sh + bin/harness-call
+#   3. statusLine.command 接到稳定入口(harness-call 升级免改 settings,t43 判例延续)
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 
@@ -23,42 +23,42 @@ fi
 exe=""
 if command -v cargo >/dev/null 2>&1; then
   (cd "$crate_dir" && cargo build --release --quiet --target-dir "$crate_dir/target")
-  exe="$crate_dir/target/release/hpline"
+  exe="$crate_dir/target/release/harness-call"
   if [ ! -f "$exe" ]; then
     exe="$exe.exe"
   fi
-elif [ -f "$plugin_root/scripts/bin/hpline" ]; then
+elif [ -f "$plugin_root/scripts/bin/harness-call" ]; then
   # 预投放二进制(CI 构建产物,免 Rust 环境的机器用)
-  exe="$plugin_root/scripts/bin/hpline"
+  exe="$plugin_root/scripts/bin/harness-call"
 else
-  echo "setup: 无 cargo 且无预构建二进制(装 Rust:https://rustup.rs,或投放 $plugin_root/scripts/bin/hpline)" >&2
+  echo "setup: 无 cargo 且无预构建二进制(装 Rust:https://rustup.rs,或投放 $plugin_root/scripts/bin/harness-call)" >&2
   exit 1
 fi
 [ -f "$exe" ] || { echo "setup: 构建产物缺失:$exe" >&2; exit 1; }
-# 统一部署名 hpline(无 .exe 后缀;Windows 下 PE 内容与名字无关,bash exec 直吃)
-cp -f "$exe" "$bin_dir/hpline"
+# 统一部署名 harness-call(无 .exe 后缀;Windows 下 PE 内容与名字无关,bash exec 直吃)
+cp -f "$exe" "$bin_dir/harness-call"
 
 # ── 2. 稳定渲染入口 ──
 mkdir -p "$deploy_dir"
-cat > "$deploy_dir/hpline-render.sh" <<'EOF'
+cat > "$deploy_dir/harness-call-render.sh" <<'EOF'
 #!/usr/bin/env bash
-# hpline 稳定渲染入口:settings.json 的 statusLine.command 指本文件,
-# 实际渲染交同目录 bin/hpline(Rust 二进制,setup-hpline.sh 负责更新)。
-exec "$(dirname "$0")/bin/hpline"
+# harness-call 稳定渲染入口:settings.json 的 statusLine.command 指本文件,
+# 实际渲染交同目录 bin/harness-call(Rust 二进制,setup-harness-call.sh 负责更新)。
+exec "$(dirname "$0")/bin/harness-call"
 EOF
-chmod +x "$deploy_dir/hpline-render.sh"
+chmod +x "$deploy_dir/harness-call-render.sh"
 
 # ── 3. settings 接线(保留其余字段;幂等)──
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
-cmd="bash $deploy_dir/hpline-render.sh"
+cmd="bash $deploy_dir/harness-call-render.sh"
 current=$(printf '%s' "$content" | jq -r '.statusLine.command // ""' 2>/dev/null || echo "")
 if [ "$current" = "$cmd" ]; then
-  echo "statusline 已指 hpline:$cmd"
+  echo "statusline 已指 harness-call:$cmd"
   exit 0
 fi
 tmp_file="${settings_file}.tmp.$$"
 printf '%s' "$content" | jq --indent 2 --arg cmd "$cmd" \
   '. + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 } }' \
   > "$tmp_file" && mv "$tmp_file" "$settings_file"
-echo "statusline 已切 hpline(Rust 单二进制):$cmd"
+echo "statusline 已切 harness-call(Rust 单二进制):$cmd"

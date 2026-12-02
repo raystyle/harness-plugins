@@ -1,69 +1,80 @@
-// HOOK 行(0.3.0 新增):静态配置面——扫全局 ~/.claude/settings.json、
-// 项目 .claude/settings.json + settings.local.json、已启用插件 plugin.json
-// 三源的 hooks 注册,展示 事件(匹配器) 脚本名。零运行时开销、零注册迁移。
+// HOOK 行:优先显示运行时状态(runlog 每会话最后一条:bash-fix ✓2ms),
+// 无记录(会话早期)退静态配置面三源(全局/项目级/已启用插件)脚本名清单。
+// 收敛形态:仅脚本名 + 状态符,事件/匹配器/来源前缀全略(行长恒稳)。
+use crate::runlog;
 use crate::services;
 use crate::util::{home, read_json};
 use serde_json::Value;
 use std::path::PathBuf;
 
-pub fn line(cwd: &str) -> Option<String> {
-    let mut parts: Vec<String> = Vec::new();
+pub fn line(cwd: &str, session_id: &str) -> Option<String> {
+    let ran = runlog::last_by_name(session_id);
+    if !ran.is_empty() {
+        let parts: Vec<String> = ran
+            .iter()
+            .map(|(name, st)| {
+                let (mark, color) = if st.ok {
+                    ("✓", "\x1b[32m")
+                } else {
+                    ("✗", "\x1b[31m")
+                };
+                let dur = if st.ms >= 1000 {
+                    format!("{}s", st.ms / 1000)
+                } else {
+                    format!("{}ms", st.ms)
+                };
+                format!("{color}{mark} {name} {dur}\x1b[0m")
+            })
+            .collect();
+        return Some(parts.join(" · "));
+    }
+    let names = configured_names(cwd);
+    (!names.is_empty()).then(|| names.join(" · "))
+}
+
+fn configured_names(cwd: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut push = |v: &Value| {
+        let Some(hooks) = v.get("hooks").and_then(|h| h.as_object()) else { return };
+        for groups in hooks.values() {
+            let Some(groups) = groups.as_array() else { continue };
+            for g in groups {
+                let Some(cmds) = g.get("hooks").and_then(|h| h.as_array()) else { continue };
+                for h in cmds {
+                    if h.get("type").and_then(|t| t.as_str()) != Some("command") {
+                        continue;
+                    }
+                    if let Some(cmd) = h.get("command").and_then(|c| c.as_str()) {
+                        let n = hook_name(cmd);
+                        if !n.is_empty() && !out.contains(&n) {
+                            out.push(n);
+                        }
+                    }
+                }
+            }
+        }
+    };
     if let Some(v) = read_json(&home().join(".claude/settings.json")) {
-        push(&v, "G", &mut parts);
+        push(&v);
     }
     if !cwd.is_empty() {
         let base = PathBuf::from(cwd.replace('\\', "/")).join(".claude");
         for f in ["settings.json", "settings.local.json"] {
             if let Some(v) = read_json(&base.join(f)) {
-                push(&v, "P", &mut parts);
+                push(&v);
             }
         }
     }
-    services::for_each_enabled(&mut |name, _root, j| {
-        push(j, name, &mut parts);
-    });
-    if parts.is_empty() {
-        None
-    } else {
-        Some(parts.join(" · "))
-    }
+    services::for_each_enabled(&mut |_name, _root, j| push(j));
+    out.sort();
+    out
 }
 
-fn push(v: &Value, src: &str, out: &mut Vec<String>) {
-    let Some(hooks) = v.get("hooks").and_then(|h| h.as_object()) else {
-        return;
-    };
-    for (event, groups) in hooks {
-        let Some(groups) = groups.as_array() else { continue };
-        for g in groups {
-            let matcher = g.get("matcher").and_then(|m| m.as_str()).unwrap_or("");
-            let Some(cmds) = g.get("hooks").and_then(|h| h.as_array()) else { continue };
-            for h in cmds {
-                if h.get("type").and_then(|t| t.as_str()) != Some("command") {
-                    continue;
-                }
-                let cmd = h.get("command").and_then(|c| c.as_str()).unwrap_or("");
-                if cmd.is_empty() {
-                    continue;
-                }
-                let ev = if matcher.is_empty() {
-                    event.clone()
-                } else {
-                    format!("{event}({matcher})")
-                };
-                let entry = format!("{src}:{ev} {}", hook_name(cmd));
-                if !out.contains(&entry) {
-                    out.push(entry);
-                }
-            }
-        }
-    }
-}
-
-// "bash ${CLAUDE_PLUGIN_ROOT}/scripts/bash-fix.sh" → "bash-fix.sh"
+// 尾 token 取名:hook.sh bash-fix → "bash-fix";老形态 bash-fix.sh → "bash-fix"
 fn hook_name(cmd: &str) -> String {
-    let last = cmd.split_whitespace().last().unwrap_or(cmd);
+    let last = cmd.split_whitespace().last().unwrap_or("");
     let last = last.trim_matches(['\'', '"']);
-    let last = last.rsplit('/').next().unwrap_or(last);
-    last.rsplit('\\').next().unwrap_or(last).to_string()
+    let mut name = last.rsplit('/').next().unwrap_or(last);
+    name = name.rsplit('\\').next().unwrap_or(name);
+    name.trim_end_matches(".sh").to_string()
 }

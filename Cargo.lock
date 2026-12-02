@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "hpline"
+name = "harness-call"
 version = "0.3.0"
 dependencies = [
  "serde_json",

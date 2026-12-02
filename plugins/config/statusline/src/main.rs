@@ -1,8 +1,8 @@
-// hpline:状态栏渲染器(2026-12-02 Rust 单二进制重写,bash/jq/node 管线退役)。
+// harness-call:状态栏渲染器(2026-12-02 Rust 单二进制重写,bash/jq/node 管线退役)。
 // 视觉与原 statusline.sh 逐字对齐:五行原样 + 新增第 6 行 HOOK(静态配置面)。
 // spawn 治理:stdin JSON 一次解析(原 6 发 jq);MCP/LSP 自足重算单进程内
 // (原 bash+6jq+1node);git 状态 5s/tag 1h TTL 缓存(原 6 发 git + 8 发 jq)。
-use hpline::{gitinfo, hooksline, input, services, util};
+use harness_call::{gitinfo, hookctl, hooksline, input, services, util};
 use std::fmt::Write as _;
 
 // ── 调色板(与 bash 版逐色对齐)──
@@ -18,6 +18,13 @@ const C_HOOK: &str = "\x1b[36m";
 const C_OK: &str = "\x1b[32m";
 
 fn main() {
+    // 双入口:statusLine 渲染(无参,stdin = 状态 JSON)/ hook 派发
+    // (`harness-call hook <name>`,stdin = hook 载荷)。hook 道不渲染。
+    if std::env::args().nth(1).as_deref() == Some("hook") {
+        let name = std::env::args().nth(2).unwrap_or_default();
+        std::process::exit(hookctl::run(&name));
+    }
+
     let inp = input::read();
 
     let mut out = String::new();
@@ -76,7 +83,7 @@ fn main() {
     cron_line(&inp.cwd, &mut out);
 
     // ── L6: HOOK(0.3.0 新增,静态配置面)──
-    if let Some(h) = hooksline::line(&inp.cwd) {
+    if let Some(h) = hooksline::line(&inp.cwd, &inp.session_id) {
         let _ = writeln!(out, "{C_KEY}HOOK:{R} {C_HOOK}{h}{R}");
     }
 

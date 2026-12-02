@@ -1,16 +1,16 @@
 [package]
-name = "hpline"
+name = "harness-call"
 version = "0.3.0"
 edition = "2021"
-description = "harness-plugins statusline: Claude Code 状态栏单二进制渲染器(五行原样 + HOOK 行),替代 bash/jq/node 管线"
+description = "harness-plugins statusline + hook 管理器: Claude Code 状态栏单二进制(六行渲染 + hook 派发/运行日志),替代 bash/jq/node 管线"
 license = "MIT"
 
 [lib]
-name = "hpline"
+name = "harness_call"
 path = "src/lib.rs"
 
 [[bin]]
-name = "hpline"
+name = "harness-call"
 path = "src/main.rs"
 
 [dependencies]

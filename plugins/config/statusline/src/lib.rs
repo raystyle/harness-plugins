@@ -1,14 +1,17 @@
-// 单元测试面(hpline 二进制 crate,test 目标挂 lib 壳):
+// 单元测试面(harness-call 二进制 crate,test 目标挂 lib 壳):
 // describe 解析 / 版本号语义排序 / branch 头解析 三个纯函数把门。
 pub mod gitinfo;
+pub mod hookctl;
 pub mod hooksline;
 pub mod input;
+pub mod runlog;
 pub mod services;
 pub mod util;
 
 #[cfg(test)]
 mod tests {
     use crate::gitinfo::{parse_branch_header, parse_describe_pub as parse_describe};
+    use crate::hookctl::wants_venv;
     use crate::services::version_key;
 
     #[test]
@@ -45,5 +48,15 @@ mod tests {
         assert_eq!(parse_branch_header("main"), "main");
         assert_eq!(parse_branch_header("No commits yet on main"), "main");
         assert_eq!(parse_branch_header("HEAD (no branch)"), "HEAD");
+    }
+
+    #[test]
+    fn venv_detection() {
+        assert!(wants_venv("python script.py"));
+        assert!(wants_venv("pip install foo"));
+        assert!(wants_venv("cd x && pytest -q"));
+        assert!(!wants_venv("uv run pytest"));
+        assert!(!wants_venv("pythons --help")); // 词边界:pythons 不匹配 python
+        assert!(!wants_venv("ls"));
     }
 }
