@@ -179,6 +179,7 @@ fn run_relations() -> Vec<String> {
             "hook_shape" => super::relations::hook_shape(rel, &mut out),
             "project_skills_shape" => super::relations::project_skills_shape(rel, &mut out),
             "secret_untracked" => super::relations::secret_untracked(rel, &mut out),
+            "adr_governance" => super::relations::adr_governance(rel, &mut out),
             other => out.push(format!("relations: 未知 kind {other}(检查 evo.json 拼写)")),
         }
     }
@@ -390,19 +391,28 @@ fn adr_structure(rel: &Value, out: &mut Vec<String>) {
             out.push(format!("relations/adr_structure: {root}/{n} 编号 {num} 重复"));
         }
     }
-    let valid_status = ["proposed", "accepted", "rejected", "superseded"];
+    let valid_status: Vec<String> = rel
+        .get("statuses")
+        .and_then(|s| s.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_else(|| vec!["proposed".into(), "accepted".into(), "rejected".into(), "superseded".into(), "提案中".into(), "实施中".into(), "已完成".into(), "已废弃".into()]);
+    let rel_secs: Vec<String> = rel
+        .get("sections")
+        .and_then(|s| s.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_else(|| vec!["## 背景".into(), "## 决策".into(), "## 后果".into()]);
     for (_, n) in &adrs {
         let p = dir.join(n);
         let Ok(body) = std::fs::read_to_string(&p) else {
             out.push(format!("relations/adr_structure: {root}/{n} 不可读"));
             continue;
         };
-        for sec in ["## 背景", "## 决策", "## 后果"] {
-            if !body.contains(sec) {
+        for sec in &rel_secs {
+            if !body.contains(sec.as_str()) {
                 out.push(format!("relations/adr_structure: {root}/{n} 缺必备节 {sec}"));
             }
         }
-        let status_line = body.lines().find(|l| l.starts_with("状态"));
+        let status_line = body.lines().find(|l| l.starts_with("状态") || l.trim_start().starts_with("- 状态"));
         match status_line {
             None => out.push(format!("relations/adr_structure: {root}/{n} 缺状态行")),
             Some(l) => {

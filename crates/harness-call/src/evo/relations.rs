@@ -26,7 +26,9 @@ pub(super) fn doc_gates_echo(rel: &Value, out: &mut Vec<String>) {
             continue;
         };
         for m in &must {
-            if !body.contains(m.as_str()) {
+            // 「a|b」= 词面 OR(任一形即满足;kebab/snake 双形常用)
+            let hit = m.split('|').any(|alt| body.contains(alt));
+            if !hit {
                 out.push(format!("relations/doc_gates_echo: {d} 未提及门关键词「{m}」"));
             }
         }
@@ -162,9 +164,27 @@ pub(super) fn project_skills_shape(_rel: &Value, out: &mut Vec<String>) {
             continue;
         };
         let has_name = body.lines().any(|l| l.starts_with("name:") && l.trim().len() > 5);
-        let has_desc = body.lines().any(|l| l.starts_with("description:"));
-        if !has_name || !has_desc {
-            out.push(format!("relations/project_skills_shape: {name}/SKILL.md frontmatter 缺 name/description"));
+        if !has_name {
+            out.push(format!("relations/project_skills_shape: {name}/SKILL.md frontmatter 缺 name"));
+        }
+        let desc = body.lines().find(|l| l.starts_with("description:")).map(|l| l.to_string()).unwrap_or_default();
+        if desc.is_empty() {
+            out.push(format!("relations/project_skills_shape: {name}/SKILL.md frontmatter 缺 description"));
+        } else if !desc.contains("Use when") && !desc.contains("当用户") && !desc.contains("时使用") && !desc.contains("Use this skill") && !desc.contains("or when") {
+            out.push(format!("relations/project_skills_shape: {name}/SKILL.md description 无触发场景(需 'Use when…/当用户…')"));
+        }
+        let lines = body.lines().count();
+        if lines > 500 {
+            out.push(format!("relations/project_skills_shape: {name}/SKILL.md {lines} 行超 500 帽,细节拆 references/"));
+        }
+        // references/ 孤儿文件:未被 SKILL.md 引用
+        if let Ok(refs) = std::fs::read_dir(e.path().join("references")) {
+            for rf in refs.flatten() {
+                let rn = rf.file_name().to_string_lossy().to_string();
+                if !body.contains(&rn) {
+                    out.push(format!("relations/project_skills_shape: {name}/references/{rn} 未被 SKILL.md 引用(孤儿文件)"));
+                }
+            }
         }
     }
 }
@@ -183,5 +203,79 @@ pub(super) fn secret_untracked(rel: &Value, out: &mut Vec<String>) {
         .any(|l| l == file);
     if !hit {
         out.push(format!("relations/secret_untracked: .gitignore 未含 {file}(秘密文件可被误提交)"));
+    }
+}
+
+// 治理完整性 + ADR 关联(mcp2cli 第三役判例):
+// {"kind":"adr_governance","retired":["tools/system-lint.mjs","tools/intent-trace.mjs"],
+//  "adr_keyword":"消融","must_reference":["tools/system-lint"]}
+// ① retired 列表的路径在本仓任何 md/json/toml/yaml 里零残留引用(引用消融物 = 文档漂移)
+// ② ADR 库(.adrs/adr.db)必须存在含 adr_keyword 的记录(治理级变更有决策留档)
+// 极简文件收集(与 lint.rs collect_globs 同语义,模块内自持防跨模块私有)
+fn collect_all(exts: &[&str], out: &mut Vec<String>) {
+    fn rec(dir: &Path, exts: &[&str], out: &mut Vec<String>) {
+        if let Ok(es) = std::fs::read_dir(dir) {
+            for e in es.flatten() {
+                let n = e.file_name().to_string_lossy().to_string();
+                if n.starts_with('.') || n == "target" || n == "node_modules" || n.contains("sessions") || n.contains("memory") {
+                    continue;
+                }
+                let p = e.path();
+                if p.is_dir() {
+                    rec(&p, exts, out);
+                } else if exts.iter().any(|x| n.ends_with(x)) {
+                    out.push(p.to_string_lossy().replace('\\', "/"));
+                }
+            }
+        }
+    }
+    rec(Path::new("."), exts, out);
+}
+
+pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
+    let retired: Vec<String> = rel
+        .get("retired")
+        .and_then(|r| r.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    // ① 残留引用扫描(md/json/toml/yaml 文本面,跳 sessions/memory/.git)
+    if !retired.is_empty() {
+        let mut files: Vec<String> = Vec::new();
+        collect_all(&[".md", ".json", ".toml", ".yaml", ".yml", "justfile", "Justfile"], &mut files);
+        for f in &files {
+            if f.contains("sessions") || f.contains("memory") || f.contains("migrated-archive") {
+                continue;
+            }
+            let Ok(body) = std::fs::read_to_string(f) else { continue };
+            for r in &retired {
+                if body.contains(r.as_str()) {
+                    out.push(format!("relations/adr_governance: {f} 仍引用已消融的 {r}(文档漂移)"));
+                }
+            }
+        }
+    }
+    // ② ADR 关联:.adrs/adr.db 存在且含关键词记录
+    let kw = rel.get("adr_keyword").and_then(|k| k.as_str()).unwrap_or("");
+    if !kw.is_empty() {
+        let db = ".adrs/adr.db";
+        if !Path::new(db).is_file() {
+            out.push(format!("relations/adr_governance: {db} 不存在(harness-call adr init;ADR 本地自持)"));
+            return;
+        }
+        let Ok(conn) = rusqlite::Connection::open(db) else {
+            out.push(format!("relations/adr_governance: {db} 打不开"));
+            return;
+        };
+        let like = format!("%{kw}%");
+        let n: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM adr WHERE title LIKE ?1 OR body_md LIKE ?1",
+                [&like],
+                |r| r.get(0),
+            )
+            .unwrap_or(0);
+        if n == 0 {
+            out.push(format!("relations/adr_governance: ADR 库无「{kw}」相关记录(治理级变更须留档:harness-call adr new)"));
+        }
     }
 }
