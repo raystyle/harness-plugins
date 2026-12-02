@@ -1,12 +1,11 @@
-# dev — openobserve 遥测专精插件
-
-单 skill(telemetry)+ 自持 openobserve 远程 MCP,专注生产环境可观测性。
+# dev — 开发体系插件(规则养成 + 生产遥测)
 
 ## skill
 
 | skill | 用途 |
 |---|---|
-| openobserve | 生产环境遥测接入与分析:OTel SDK 埋点部署(各语言 + 环境变量接线)→ openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
+| evo | 意图轨迹分析:每个代码文件为什么改、错在哪(harness-call evo trace + git 事实线)→ 规则覆盖扫描 → 缺规则告警 → 规则按固定格式(祈使句一行一纪律,正文 ≤60 行)渐进养成;rule 即路径域 skill |
+| openobserve | 生产环境遥测接入与分析:OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 
 ## 自持远程 MCP(openobserve)
 

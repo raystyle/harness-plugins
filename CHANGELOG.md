@@ -40,6 +40,7 @@
 
 ## dev
 
+- **0.3.2** — evo skill 重定义:意图轨迹分析(每文件为何改/错在哪)→ 规则覆盖扫描 → 缺规则告警 → 固定格式渐进风格规则养成(rule 即路径域 skill)
 - **0.3.1** — skill 更名 telemetry → openobserve(与插件定位同名)
 - **0.3.0** — 裁定收敛:evo/clean skill 删除,遥测专精(OTel SDK 部署 + openobserve MCP 使用);evo 工具保留在 config 的 harness-call,项目自持 evo.json
 - **0.2.3** — 自持 openobserve 远程 MCP(遥测查询面归 dev)
