@@ -94,7 +94,9 @@ fn session_archive(v: &Value) -> Result<(Option<String>, Option<String>), String
     }
     let src = std::path::Path::new(tp);
     if !src.is_file() {
-        return Ok((None, Some("transcript missing".into())));
+        // 常态:SessionEnd 触发时 transcript 可能已轮转/清理(clear 等)。
+        // 静默跳过,不记失败——归档是补漏性动作,不该在 HOOK 行显红。
+        return Ok((None, None));
     }
 
     let dir = std::path::Path::new(cwd).join(".claude/sessions");
@@ -139,7 +141,10 @@ fn session_archive(v: &Value) -> Result<(Option<String>, Option<String>), String
         }
     };
     std::fs::write(&idx, index_text).map_err(|e| e.to_string())?;
-    Ok((None, Some(format!("archived -> {}", dst.display()))))
+    // 成功路径:err 字段必须 None——记账道(err.is_none() = ok)。
+    // 归档路径信息走 stderr 不进 runlog 的 ok 判定。
+    eprintln!("session-archive: {} -> {}", sid, dst.display());
+    Ok((None, None))
 }
 
 // 增量镜像:字节游标;归档不是源前缀(重写/截断)→ 全量重写
