@@ -416,10 +416,11 @@ fn lint() -> i32 {
     }
 
     // 3. memory 指针:](target) 截到首个 ')' 为止,容忍行尾说明文字;http(s) 外链不查
+    // target 剥 CR(CRLF 行尾判例:herdr-ccoe 对拍实抓,CR 并进路径致假阳性)
     if let Ok(mem) = std::fs::read_to_string(".claude/memory/MEMORY.md") {
         for line in mem.lines() {
             if let Some(open) = line.find("](") {
-                if let Some(target) = line[open + 2..].split(')').next() {
+                if let Some(target) = line[open + 2..].split(')').next().map(|t| t.trim()) {
                     if !target.is_empty()
                         && !target.starts_with("http://")
                         && !target.starts_with("https://")
@@ -622,11 +623,19 @@ fn markdown_links(rel: &Value, out: &mut Vec<String>) {
             let mut rest = line;
             while let Some(open) = rest.find("](") {
                 let after = &rest[open + 2..];
-                let Some(target) = after.split(')').next() else { break };
-                let t = target.trim();
-                let t = t.split('#').next().unwrap_or("");
-                if !t.is_empty() && !t.starts_with("http://") && !t.starts_with("https://") && !t.starts_with("alint://") {
-                    let p = if t.starts_with('/') { PathBuf::from(t.trim_start_matches('/')) } else { base.join(t) };
+                let Some(target) = after.split(')').next().map(|t| t.trim()) else { break };
+                let t = target;
+                let t = t.split('#').next().unwrap_or("").trim().to_string();
+                if t.is_empty() {
+                    rest = after;
+                    continue;
+                }
+                if t.contains(' ') || t.contains('"') || t.starts_with('<') {
+                    rest = after;
+                    continue; // 带空格/尖括号的非路径文本(自然语言链接),跳过
+                }
+                if !t.starts_with("http://") && !t.starts_with("https://") && !t.starts_with("alint://") {
+                    let p = if t.starts_with('/') { PathBuf::from(t.trim_start_matches('/')) } else { base.join(&t) };
                     if !p.exists() {
                         out.push(format!("relations/markdown_links: {} 链接 {t} 不可解析", f.replace('\\', "/")));
                     }

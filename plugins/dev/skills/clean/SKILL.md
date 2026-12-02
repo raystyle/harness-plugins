@@ -26,6 +26,13 @@ description: Deduplicate a project's local Claude Code dev-system tooling agains
 4. **对拍**:插件实现跑同一输入,结果与第 2 步基线比对——四组数一致 / lint 发现集合不劣化 / graph 边覆盖不缩水;不一致 = 差距清单,逐项修(缺检查面就在仓内薄层补,不回退迁移)
 5. **消融**:删本地重合实现(代码+测试+hooks 注册),git 一次提交记迁移;`CLAUDE.md`/`.claude/README.md` 同轮改指插件命令(所有 `node tools/intent-trace.ts` 字样换 `harness-call evo trace`)
 
+## 迁移收益(首役实抓)
+
+herdr-ccoe 首役(2026-12-02,42cb8f1)对拍抓出插件两个真 bug 并当场修:
+memory 指针 CR 假阳性(CRLF 行尾把 CR 并进路径)、markdown_links 把自然
+语言链接文本当路径——**对拍不是仪式,是插件质量的第二数据源**:每消融
+一个仓,插件面就被真实语料压一遍。首个实验场:herdr-ccoe。
+
 ## 边界
 
 - 仓专属门(guard-dangerous 等)没有插件等价物——保留,这是设计不是遗漏
