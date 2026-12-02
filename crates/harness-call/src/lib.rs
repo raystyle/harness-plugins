@@ -11,7 +11,7 @@ pub mod util;
 
 #[cfg(test)]
 mod tests {
-    use crate::evo::{limit_arg, parse_limit};
+    use crate::evo::trace::{limit_arg, parse_limit};
     use crate::gitinfo::{parse_branch_header, parse_describe_pub as parse_describe};
     use crate::hookctl::wants_venv;
     use crate::services::version_key;
@@ -98,17 +98,17 @@ mod tests {
     #[test]
     fn ts_hms_shape() {
         // 非法/缺省时间戳不 panic,回 "-"
-        assert_eq!(crate::evo::ts_hms_for(""), "-");
-        assert_eq!(crate::evo::ts_hms_for("short"), "-");
-        assert_eq!(crate::evo::ts_hms_for("2026-12-02T06:46:05.123Z"), "06:46:05");
+        assert_eq!(crate::evo::trace::ts_hms_for(""), "-");
+        assert_eq!(crate::evo::trace::ts_hms_for("short"), "-");
+        assert_eq!(crate::evo::trace::ts_hms_for("2026-12-02T06:46:05.123Z"), "06:46:05");
     }
 
     #[test]
     fn graph_deps_boundary() {
         // 裸前缀不误命中:"src" 不是 "srcX" 的祖先
-        assert!(crate::evo::is_within_pub("plugins/config/statusline/src", "plugins/config/statusline/src"));
-        assert!(crate::evo::is_within_pub("plugins/config/statusline/src/evo.rs", "plugins/config/statusline/src"));
-        assert!(!crate::evo::is_within_pub("plugins/config/statusline/srcX", "plugins/config/statusline/src"));
-        assert!(!crate::evo::is_within_pub("plugins/config/statusline/sr", "plugins/config/statusline/src"));
+        assert!(crate::evo::graph::is_within("plugins/config/statusline/src", "plugins/config/statusline/src"));
+        assert!(crate::evo::graph::is_within("plugins/config/statusline/src/evo.rs", "plugins/config/statusline/src"));
+        assert!(!crate::evo::graph::is_within("plugins/config/statusline/srcX", "plugins/config/statusline/src"));
+        assert!(!crate::evo::graph::is_within("plugins/config/statusline/sr", "plugins/config/statusline/src"));
     }
 }

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["plugins/config/statusline"]
+members = ["crates/harness-call"]
 
 [profile.release]
 lto = true

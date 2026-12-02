@@ -19,7 +19,7 @@
 ## 纪律红线
 
 - **升版纪律**:plugin.json 任何实质变更(hook/注册面/描述/版本)bump 后,marketplace.json、README 表、CHANGELOG 三面同轮同步——`harness-call evo lint` 的 relations 会把门
-- **文档纪律**:正式文档禁会话黑话("骑"/"道"等,判例见 memory);SKILL frontmatter 承载全部触发信息,正文命令/约定/示例/边界分节
+- **文档纪律**:正式文档禁会话黑话(见 memory doc-jargon-banned 判例,违规会被 term_rules 门拦截);SKILL frontmatter 承载全部触发信息,正文命令/约定/示例/边界分节
 - **hook fail-open**:harness-call hook 面任何内部错误 exit 0 放行,绝不挡工具调用
 - **路径**:bash 命令正斜杠;`.gitignore` 幂等检查先 `tr -d '\r'`(autocrlf 判例)
 

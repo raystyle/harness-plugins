@@ -8,7 +8,7 @@ set -uo pipefail
 name="${1:-}"
 
 stable="$HOME/.config/harness-plugins/bin/harness-call"
-repo_bin="$(cd "$(dirname "${BASH_SOURCE[0]}")/../statusline" 2>/dev/null && pwd)/target/release/harness-call"
+repo_bin="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../crates/harness-call" 2>/dev/null && pwd)/target/release/harness-call"
 
 if [ -f "$stable" ]; then
   exec "$stable" hook "$name"

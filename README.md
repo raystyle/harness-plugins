@@ -41,7 +41,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | [share](plugins/share/README.md) | 0.1.4 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.3.4 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.4 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.3.9 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
+| [config](plugins/config/README.md) | 0.3.10 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
 | [dev](plugins/dev/README.md) | 0.2.2 | evo 七相循环 + telemetry 双 skill | [README](plugins/dev/README.md) |
 
 能力面汇总:
@@ -76,7 +76,7 @@ plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-de
 plugins/dev/skills/             evo(七相循环)+ telemetry(遥测接入分析)
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
-plugins/config/statusline/        harness-call Rust crate(仓根 workspace 成员)
+crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)
 ```
 
 ## 升版纪律

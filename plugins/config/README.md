@@ -14,7 +14,7 @@ setup 做四件事:cargo 构建(无 Rust 时可用预投放二进制 `scripts/bi
 
 ## harness-call 单二进制
 
-crate 在 `plugins/config/statusline/`,仓根 Cargo workspace 成员(0.3.0 起,bash/jq/node 管线退役)。spawn 治理:stdin JSON 一次解析;MCP/LSP 自足重算单进程内;git 状态 5s / tag 1h TTL 缓存;MCP/LSP 60s 缓存。
+crate 在仓级 `crates/harness-call/`(0.3.10 起迁出 plugins/config/statusline——工具源码不归档在状态栏目录),仓根 Cargo workspace 成员(0.3.0 起,bash/jq/node 管线退役)。spawn 治理:stdin JSON 一次解析;MCP/LSP 自足重算单进程内;git 状态 5s / tag 1h TTL 缓存;MCP/LSP 60s 缓存。
 
 ### statusline 渲染面
 

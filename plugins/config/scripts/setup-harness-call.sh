@@ -20,7 +20,8 @@ settings_file="$HOME/.claude/settings.json"
 mkdir -p "$bin_dir"
 
 # ── 1. 构建 ──
-crate_dir="$plugin_root/statusline"
+crate_dir="$plugin_root/../../crates/harness-call"
+# 0.3.10 起 crate 迁仓级 crates/harness-call(原 plugins/config/statusline)
 if [ ! -f "$crate_dir/Cargo.toml" ]; then
   echo "setup: 缺 Rust crate($crate_dir/Cargo.toml,需 config ≥0.3.0)" >&2
   exit 1
