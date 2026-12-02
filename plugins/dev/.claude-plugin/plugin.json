@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "dev",
-  "version": "0.3.9",
+  "version": "0.3.10",
   "description": "开发体系五 skill:adr(需求驱动先例实现)、reflect(存量自省改进)、evo(意图轨迹→规则养成)、lint(项目合规扫描四道门)、tlm(telemetry 缩写:OTel SDK 部署 + 自持 openobserve MCP 查询分析)。",
   "author": {
     "name": "raystyle"

@@ -63,6 +63,16 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 - 修复进 evo 循环(evo ① 需求入口收遥测告警与数据分析结论);修完靠同一查询验证指标回落——**用上线后的同形查询对比修复前曲线**,不是只跑一次本地测试就宣称修好
 - 告警(openobserve alert)可自动化入口:错误率/延迟阈值触发即成新需求
 
+## 验证已发上去(ingest 校验)
+
+OTLP 发送返回 200 不等于可查(retention 会拒过期时间戳)。查证形:
+
+```bash
+curl -s "$OPENOBSERVE_URL/api/$OPENOBSERVE_ORG/_search?type=traces"   -H "Authorization: $OPENOBSERVE_AUTH_TOKEN" -H "Content-Type: application/json"   -d '{"query":{"sql":"SELECT service_name, operation_name, duration FROM \"default\" LIMIT 5","start_time":<µs 1h 前>,"end_time":<µs now>,"from":0,"size":5}}'
+```
+
+窗口单位**微秒**(MCP 的 GetLatestTraces 也用 µs);命中 `service_name=harness-call-*` 即端到端通。
+
 ## 边界
 
 - 开发期基准测试(无生产流量)归项目验证步骤,不在此;规则养成走 evo skill

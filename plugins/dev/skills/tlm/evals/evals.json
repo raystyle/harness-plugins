@@ -15,6 +15,11 @@
       "id": 3,
       "prompt": "部署 openobserve 遥测 SDK",
       "expected_output": "各语言 SDK 表+两环境变量接线+stream-name 按项目分流;埋点成本超过价值时不埋"
+    },
+    {
+      "id": 4,
+      "prompt": "验证遥测已经发上去了",
+      "expected_output": "tlm 查询道:_search?type=traces 直查(curl 带认证),SELECT service_name/operation_name/duration FROM default 窗口 1h;harness-call 的 span(service_name=harness-call-*)可查到。注意:查询窗口单位微秒;ingest 拒收过期时间戳(retention)"
     }
   ]
 }
