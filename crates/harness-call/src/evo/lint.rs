@@ -533,10 +533,8 @@ fn collect_globs(pat: &str, out: &mut Vec<String>) {
         } else {
             walk(Path::new(dir), out);
         }
-    } else if pat.ends_with(".md") {
-        if Path::new(pat).is_file() {
-            out.push(pat.to_string());
-        }
+    } else if pat.ends_with(".md") && Path::new(pat).is_file() {
+        out.push(pat.to_string());
     }
 }
 

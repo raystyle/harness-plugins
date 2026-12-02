@@ -187,7 +187,7 @@ fn latest_version(plug_dir: &Path) -> Option<String> {
         .map(|e| e.file_name().to_string_lossy().to_string())
         .filter(|n| n.chars().next().is_some_and(|c| c.is_ascii_digit()))
         .collect();
-    vers.sort_by(|a, b| version_key(a).cmp(&version_key(b)));
+    vers.sort_by_key(|v| version_key(v));
     vers.pop()
 }
 

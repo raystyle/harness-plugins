@@ -453,7 +453,9 @@ fn load_runtimes() -> Vec<(String, Vec<(String, String)>)> {
 }
 
 // runtimes.json 形:{"groups":[{"name": str, "items": [[显示名, 命令], ...]}]}
-fn parse_manifest(j: &Value) -> Option<Vec<(String, Vec<(String, String)>)>> {
+type RuntimeManifest = Vec<(String, Vec<(String, String)>)>;
+
+fn parse_manifest(j: &Value) -> Option<RuntimeManifest> {
     let groups = j.get("groups")?.as_array()?;
     let mut out = Vec::new();
     for g in groups {
@@ -492,10 +494,8 @@ fn on_path(cmd: &str) -> bool {
             let name = e.file_name();
             let name = name.to_string_lossy();
             let hit = exts.iter().any(|x| name.eq_ignore_ascii_case(&format!("{cmd}{x}")));
-            if hit {
-                if cfg!(windows) || e.path().is_file() {
-                    return true;
-                }
+            if hit && (cfg!(windows) || e.path().is_file()) {
+                return true;
             }
         }
     }

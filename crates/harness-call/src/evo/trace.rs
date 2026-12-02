@@ -98,7 +98,7 @@ pub fn trace(path: &str, limit: Option<&str>) -> Result<(), String> {
         by_file.entry(e.file.clone()).or_default().push(e);
     }
     let mut files: Vec<(&String, &Vec<&TraceEvent>)> = by_file.iter().collect();
-    files.sort_by(|a, b| b.1.len().cmp(&a.1.len()));
+    files.sort_by_key(|(_, evs)| std::cmp::Reverse(evs.len()));
 
     println!(
         "session: files={} events={} prompts={} interrupts={}",
