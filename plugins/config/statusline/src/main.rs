@@ -18,11 +18,19 @@ const C_HOOK: &str = "\x1b[36m";
 const C_OK: &str = "\x1b[32m";
 
 fn main() {
-    // 双入口:statusLine 渲染(无参,stdin = 状态 JSON)/ hook 派发
-    // (`harness-call hook <name>`,stdin = hook 载荷)。hook 道不渲染。
-    if std::env::args().nth(1).as_deref() == Some("hook") {
-        let name = std::env::args().nth(2).unwrap_or_default();
-        std::process::exit(hookctl::run(&name));
+    // 三入口:statusLine 渲染(无参)/ hook 派发(`hook <name>`)/
+    // evo 流程工具(`evo trace|graph|lint`)。
+    let mut args: Vec<String> = std::env::args().skip(1).collect();
+    match args.first().map(String::as_str) {
+        Some("hook") => {
+            let name = args.get(1).cloned().unwrap_or_default();
+            std::process::exit(hookctl::run(&name));
+        }
+        Some("evo") => {
+            args.remove(0);
+            std::process::exit(harness_call::evo::run(&args));
+        }
+        _ => {}
     }
 
     let inp = input::read();

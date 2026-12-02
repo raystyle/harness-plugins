@@ -1,7 +1,7 @@
 {
   "name": "config",
   "version": "0.3.0",
-  "description": "开发环境面合一插件:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + error-fix-hint 失败命令纠偏提示,由 Rust 单二进制 harness-call 派发,fail-open 纪律 + 运行日志)+ statusline(同二进制:状态栏六行 模型/Context/MCP/LSP/Git+Tag/Cron/HOOK,三平台)+ typescript-lsp(TS/JS)+ ty(Astral Python type checker)两个 LSP。原四插件归并于 config(2026-11-20)",
+  "description": "开发环境面合一插件:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + error-fix-hint 纠偏,由 Rust 单二进制 harness-call 派发,fail-open + 运行日志)+ statusline(状态栏六行 + HOOK 运行态,三平台)+ runtime-detect(SessionStart 环境探测)+ session-archive(会话归档)+ evo 流程(trace/graph/lint 六相闭环)+ 五 LSP(typescript/python/rust/go/powershell)",
   "author": {
     "name": "raystyle"
   },
@@ -85,6 +85,41 @@
         ".mjs": "javascript",
         ".cjs": "javascript"
       }
+    },
+    "rust-analyzer": {
+      "command": "rust-analyzer",
+      "extensionToLanguage": {
+        ".rs": "rust"
+      }
+    },
+    "gopls": {
+      "command": "gopls",
+      "extensionToLanguage": {
+        ".go": "go"
+      }
+    },
+    "powershell-lsp": {
+      "command": "pwsh",
+      "args": [
+        "-NoLogo",
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${PSES_HOME}/Start-EditorServices.ps1",
+        "-HostName", "ClaudeCode",
+        "-HostProfileId", "ClaudeCode.LSP",
+        "-Stdio"
+      ],
+      "env": {
+        "PSES_HOME": "${PSES_HOME:-C:/Users/ray/AppData/Local/PowerShellEditorServices}"
+      },
+      "extensionToLanguage": {
+        ".ps1": "powershell",
+        ".psm1": "powershell",
+        ".psd1": "powershell"
+      },
+      "transport": "stdio",
+      "startupTimeout": 30000,
+      "maxRestarts": 3
     }
   }
 }

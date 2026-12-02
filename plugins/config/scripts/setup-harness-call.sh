@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
-# harness-call 状态栏部署器(0.3.0,Rust 单二进制重写 bash/jq/node 渲染管线)。
-# 三步,三平台(Git Bash/WSL/macOS/Linux)通用:
+# harness-call 部署器(状态栏渲染 + hook 派发 + evo 工具,单二进制)。
+# 三平台(Git Bash/WSL/macOS/Linux)通用:
 #   1. cargo build --release 源码构建(target 钉在 crate 内,repo/缓存两种
 #      部署形产物路径一致;无 cargo 时可用预投放二进制 scripts/bin/harness-call)
-#   2. 部署稳定渲染入口 ~/.config/harness-plugins/harness-call-render.sh + bin/harness-call
-#   3. statusLine.command 接到稳定入口(harness-call 升级免改 settings,t43 判例延续)
+#   2. 部署 bin/harness-call + 渲染入口 + runtimes.json 探测清单
+#   3. settings 接线:statusLine + SessionEnd 归档(裸命令,零本机路径)+
+#      项目级记忆归档 + gitignore 会话实体
+# 二进制子命令面:harness-call(渲染)/ hook <name> / evo trace|graph|lint
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

@@ -66,7 +66,7 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     r.unwrap_or_else(|e| (None, Some(e)))
 }
 
-// ── session-archive:SessionEnd 会话归档(herdr-ccoe archive-session.ts 移植)──
+// ── session-archive:SessionEnd 会话归档(transcript 增量镜像)──
 // transcript 增量镜像到 <cwd>/.claude/sessions/<id>.jsonl + INDEX.md 行
 // (实体 gitignore,索引进 git;--resume <path> 可恢复)。判例全收:
 //   - 字节游标增量(transcript 是 append-only JSONL;全量拷贝会每次重写 22MB+)

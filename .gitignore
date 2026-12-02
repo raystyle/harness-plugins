@@ -1,1 +1,7 @@
 target/
+
+.claude/sessions/*.jsonl
+.claude/evo.json
+PowerShellEditorServices.json
+
+.claude/sessions/*.jsonl

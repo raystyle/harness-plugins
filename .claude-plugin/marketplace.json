@@ -18,8 +18,8 @@
     {
       "name": "context",
       "source": "./plugins/context",
-      "description": "上下文检索插件:ctxs skill(对话历史域检索)+ 自带只读 MCP server gh-mcp(搜公开仓库/代码/issue/PR,读公开仓库文件、目录、整棵树,读单个 issue/PR)",
-      "version": "0.2.3",
+      "description": "上下文检索:ctxs skill(对话历史)+ 远程 MCP 双子:gh-mcp(只读 GitHub 检索)+ openobserve(遥测分析)",
+      "version": "0.3.0",
       "category": "productivity"
     },
     {
@@ -32,7 +32,7 @@
     {
       "name": "config",
       "source": "./plugins/config",
-      "description": "开发环境面合一:dev-fix hook(Windows Git Bash 编码/MSYS 路径/venv/自动 git add)+ statusline(Rust 单二进制 harness-call)+ typescript-lsp + ty 两 LSP",
+      "description": "开发环境面合一:dev-fix hook(Windows 修复)+ statusline(Rust 单二进制 harness-call)+ runtime-detect + session-archive + evo 八相进化循环 + 五 LSP(typescript/python/rust/go/powershell)",
       "version": "0.3.0",
       "category": "productivity"
     }
