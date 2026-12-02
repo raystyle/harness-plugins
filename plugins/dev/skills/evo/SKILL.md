@@ -36,7 +36,20 @@ git log --oneline --follow <热点文件>                            # 事实线
 
 ## ③ 缺规则告警
 
-无对应 rule 的错误信号 → 告警清单(文件 / 错误模式 / 建议 rule 的 paths 域)。**同型信号 ≥2 次才晋级告警**——单次是噪声,两次独立出现就是模式。
+无对应 rule 的错误信号 → 告警清单(文件 / 错误模式 / 建议 rule 的 paths 域)。
+
+**数字化晋级判据**(防即兴;clean-chrome self-reflection 先例):
+
+| 证据 | 权重 |
+|---|---|
+| 用户明示确认(纠正原话/裁定) | +5 |
+| 同型信号 ≥3 次 | +3 |
+| 30 天内再次出现 | +2 |
+| 30 天无新证据 | 软忘候选 -2 |
+
+≥3 分晋级告警;软忘(30 天无新证据且未晋级)从候选表移除并记一行去向。
+
+**裁定优先级**:可静态判定的错误优先进 lint/hook(`harness-call evo lint` relations / alint `.alint.yml`),rules 只收无法机械化的纪律——机械门永不疲倦,规则靠模型自觉。
 
 ## ④ 规则养成(固定格式)
 
@@ -56,6 +69,10 @@ paths:
 ```
 
 硬性字数:正文 ≤60 行、每条纪律一行;超出 = 该拆分或外移 references。写完跑 `harness-call evo lint`(rules_paths 面把门 frontmatter)。
+
+## 验证(下次 evo 第 0 步)
+
+对照上次新落的 rule 逐条验证:对应错误信号是否不再现。仍再现 = 规则没写对或 paths 没盖住,回炉;确认兑现的 rule 不再动。工具面 backlog:`evo trace --file <路径>` 文件级反查、PreCompact 补抓(session-archive hook)。
 
 ## 边界
 
