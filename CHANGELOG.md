@@ -43,6 +43,7 @@
 
 ## dev
 
+- **0.3.8** — 五 skill 补 evals/evals.json(官方 skill-creator 范式:每 skill 2-3 条真实触发 prompt + 期望行为;能力矩阵先例对照主吸收项)
 - **0.3.7** — 自省轮:openobserve 清过时 evo-phase 引用(五 skill 互斥闭环);clippy 6→0 warning(crate)
 - **0.3.6** — reflect skill:存量代码自省与先例改进(与 adr 同骨架、起点相反:从已有代码出发,病灶→先例长处不足→差距三档→换新)
 - **0.3.5** — adr skill:需求驱动先例实现流程(理解需求 → gh-mcp 三层检索[项目/代码/坑史]→ 坑清单 → 对照先例实现 → 决策留档;参照 pve-mcp precedent + vulnforge adr 双先例)

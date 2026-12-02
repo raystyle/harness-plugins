@@ -1,0 +1,20 @@
+{
+  "skill_name": "reflect",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "自省一下这个项目,对照业界改进",
+      "expected_output": "走 reflect:意图线 evo trace+事实线 git log 盘点病灶→gh-mcp 找领先先例分析长处不足→差距三档→换新落地+基线对比验证"
+    },
+    {
+      "id": 2,
+      "prompt": "复盘现有代码,evo.rs 是不是太乱了",
+      "expected_output": "reflect 从已有代码出发(非新需求):该文件改了几轮、病灶成命题→先例对照→吸收/改进/自创三档裁定,大改拆轮"
+    },
+    {
+      "id": 3,
+      "prompt": "看看业界怎么做 lint 的,我们差在哪",
+      "expected_output": "先例项目层+实现层+演进层三层检索;长处落地为具体改法、不足说明为什么不抄;说不清的先例是装饰品"
+    }
+  ]
+}

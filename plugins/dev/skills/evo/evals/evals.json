@@ -1,0 +1,20 @@
+{
+  "skill_name": "evo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "自省一次,看看有没有缺规则",
+      "expected_output": "evo skill:intent trace 每文件意图与错误→规则覆盖扫描(.claude/rules paths 命中?)→数字化计分(≥3 晋级)→固定格式规则养成"
+    },
+    {
+      "id": 2,
+      "prompt": "这个 bug 我提过两次了",
+      "expected_output": "同型≥2 是模式:evo 扫描有无对应 rule,没有则告警并按祈使句一行一纪律格式补 rule,paths 域对准出错文件"
+    },
+    {
+      "id": 3,
+      "prompt": "把这个教训写成规则",
+      "expected_output": "固定格式:frontmatter paths+祈使句一行≤80字+判例压一行+正文≤60行;可静态判定的优先进 lint 不落 rule"
+    }
+  ]
+}

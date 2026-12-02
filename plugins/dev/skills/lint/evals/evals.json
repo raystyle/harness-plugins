@@ -1,0 +1,20 @@
+{
+  "skill_name": "lint",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "扫描项目目录结构和文档合不合规",
+      "expected_output": "lint skill:四道门(evo lint relations/alint/rumdl/graph)按序跑,退出码可见,逐发现三档裁定(修/立规/基线带理由)"
+    },
+    {
+      "id": 2,
+      "prompt": "给这个新项目接上门禁",
+      "expected_output": "首次接入四步:alint init→种 .claude/evo.json relations→rumdl init→CI 接门;新规则先造违例确认能红"
+    },
+    {
+      "id": 3,
+      "prompt": "lint 一轮看看有什么问题",
+      "expected_output": "三层扫描(结构/文件/文档)+基线记录(哪几道门几个发现各档去向),下轮对照"
+    }
+  ]
+}

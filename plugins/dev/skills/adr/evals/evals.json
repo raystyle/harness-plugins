@@ -1,0 +1,20 @@
+{
+  "skill_name": "adr",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给 config 插件加一个 changelog 命令",
+      "expected_output": "走 adr skill:复述需求+验收形态→gh-mcp 搜同类实现与坑史→坑清单→对照先例落→ADR 留档;不是直接写代码"
+    },
+    {
+      "id": 2,
+      "prompt": "how does the industry implement session archival for agents?",
+      "expected_output": "触发 adr 先例检索:search_repositories 找项目→search_code 读实现→search_issues 挖坑→产出差距与选型建议"
+    },
+    {
+      "id": 3,
+      "prompt": "实现需求:statusline 要显示 cron 任务",
+      "expected_output": "先例优先:找官方 statusline 生态同类实现,库优先于自研;坑清单逐条有测试把门"
+    }
+  ]
+}

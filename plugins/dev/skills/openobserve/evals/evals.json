@@ -1,0 +1,20 @@
+{
+  "skill_name": "openobserve",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给这个服务接入遥测,查查线上慢查询",
+      "expected_output": "openobserve skill:OTel SDK 埋点(从'上线后想知道什么'倒推)→环境变量接线→schema-first 查询(StreamList→StreamSchema→SQL)"
+    },
+    {
+      "id": 2,
+      "prompt": "线上错误率升了,帮我定位",
+      "expected_output": "生产分析形:logs 按错误分类时序聚合对比发版前后→高频错误根因排查→数据指纹落修复清单,修完同形查询验证回落"
+    },
+    {
+      "id": 3,
+      "prompt": "部署 openobserve 遥测 SDK",
+      "expected_output": "各语言 SDK 表+两环境变量接线+stream-name 按项目分流;埋点成本超过价值时不埋"
+    }
+  ]
+}
