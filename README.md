@@ -1,6 +1,6 @@
 # harness-plugins — herdr 生态 harness 插件市场
 
-> 一句话定位:Claude Code 插件市场仓,接替 project-evo 的生态位。四插件:share(搬运四域)、context(对话历史 + 只读 GitHub 搜索 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix + statusline + typescript-lsp + ty)。原语命令 = [raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes);GitHub 检索 = [raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(uv 工具 `gh-mcp`,七只读工具,2026-11-26 起 0.2.0)。
+> 一句话定位:Claude Code 插件市场仓 + Rust CLI 同仓 monorepo(参考 CCometixLine 先例),接替 project-evo 的生态位。四插件:share(搬运四域)、context(对话历史 + 只读 GitHub 搜索 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix + statusline(Rust 单二进制 hpline)+ typescript-lsp + ty)。原语命令 = [raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes);GitHub 检索 = [raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(uv 工具 `gh-mcp`,七只读工具,2026-11-26 起 0.2.0)。
 
 ## 安装
 
@@ -34,11 +34,12 @@
 | herdr | `herdr-core` | hc 官方 SKILL:常驻终端跑程序与 agent、子代理委派、消息等待读屏 | 委派任务、编排 agent、跨机操作时 |
 | herdr | `herdr-app` | herdr-app 官方 SKILL:spaces/tabs/panes 显示与排布、mod/layout 开发 | 开空间分屏、驱动用户窗口、开发 mod 时 |
 | herdr | `views-dev` | views mod(可关闭的工作台 pane)开发与安装规范,任意项目自持:四条铁律、命名防撞、数据道/视图道标准形、调试闭环、安装卸载;配套 `views_check.py`(环境检测 + 心跳诊断)与 `views_sync.py`(装/卸/对照) | 任何项目要开发、安装或排查自己的 views mod 时 |
-| config | —(hook+LSP) | 开发环境面合一:dev-fix hook(Windows Git Bash 编码/MSYS 路径/venv 条件激活/自动 git add)+ statusline 状态栏(手动 setup 注入)+ typescript-lsp + ty 两 LSP | Windows 开发环境、状态栏、TS/JS 与 Python 代码智能 |
+| config | —(hook+LSP+Rust) | 开发环境面合一:dev-fix hook(Windows Git Bash 编码/MSYS 路径/venv 条件激活/自动 git add)+ statusline 状态栏(Rust 单二进制 hpline,手动 setup 注入)+ typescript-lsp + ty 两 LSP | Windows 开发环境、状态栏、TS/JS 与 Python 代码智能 |
 
 ## 环境前提
 
 - share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,五命令 files/streams/ctxs/ports/pipes)
+- config 的 statusline 需 Rust 工具链(`rustup` 装 cargo,Windows/macOS/Linux 三平台),构建由 setup.sh 自动完成;无 Rust 环境可投放预构建 `scripts/bin/hpline`
 - 引擎依赖按域:files/streams 骑 s5,pipes/ports 骑 tailcat,ctxs 骑 ClickHouse(凭据 `CTX_URL/CTX_USER/CTX_PASSWORD`);缺位时 structured error 指路
 - context 插件自带的 MCP server `gh-mcp` 需要 PATH 上有 `gh-mcp`(`uv tool install git+https://github.com/raystyle/gh-mcp`,≥0.2.0 七工具),没装这台机器上该 server 会启动失败。GitHub token 读环境变量 `GITHUB_PAT`(可放在 `~/.claude/settings.json` 的 `env` 里):没有 token 时仓库/issue/PR 搜索与文件读取匿名可用,代码搜索会提示需要 token。PAT 不进本仓
 - herdr 插件的 herdr-core / herdr-app 两份 SKILL 为官方原文逐字收录;运行时手册以 `hc --skill` / `herdr-app --skill` 为准(skill 只是路由面)。`views-dev` 为本仓自写,脚本需 Python ≥3.10(`uv run` 或 `python3`)
@@ -53,17 +54,24 @@ plugins/context/skills/           ctxs
 plugins/context/.mcp.json         MCP server gh-mcp(命令同名,token 走 ${GITHUB_PAT})
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写,含检测/部署脚本)
 plugins/config/scripts/           bash-fix / git-add / error-fix-hint(hook)
-                                  + setup(手动)/ services / statusline(状态栏)
+                                  + setup / setup-hpline(状态栏部署)
+plugins/config/statusline/        hpline Rust crate(仓根 Cargo workspace 成员)
 plugins/config(LSP manifest)      typescript-language-server + ty server
 ```
 
-statusline 不走 hook(2026-11-20 裁定):装好后手动跑一次
-`bash ~/.claude/plugins/cache/harness-plugins/config/<最新版本>/scripts/setup.sh`(或在仓根 `CLAUDE_PLUGIN_ROOT` 指插件目录跑)。
-setup 部署**稳定入口** `~/.config/harness-plugins/statusline-entry.sh` 并把
-`statusLine.command` 指向它——入口不含版本号,**升版免改 settings**(t43 会诊判例:
-0.1.3→0.1.4 时 settings 钉旧版本路径,每台机器都得手改)。入口每次渲染自选
-最新版本目录转发;状态栏渲染自足补算 MCP/LSP 缓存(零 env 依赖,0.1.5 起);
-L4 Git 行带版本 tag 段(`Tag: vX.Y.Z`,tag 落后 HEAD 显 +N;0.2.3 起)。
+statusline = Rust 单二进制 **hpline**(0.3.0 起;monorepo:crate 在
+`plugins/config/statusline/`,仓根 Cargo workspace)。装好插件后手动跑一次
+`bash ~/.claude/plugins/cache/harness-plugins/config/<最新版本>/scripts/setup.sh`
+(或在仓根 `CLAUDE_PLUGIN_ROOT` 指插件目录跑):cargo 构建 → 二进制落
+`~/.config/harness-plugins/bin/hpline`(统一无后缀名,三平台一致)→ 部署稳定
+渲染入口 `hpline-render.sh` 并把 `statusLine.command` 指向它——入口与二进制
+均不含版本号,**升版免改 settings**(t43 会诊判例延续),升版后重跑 setup 即刷新。
+渲染面:bash/jq/node 管线全退役(25-33s spawn 风暴根治,本机实测 ~50ms),
+六行 = 模型/Context/Time │ MCP │ LSP │ Git(含 `Tag: vX.Y.Z+N` tag 落后计数,
+0.2.3 起)│ Cron │ HOOK(0.3.0 新增,静态扫全局 + 项目级 + 已启用插件三源
+hooks 注册)。git 状态 5s / tag 1h TTL 缓存,MCP/LSP 60s 缓存与旧版文件名
+互通;三平台(Windows/macOS/Linux)由 CI 矩阵把门(.github/workflows/build.yml)。
+无 Rust 的机器可投放预构建二进制到 `scripts/bin/hpline`(CI artifact 即产物)。
 
 config 插件为本仓自主实现(2026-11-20;hook 设计蓝本 = 同作者前作 raystyle/claude-plugins,功能面等价,本仓维护上游不回写);两 LSP 配置面等同 anthropics/claude-plugins-official(typescript-lsp)与 andres-ortizl/ty-lsp-claude-code-plugin(Astral ty)的挂载。原独立四插件(dev-fix/statusline/typescript-lsp/ty)已归并入 config。
 

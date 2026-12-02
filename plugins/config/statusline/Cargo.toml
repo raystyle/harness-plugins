@@ -1,0 +1,17 @@
+[package]
+name = "hpline"
+version = "0.3.0"
+edition = "2021"
+description = "harness-plugins statusline: Claude Code 状态栏单二进制渲染器(五行原样 + HOOK 行),替代 bash/jq/node 管线"
+license = "MIT"
+
+[lib]
+name = "hpline"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hpline"
+path = "src/main.rs"
+
+[dependencies]
+serde_json = "1"

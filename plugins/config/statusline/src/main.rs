@@ -1,0 +1,173 @@
+// hpline:状态栏渲染器(2026-12-02 Rust 单二进制重写,bash/jq/node 管线退役)。
+// 视觉与原 statusline.sh 逐字对齐:五行原样 + 新增第 6 行 HOOK(静态配置面)。
+// spawn 治理:stdin JSON 一次解析(原 6 发 jq);MCP/LSP 自足重算单进程内
+// (原 bash+6jq+1node);git 状态 5s/tag 1h TTL 缓存(原 6 发 git + 8 发 jq)。
+use hpline::{gitinfo, hooksline, input, services, util};
+use std::fmt::Write as _;
+
+// ── 调色板(与 bash 版逐色对齐)──
+const R: &str = "\x1b[0m";
+const C_MODEL: &str = "\x1b[36m";
+const C_TIME: &str = "\x1b[37m";
+const C_MCP: &str = "\x1b[35m";
+const C_LSP: &str = "\x1b[33m";
+const C_GIT: &str = "\x1b[34m";
+const C_DIR: &str = "\x1b[37m";
+const C_KEY: &str = "\x1b[2m";
+const C_HOOK: &str = "\x1b[36m";
+const C_OK: &str = "\x1b[32m";
+
+fn main() {
+    let inp = input::read();
+
+    let mut out = String::new();
+    let sep = format!(" {C_KEY}│{R} ");
+
+    // ── L1: Model │ Ctx │ Time ──
+    let (c_ctx, c_bar_f) = ctx_colors(inp.ctx_pct);
+    let bar = ctx_bar(inp.ctx_pct, c_bar_f);
+    let line1 = format!(
+        "{C_KEY}Model:{R} {C_MODEL}{model}{R}{sep}{C_KEY}Ctx:{R} {c_ctx}{bar}{R} {c_ctx}{used}/{total} {pct}%{R}{sep}{C_KEY}Time:{R} {C_TIME}{dur}{R}",
+        model = inp.model,
+        used = fmt_tokens(inp.ctx_used),
+        total = fmt_tokens(inp.ctx_total),
+        pct = inp.ctx_pct,
+        dur = fmt_duration(inp.duration_ms)
+    );
+    let _ = writeln!(out, "{line1}");
+
+    // ── L2/L3: MCP / LSP ──
+    let svc = services::collect(&inp.session_id, &inp.cwd);
+    if !svc.mcp.is_empty() {
+        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", util::join_dots(&svc.mcp));
+    }
+    if !svc.lsp.is_empty() {
+        let _ = writeln!(out, "{C_KEY}LSP:{R} {C_LSP}{}{R}", util::join_dots(&svc.lsp));
+    }
+
+    // ── L4: Branch/Tag/Staged/Modified/Untracked │ Dir ──
+    let cwd_disp = inp.cwd.replace('\\', "/");
+    if let Some(g) = gitinfo::get(&inp.session_id, &inp.cwd) {
+        let mut line4 = format!("{C_KEY}Branch:{R} {C_GIT}{}{R}", g.branch);
+        if let Some(t) = &g.tag {
+            line4 = format!("{line4}{sep}{C_KEY}Tag:{R} {C_GIT}{t}{R}");
+        }
+        for (key, v) in [
+            ("Staged", g.staged),
+            ("Modified", g.modified),
+            ("Untracked", g.untracked),
+        ] {
+            if v > 0 {
+                line4 = format!("{line4}{sep}{C_KEY}{key}:{R} {C_GIT}{v}{R}");
+            }
+        }
+        if !cwd_disp.is_empty() {
+            line4 = format!("{line4}{sep}");
+        }
+        if !cwd_disp.is_empty() {
+            line4 = format!("{line4}{C_KEY}Dir:{R} {C_DIR}{cwd_disp}{R}");
+        }
+        let _ = writeln!(out, "{line4}");
+    } else if !cwd_disp.is_empty() {
+        let _ = writeln!(out, "{C_KEY}Dir:{R} {C_DIR}{cwd_disp}{R}");
+    }
+
+    // ── L5: Cron(保留原语义:cwd/.claude/scheduled_tasks.json)──
+    cron_line(&inp.cwd, &mut out);
+
+    // ── L6: HOOK(0.3.0 新增,静态配置面)──
+    if let Some(h) = hooksline::line(&inp.cwd) {
+        let _ = writeln!(out, "{C_KEY}HOOK:{R} {C_HOOK}{h}{R}");
+    }
+
+    print!("{out}");
+}
+
+// ── Context 面原语义照搬 ──
+
+fn ctx_colors(pct: i64) -> (&'static str, &'static str) {
+    if pct >= 80 {
+        ("\x1b[31m", "\x1b[31m")
+    } else if pct >= 60 {
+        ("\x1b[33m", "\x1b[33m")
+    } else {
+        ("\x1b[32m", "\x1b[32m")
+    }
+}
+
+fn ctx_bar(pct: i64, c_f: &'static str) -> String {
+    let pct = pct.clamp(0, 100);
+    let filled = (pct / 10) as usize;
+    let mut s = String::new();
+    let _ = write!(s, "{c_f}");
+    for _ in 0..filled {
+        s.push('▓');
+    }
+    let _ = write!(s, "{C_KEY}");
+    for _ in 0..(10 - filled) {
+        s.push('░');
+    }
+    let _ = write!(s, "{R}");
+    s
+}
+
+fn fmt_tokens(n: i64) -> String {
+    if n >= 1_000_000 {
+        let m = n / 100_000;
+        if m % 10 == 0 {
+            format!("{}M", m / 10)
+        } else {
+            format!("{}.{}M", m / 10, m % 10)
+        }
+    } else if n >= 1_000 {
+        format!("{}K", n / 1_000)
+    } else {
+        format!("{n}")
+    }
+}
+
+fn fmt_duration(ms: i64) -> String {
+    let s = ms / 1000;
+    let (h, m, sec) = (s / 3600, (s % 3600) / 60, s % 60);
+    if h > 0 {
+        format!("{h}h{m}m{sec}s")
+    } else if m > 0 {
+        format!("{m}m{sec}s")
+    } else if ms % 1000 >= 100 {
+        format!("{sec}.{}s", ms % 1000 / 100)
+    } else {
+        format!("{sec}s")
+    }
+}
+
+fn cron_line(cwd: &str, out: &mut String) {
+    if cwd.is_empty() {
+        return;
+    }
+    let f = std::path::Path::new(cwd).join(".claude/scheduled_tasks.json");
+    let Some(j) = util::read_json(&f) else { return };
+    let Some(tasks) = j.get("tasks").and_then(|t| t.as_array()) else { return };
+    if tasks.is_empty() {
+        return;
+    }
+    let mut parts = Vec::new();
+    for t in tasks {
+        let cron = t.get("cron").and_then(|c| c.as_str()).unwrap_or("?");
+        let prompt = t.get("prompt").and_then(|p| p.as_str()).unwrap_or("");
+        let recurring = t.get("recurring").and_then(|r| r.as_bool()).unwrap_or(false);
+        let tag = if recurring { "↻" } else { "①" };
+        let p = if prompt.chars().count() > 30 {
+            let truncated: String = prompt.chars().take(27).collect();
+            format!("{truncated}...")
+        } else {
+            prompt.to_string()
+        };
+        let mut part = format!("{C_MCP}{tag} {cron}{R}");
+        if !p.is_empty() {
+            part = format!("{part} {C_TIME}\"{p}\"{R}");
+        }
+        parts.push(part);
+    }
+    let body = parts.join(&format!(" {C_KEY}· {R}"));
+    let _ = writeln!(out, "{C_KEY}Cron:{R} {C_OK}{}{R} {body}", tasks.len());
+}
