@@ -32,13 +32,13 @@
 | **context** | 0.3.0 | `ctxs`(对话历史域) | `gh-mcp`(只读 GitHub 检索七工具)+ `openobserve`(遥测查询:SearchSQL / GetLatestTraces),远程 LAN 部署 | — | — | 查历史对话、搜公开仓库/代码/issue/PR、evo 遥测分析 |
 | **herdr** | 0.2.0 | `herdr-core`(hc 编排)+ `herdr-app`(窗口面)官方原文 + `views-dev`(views mod 开发规范) | — | — | 配套 `views_check.py` / `views_sync.py`(检测/装卸) | 委派任务、编排 agent、开空间分屏、开发 views mod |
 | **dev** | 0.1.0 | `evo`(八相进化循环) | —(研究骑 context 的 gh-mcp,遥测骑 openobserve) | — | 骑 config 的 `harness-call evo trace/graph/lint` 工具 | 需求驱动全项目换新、"evo 一轮"、周期性体系升级 |
-| **config** | 0.3.2 | — | — | **五个**:python(ty)/ typescript / rust-analyzer / gopls / powershell(PSES) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、五语言代码智能 |
+| **config** | 0.3.3 | — | — | **六个**:python(ty)/ typescript / rust-analyzer / gopls / powershell(PSES)/ markdown(rumdl) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、六语言代码智能 |
 
 能力面明细:
 
 - **skill 汇总(9)**:share 四域 + ctxs + herdr 双官方 + views-dev + evo
 - **MCP(2 远程)**:gh-mcp(Bearer 预共享 token)+ openobserve(OTel 查询),均 ohmymcp fleet 部署
-- **LSP(5)**:python / typescript / rust / go / powershell
+- **LSP(6)**:python / typescript / rust / go / powershell / markdown(rumdl)
 - **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测+健康告警)、session-archive(SessionEnd 归档)
 
 ## 环境前提
