@@ -32,13 +32,13 @@
 | **context** | 0.3.0 | `ctxs`(对话历史域) | `gh-mcp`(只读 GitHub 检索七工具)+ `openobserve`(遥测查询:SearchSQL / GetLatestTraces),远程 LAN 部署 | — | — | 查历史对话、搜公开仓库/代码/issue/PR、evo 遥测分析 |
 | **herdr** | 0.2.0 | `herdr-core`(hc 编排)+ `herdr-app`(窗口面)官方原文 + `views-dev`(views mod 开发规范) | — | — | 配套 `views_check.py` / `views_sync.py`(检测/装卸) | 委派任务、编排 agent、开空间分屏、开发 views mod |
 | **dev** | 0.1.0 | `evo`(八相进化循环) | —(研究骑 context 的 gh-mcp,遥测骑 openobserve) | — | 骑 config 的 `harness-call evo trace/graph/lint` 工具 | 需求驱动全项目换新、"evo 一轮"、周期性体系升级 |
-| **config** | 0.3.3 | — | — | **六个**:python(ty)/ typescript / rust-analyzer / gopls / powershell(PSES)/ markdown(rumdl) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、六语言代码智能 |
+| **config** | 0.3.3 | — | — | **六个**:Python(ty)/ TypeScript / Rust-analyzer / gopls / PowerShell(PSES)/ markdown(rumdl) | Rust 单二进制 **harness-call**:statusline 六行渲染 + 四 hook(bash-fix / bash-hint / runtime-detect / session-archive)+ evo 工具子命令 + runtime-detect 健康探测;setup 一键部署 | Windows 开发环境修复、状态栏、六语言代码智能 |
 
 能力面明细:
 
 - **skill 汇总(9)**:share 四域 + ctxs + herdr 双官方 + views-dev + evo
 - **MCP(2 远程)**:gh-mcp(Bearer 预共享 token)+ openobserve(OTel 查询),均 ohmymcp fleet 部署
-- **LSP(6)**:python / typescript / rust / go / powershell / markdown(rumdl)
+- **LSP(6)**:Python(ty)/ TypeScript / Rust-analyzer / gopls / PowerShell / markdown(rumdl)
 - **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测+健康告警)、session-archive(SessionEnd 归档)
 
 ## 环境前提
@@ -46,11 +46,11 @@
 - share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,五命令 files/streams/ctxs/ports/pipes)
 - config 的 statusline 需 Rust 工具链(`rustup` 装 cargo,Windows/macOS/Linux 三平台),构建由 setup.sh 自动完成;无 Rust 环境可投放预构建 `scripts/bin/harness-call`
 - 引擎依赖按域:files/streams 骑 s5,pipes/ports 骑 tailcat,ctxs 骑 ClickHouse chdb llm 库(证书 `CTX_URL/CTX_CERT/CTX_KEY/CTX_CA`,ssh 道兜底);缺位时 structured error 指路
-- context 插件两个远程 MCP(ohmymcp fleet 部署,lan-linux tailnet):
+- context 插件两个远程 MCP(ohmymcp fleet 部署,lan-Linux tailnet):
   - `gh-mcp`:`GH_MCP_HOST`(默认 100.64.0.4)+ `GH_MCP_BEARER_TOKEN`(预共享 token)
-  - `openobserve`:`OPENOBSERVE_URL`(默认 http://100.64.0.4:5080,与官方 OpenObserve SDK 环境变量同名)+ `OPENOBSERVE_ORG`(默认 default)+ `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`,SDK 同名)
+  - `openobserve`:`OPENOBSERVE_URL`(默认 <http://100.64.0.4:5080,与官方> openobserve SDK 环境变量同名)+ `OPENOBSERVE_ORG`(默认 default)+ `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`,SDK 同名)
   - 变量放 `~/.claude/settings.json` 的 `env` 里,不进本仓;未配置 token 时服务返回 unauthorized,插件面不炸
-- 各语言项目遥测:OTel 标准 SDK(OTLP http/protobuf)推 OpenObserve,`OTEL_EXPORTER_OTLP_ENDPOINT=$OPENOBSERVE_URL/api/<org>`;ingest 凭据见 ohmymcp 仓 `services/openobserve/clients/otlp.env` 模板
+- 各语言项目遥测:OTel 标准 SDK(OTLP http/protobuf)推 openobserve,`OTEL_EXPORTER_OTLP_ENDPOINT=$OPENOBSERVE_URL/api/<org>`;ingest 凭据见 ohmymcp 仓 `services/openobserve/clients/otlp.env` 模板
 - herdr 插件的 herdr-core / herdr-app 两份 SKILL 为官方原文逐字收录;运行时手册以 `hc --skill` / `herdr-app --skill` 为准(skill 只是路由面)。`views-dev` 为本仓自写,脚本需 Python ≥3.10(`uv run` 或 `python3`)
 - 客户端:Claude Code(插件市场面)
 
@@ -86,7 +86,7 @@ statusline = Rust 单二进制 **harness-call**(0.3.0 起;monorepo:crate 在
 渲染面:
 六行 = 模型/Context/Time │ MCP │ LSP │ Git(含 `Tag: vX.Y.Z+N` tag 落后计数)│
 Cron │ HOOK。HOOK 行合并态:静态三源清单为底,本会话跑过的叠 `✓/✗ 名 耗时`
-(绿/红),未触发的 `◌ 名` 灰显——全貌恒在。git 状态 5s / tag 1h TTL 缓存,
+(绿/红),未触发的 `◌ 名` 灰显——全貌恒在。Git 状态 5s / tag 1h TTL 缓存,
 MCP/LSP 60s 缓存;三平台(Windows/macOS/Linux)由 CI 矩阵把门
 (.github/workflows/build.yml)。无 Rust 的机器可投放预构建二进制到
 `scripts/bin/harness-call`(CI artifact 即产物)。
@@ -110,14 +110,15 @@ session-archive = SessionEnd 会话归档(transcript 增量镜像到
 `claude plugin marketplace update harness-plugins && claude plugin update config@harness-plugins`。
 
 evo 工具(`harness-call evo <子命令>`,三平台):
+
 - `trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件
   意图时间线)——八相循环②自省的数据面
 - `graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`),
   STALE=0 才许验收——⑤-⑧ 四相图依赖咬合的把门器
 - `lint`:标准四查(skills 头/sessions 对账/memory 指针/evo 配置)
 
-config 插件五 LSP:typescript-language-server / ty(python)等同
-anthropics/claude-plugins-official 挂载;rust-analyzer / gopls 同官方形;
-powershell = PSES(GitHub release 包,`PSES_HOME` 定位,stdio)。
+config 插件五 LSP:TypeScript-language-server / ty(Python)等同
+anthropics/claude-plugins-official 挂载;Rust-analyzer / gopls 同官方形;
+PowerShell = PSES(GitHub release 包,`PSES_HOME` 定位,stdio)。
 
 skill 均为薄壳:动词面 + 判读 + 示例,真源在 agent-primitives 仓(`--llms` 手册单源)。改动词面 = 先改 agent-primitives 再同步此仓 skill。

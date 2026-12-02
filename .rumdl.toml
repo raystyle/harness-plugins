@@ -2,11 +2,11 @@
 # markdown-lsp(rumdl server)负责文档结构 + 术语 LINT 清理:
 # - MD013 关:中文行宽不适用 80 列
 # - MD041 关:SKILL.md 带 YAML frontmatter,正文从二级标题起是常态
-# - MD044 术语受控:names 白名单,术语纠正(如"不要 X 应该 Y")会话自省后晋级到这里
+# - MD044 术语受控:产品/技术名规范大小写(叙述面);LSP 配置键等
+#   技术面小写不算违例——违例时加 inline 豁免或调表
 [global]
 disable = ["MD013", "MD041"]
 
-# 术语受控词表(ASD-STE100 意向第一步;按需扩充)
 [MD044]
 names = [
     "Claude Code",
@@ -21,15 +21,14 @@ names = [
     "OpenTelemetry",
     "OTel",
     "rumdl",
+    "GitHub",
+    "Docker",
+    "Windows",
+    "macOS",
+    "Linux",
     "Rust",
     "Go",
     "Python",
     "TypeScript",
     "PowerShell",
-    "GitHub",
-    "Git",
-    "Docker",
-    "Windows",
-    "macOS",
-    "Linux",
 ]
