@@ -8,7 +8,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | context | 对话历史检索(ctxs)+ 先例研究(gh-research skill)+ gh-mcp MCP(含 graph 知识图)|
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
 | config | statusline 状态栏 + 修复类 hook + 环境探测 + 会话归档 + 六 LSP + evo 工具(Rust 单二进制 harness-call) |
-| dev | evo(意图轨迹→规则养成)+ lint(项目合规扫描)+ openobserve(遥测)+ 自持 openobserve MCP |
+| dev | adr(先例实现流程)+ evo(规则养成)+ lint(合规扫描)+ openobserve(遥测)+ 自持 openobserve MCP |
 
 上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(七只读检索工具,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
 
@@ -42,7 +42,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | [context](plugins/context/README.md) | 0.3.6 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.4 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.10 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.3.4 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.3.6 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
 能力面汇总:
 
@@ -74,7 +74,7 @@ plugins/context/skills/           ctxs + gh-research(gh-mcp 官方原文)
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)
 plugins/dev/.mcp.json            远程 MCP:openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
-plugins/dev/skills/           evo(规则养成)+ lint(合规扫描)+ openobserve(遥测)
+plugins/dev/skills/           adr(先例实现)+ reflect(自省改进)+ evo(规则养成)+ lint(合规扫描)+ openobserve(遥测)
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)

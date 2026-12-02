@@ -1,0 +1,57 @@
+---
+name: reflect
+description: Self-review and renewal of existing project code. Surveys what the project already has (intent history + current implementation), searches the industry-leading precedents for each discovered weakness, analyzes their strengths and our gaps, then improves the code against them. Use when the user says 自省、复盘现有代码、对照先例改进、体系升级、看看业界怎么做、reflect, or for periodic system upgrades after major requirements land. Do not use for new-feature precedent research (adr skill — that starts from a requirement, this starts from existing code), rule formation (evo skill), compliance scanning (lint), or telemetry (openobserve).
+---
+
+# reflect — 存量代码自省与先例改进
+
+与 adr 同一流程骨架,起点相反:adr 从**需求**出发找先例实现,reflect 从**已有代码**出发找差距。不新增功能,专做"现状盘点 → 业界对照 → 改进落地"。
+
+```text
+①存量盘点(改过什么/现有结构)→ ②自省信号(错误与病灶)→ ③先例对照(业界领先的长处与我们的不足)
+→ ④差距清单(吸收/改进/自创)→ ⑤改进落地 + 验证
+```
+
+## ① 存量盘点
+
+- **意图线**:`harness-call evo trace .claude/sessions/<id>.jsonl`(每文件为什么改)
+- **事实线**:`git log --oneline --follow <热点文件>`(改了几轮、反复修补处 = 结构问题信号)
+- **结构面**:现有目录/模块/接口盘点,画出"现在是什么样"
+
+## ② 自省信号(只挑值得改的)
+
+同文件反复修补 ≥3 次 / 用户纠正原话 / 中断集群——这些是**病灶**,不是噪声;健康面不进改进清单。信号归纳为具体命题:"X 处的 Y 机制设计不好",而不是"代码很乱"。
+
+## ③ 先例对照(gh-mcp)
+
+对每个命题找**业界领先的对应物**,长处与不足双向分析:
+
+| 层 | 工具 | 回答什么 |
+|---|---|---|
+| 项目层 | `search_repositories` | 这块业界做得最好的是谁 |
+| 实现层 | `search_code` + `get_file_contents` | 它这块怎么写(长处);读它的 issue/CHANGELOG 找它的不足 |
+| 演进层 | `search_commits` / `search_pull_requests` | 它从我们的形态改到今天的路径(我们缺的中间步) |
+
+深度分析用 `graph_build` / `graph_query`。**长处要能落地为具体改法,不足要能说明为什么我们不该抄**——两头都说不清的先例是装饰品。
+
+## ④ 差距清单(三档裁定)
+
+| 差距 | 动作 |
+|---|---|
+| 业界成熟方案,我们没有 | **吸收**(引依赖/抄标准形,注明出处) |
+| 我们有但落后先例 | **改进**(对照补齐) |
+| 先例也不解决 | 自创(记 ADR 说明为什么) |
+
+清单落 memory 或 issue;改进前用 `harness-call evo graph deps <路径>` 反查连带面(代码/测试/文档同轮对齐)。
+
+## ⑤ 改进落地 + 验证
+
+- 逐条实施:换新不护旧(旧兼容壳/死代码/过时注释同轮清除)
+- 验证四绿:`harness-call evo lint` / `alint check` / 测试(先红后绿)/ `evo graph` STALE=0
+- 实跑核心路径记耗时/输出,对比改进前基线——**没有基线对比的"变好了"不算改进**
+
+## 边界
+
+- 新功能走 adr skill(从需求出发);reflect 只碰已有代码
+- 病灶没有先例可对照时,自创方案记 ADR,不留"待定"
+- 大改拆轮:一轮一个主题(如"遥测面"/"工具面"分轮),不混锅
