@@ -40,8 +40,8 @@
     {
       "name": "dev",
       "source": "./plugins/dev",
-      "description": "evo 八相进化循环 SKILL:自省历史(ctxs/sessions)→ gh-mcp 先例检索 → 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call,检索来自 context 的 gh-mcp。",
-      "version": "0.1.3",
+      "description": "evo 八相进化循环 SKILL:理解需求后自省两线交叉(对话历史意图 + git 修改历史)→ 按自省结论对标业界最优(官方/高星项目/库/代码)→ 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp。",
+      "version": "0.1.4",
       "category": "productivity"
     }
   ]
