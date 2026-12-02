@@ -12,6 +12,7 @@ use std::time::Instant;
 
 pub fn run(name: &str) -> i32 {
     let t0 = Instant::now();
+    let sp = crate::telemetry::start(format!("hook.{name}").as_str());
     let mut body = String::new();
     let _ = std::io::stdin().read_to_string(&mut body);
 
@@ -43,6 +44,7 @@ pub fn run(name: &str) -> i32 {
     match outcome {
         Ok((sid, err)) => {
             let ms = t0.elapsed().as_millis();
+            sp.attr("ms", &ms.to_string()).finish();
             if ms > 5000 {
                 runlog::record(&sid, name, false, ms, Some("deadline"));
             } else {

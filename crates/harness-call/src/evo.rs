@@ -2,6 +2,32 @@
 // 0.3.10 起按面分库:trace.rs / graph.rs / lint.rs。
 // 入口:`harness-call evo <trace|graph|lint> [args]`,退出码 0=绿 / 1=有发现,
 // trace 读失败 1(分析本身不设门)。
+/// 直达入口(main.rs 摊平后):harness-call trace ...
+pub fn run_trace(args: &[String]) -> i32 {
+    let file = args.first();
+    match file.map(|f| trace::trace(f, trace::limit_arg(args).as_deref())) {
+        Some(Ok(())) => 0,
+        Some(Err(e)) => {
+            eprintln!("trace: {e}");
+            1
+        }
+        None => {
+            eprintln!("usage: harness-call trace <session.jsonl> [--limit N]");
+            2
+        }
+    }
+}
+
+/// 直达入口:harness-call graph [health|deps <路径>]
+pub fn run_graph(args: &[String]) -> i32 {
+    graph::graph_entry(args.first().map(String::as_str), args.get(1).map(String::as_str))
+}
+
+/// 直达入口:harness-call lint(六面把门)
+pub fn run_lint() -> i32 {
+    lint::lint_entry()
+}
+
 pub fn run(args: &[String]) -> i32 {
     match args.first().map(String::as_str) {
         Some("trace") => {

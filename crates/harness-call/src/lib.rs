@@ -8,6 +8,7 @@ pub mod hooksline;
 pub mod input;
 pub mod runlog;
 pub mod services;
+pub mod telemetry;
 pub mod util;
 
 #[cfg(test)]

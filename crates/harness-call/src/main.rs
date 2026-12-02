@@ -2,7 +2,7 @@
 // 视觉与原 statusline.sh 逐字对齐:五行原样 + 新增第 6 行 HOOK(静态配置面)。
 // spawn 治理:stdin JSON 一次解析(原 6 发 jq);MCP/LSP 自足重算单进程内
 // (原 bash+6jq+1node);git 状态 5s/tag 1h TTL 缓存(原 6 发 git + 8 发 jq)。
-use harness_call::{gitinfo, hookctl, hooksline, input, services, util};
+use harness_call::{gitinfo, hookctl, hooksline, input, services, telemetry, util};
 use std::fmt::Write as _;
 
 // ── 调色板(与 bash 版逐色对齐)──
@@ -28,11 +28,37 @@ fn main() {
         }
         Some("adr") => {
             args.remove(0);
-            std::process::exit(harness_call::adr::run(&args));
+            let sp = telemetry::start("adr")
+                .attr("args", &args.join(" "));
+            let code = harness_call::adr::run(&args);
+            sp.attr("exit", &code.to_string()).finish();
+            std::process::exit(code);
         }
-        Some("evo") => {
+        Some("trace") => {
+            let sp = telemetry::start("trace")
+                .attr("args", &args.join(" "));
+            // evo trace 摊平:harness-call trace <session.jsonl> [--limit N]
             args.remove(0);
-            std::process::exit(harness_call::evo::run(&args));
+            let code = harness_call::evo::run_trace(&args);
+            sp.attr("exit", &code.to_string()).finish();
+            std::process::exit(code);
+        }
+        Some("graph") => {
+            let sp = telemetry::start("graph")
+                .attr("args", &args.join(" "));
+            // evo graph 摊平:harness-call graph [health|deps <路径>]
+            args.remove(0);
+            let code = harness_call::evo::run_graph(&args);
+            sp.attr("exit", &code.to_string()).finish();
+            std::process::exit(code);
+        }
+        Some("lint") => {
+            let sp = telemetry::start("lint")
+                .attr("args", &args.join(" "));
+            // evo lint 摊平:harness-call lint(六面把门)
+            let code = harness_call::evo::run_lint();
+            sp.attr("exit", &code.to_string()).finish();
+            std::process::exit(code);
         }
         _ => {}
     }
@@ -100,6 +126,9 @@ fn main() {
     }
 
     print!("{out}");
+    telemetry::start("statusline.render")
+        .attr("model", &inp.model)
+        .finish();
 }
 
 // ── Context 面原语义照搬 ──
