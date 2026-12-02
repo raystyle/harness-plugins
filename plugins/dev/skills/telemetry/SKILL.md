@@ -42,7 +42,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 ## ② 分析(线上真实流量查询)
 
-查询工具来自 context 插件的 openobserve MCP(`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 字段优先于自动探测),再写 SQL——不猜字段名是查询成功率的第一保障。
+查询工具来自本插件(dev)自持的 openobserve 远程 MCP(`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 字段优先于自动探测),再写 SQL——不猜字段名是查询成功率的第一保障。
 
 验证式写作:写完先小窗口小 `size` 跑一遍(`start_time`/`end_time` 微秒时间戳,不在 SQL 里写时间谓词),报错读信息修,同错两现或三试不过就停下带错误给用户。
 
@@ -67,4 +67,4 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 - 开发期基准测试(无生产流量)归 evo ⑧ 本地实跑,不在此
 - evo 循环流程见 evo skill;本 skill 产出可作其 ① 需求入口
-- 连接配置(环境变量)见 context 插件 README(`plugins/context/README.md` 的"环境变量"节)
+- 连接配置:`OPENOBSERVE_URL` / `OPENOBSERVE_ORG` / `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`)放 `~/.claude/settings.json` 的 `env`;未配置时服务返回 unauthorized,插件面不炸

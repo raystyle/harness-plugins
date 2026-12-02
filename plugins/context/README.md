@@ -1,6 +1,6 @@
 # context — 上下文检索插件
 
-对话历史(ctxs skill)+ 两个远程 MCP:gh-mcp(只读 GitHub 检索七工具)+ openobserve(遥测查询)。
+对话历史检索(ctxs skill)+ 只读 GitHub 检索(gh-mcp 远程 MCP,八检索工具 + graph 知识图三件套)。遥测查询(openobserve)在 dev 插件。
 
 ## ctxs skill
 
@@ -8,12 +8,11 @@
 
 ## 远程 MCP(私有网络部署,ohmymcp fleet)
 
-两个服务端都以 Docker 容器跑在 fleet 主机上(Streamable HTTP);客户端零安装,装本插件即用,只需配环境变量。
+gh-mcp 以 Docker 容器跑在 fleet 主机上(Streamable HTTP);客户端零安装,装本插件即用,只需配环境变量。
 
 | server | 工具 | 认证 |
 |--------|------|------|
 | gh-mcp | search_repositories / search_code / get_file_contents / search_issues / get_issue / search_pull_requests / get_pull_request(全只读) | `GH_MCP_BEARER_TOKEN`(预共享 token) |
-| openobserve | SearchSQL / GetLatestTraces(遥测查询) | `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`) |
 
 ## 客户端配置(装插件即接)
 
@@ -23,14 +22,12 @@
 {
   "env": {
     "GH_MCP_HOST": "100.64.0.4",
-    "GH_MCP_BEARER_TOKEN": "<预共享 token>",
-    "OPENOBSERVE_URL": "http://100.64.0.4:5080",
-    "OPENOBSERVE_AUTH_TOKEN": "Basic <base64>"
+    "GH_MCP_BEARER_TOKEN": "<预共享 token>"
   }
 }
 ```
 
-未配置 token 时服务返回 unauthorized,插件面不炸;`OPENOBSERVE_ORG` 可选,默认 `default`。
+未配置 token 时服务返回 unauthorized,插件面不炸。
 
 ## 服务端部署(fleet 主机,一次性)
 
@@ -48,8 +45,6 @@ docker run -d --name gh-mcp -p 8080:8080 \
 
 graph 三件套(对单仓做深度分析时用,与七检索工具同 server):`graph_build` 把 `owner/repo` 建成知识图(节点=函数/文件/配置,带社区聚类,返回句柄),`graph_query` 按句柄 + 自然语言问题取相关子图,`graph_list` 列已建图。例:对某仓 `graph_build` 后问"X 功能的调用链路涉及哪些文件"——大仓检索比逐文件 `get_file_contents` 高效得多。图状态持久在容器 `/app/data` 卷,重建即刷新。
 
-**openobserve**:见 [ohmymcp](https://github.com/raystyle/ohmymcp) 仓 `services/openobserve/` 的 compose 与凭据模板(ingest 凭据在 `clients/otlp.env`)。
-
 ## 环境变量
 
 供客户端连接用(值须与服务端部署时一致):
@@ -58,8 +53,5 @@ graph 三件套(对单仓做深度分析时用,与七检索工具同 server):`gr
 |------|------|------|
 | `GH_MCP_HOST` | 100.64.0.4 | gh-mcp 服务地址 |
 | `GH_MCP_BEARER_TOKEN` | — | 预共享 token,与服务端 `GH_MCP_BEARER_TOKEN` 同值 |
-| `OPENOBSERVE_URL` | <http://100.64.0.4:5080>(与官方 openobserve SDK 环境变量同名) | 查询/写入端点 |
-| `OPENOBSERVE_ORG` | default | 组织 |
-| `OPENOBSERVE_AUTH_TOKEN` | — | `Basic <base64>`,SDK 同名 |
 
-遥测写入(与查询分开):各语言项目用 OTel 标准 SDK(OTLP http/protobuf)推 `OTEL_EXPORTER_OTLP_ENDPOINT=$OPENOBSERVE_URL/api/<org>`;ingest 凭据见 ohmymcp 仓 `services/openobserve/clients/otlp.env` 模板。
+遥测写入与查询(OTel SDK → OTLP → openobserve SQL)见 [dev 插件 telemetry skill](../dev/skills/telemetry/SKILL.md)。

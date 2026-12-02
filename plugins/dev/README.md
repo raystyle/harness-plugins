@@ -13,7 +13,7 @@ evo 不自带工具,依赖两个兄弟插件:
 
 - 工具:`harness-call evo trace/graph/lint`(config 插件的 Rust 单二进制)+ git(事实线)
 - 研究:gh-mcp 检索工具与 graph 知识图(context 插件)
-- 遥测:openobserve MCP(context 插件),埋点与查询指导见 telemetry skill
+- 遥测:本插件自持 openobserve 远程 MCP(`.mcp.json`,SearchSQL / GetLatestTraces / StreamList / StreamSchema);埋点与查询指导见 telemetry skill
 
 ## 触发时机
 

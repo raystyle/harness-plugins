@@ -16,6 +16,7 @@
 
 ## context
 
+- **0.3.5** — openobserve 遥测查询 MCP 迁往 dev 插件(遥测面归 dev);context 专注 gh-mcp
 - **0.3.4** — 同轮 bump
 - **0.3.2** — ctxs SKILL 重写(任务导向标题/首段);README 补 gh-mcp graph 三件套用法
 - **0.3.1** — 描述规范化;README 补 MCP 客户端配置与服务端部署说明
@@ -38,6 +39,7 @@
 
 ## dev
 
+- **0.2.3** — 自持 openobserve 远程 MCP(遥测查询面归 dev)
 - **0.2.1** — telemetry 定位修正:生产环境遥测分析改进(线上真实流量 → 修复清单 → 同形查询验证回落),非开发期基准
 - **0.2.0** — telemetry 独立成 skill(埋点/查询/分析,对齐 openobserve/claude-code-plugin 范式);evo 删 ⑨遥测相,八相 → 七相
 - **0.1.4** — 描述同步两线交叉/业界最优语义
