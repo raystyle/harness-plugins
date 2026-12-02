@@ -8,7 +8,7 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-fn state_dir() -> PathBuf {
+pub fn state_dir() -> PathBuf {
     home().join(".config/harness-plugins/state")
 }
 

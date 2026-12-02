@@ -38,7 +38,12 @@ fi
 # 统一部署名 harness-call(无 .exe 后缀;Windows 下 PE 内容与名字无关,bash exec 直吃)
 cp -f "$exe" "$bin_dir/harness-call"
 
-# ── 2. 稳定渲染入口 ──
+# ── 2. 部署 runtime 探测清单(随版刷新;local 覆盖件用户自持不动)──
+if [ -f "$plugin_root/runtimes.json" ]; then
+  cp -f "$plugin_root/runtimes.json" "$deploy_dir/runtimes.json"
+fi
+
+# ── 3. 稳定渲染入口 ──
 mkdir -p "$deploy_dir"
 cat > "$deploy_dir/harness-call-render.sh" <<'EOF'
 #!/usr/bin/env bash
@@ -48,7 +53,7 @@ exec "$(dirname "$0")/bin/harness-call"
 EOF
 chmod +x "$deploy_dir/harness-call-render.sh"
 
-# ── 3. settings 接线(保留其余字段;幂等)──
+# ── 4. settings 接线(保留其余字段;幂等)──
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
 cmd="bash $deploy_dir/harness-call-render.sh"

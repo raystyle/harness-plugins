@@ -15,9 +15,13 @@ pub fn run(name: &str) -> i32 {
     let mut body = String::new();
     let _ = std::io::stdin().read_to_string(&mut body);
 
-    // hook 面只服务 Windows(编码/MSYS 路径是 Git Bash 独有病);macOS/Linux
-    // 原生无此问题,直接静默放行,零开销也不落账。
-    if !cfg!(windows) {
+    // hook 面分两类:
+    //   - Windows 修复类(bash-fix/error-fix-hint):只服务 Windows,其他平台
+    //     静默放行零开销;
+    //   - runtime-detect(SessionStart 环境探测):三平台通用,agent 开工前
+    //     知道本机装了什么。
+    let windows_only = matches!(name, "bash-fix" | "error-fix-hint");
+    if windows_only && !cfg!(windows) {
         return 0;
     }
 
@@ -55,6 +59,7 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     let r = match name {
         "bash-fix" => bash_fix(v),
         "error-fix-hint" => error_fix_hint(v),
+        "runtime-detect" => runtime_detect(v),
         _ => Err(format!("unknown hook: {name}")),
     };
     r.unwrap_or_else(|e| (None, Some(e)))
@@ -203,4 +208,172 @@ fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
         None => json!({"hookSpecificOutput":{"hookEventName":"PostToolUseFailure"}}),
     };
     Ok((Some(out.to_string() + "\n"), None))
+}
+
+// ── runtime-detect:SessionStart 环境探测(三平台)──
+// 本机装了哪些运行时/命令,additionalContext 注入会话开头,agent 开工即知,
+// 不盲试不存在的命令。探测清单不硬编码:插件自带 runtimes.json,部署位
+// ~/.config/harness-plugins/runtimes.json 覆盖(用户自持,插件升级不冲掉)。
+// 探测只读不写,失败静默(fail-open)。
+fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    let manifest = load_runtimes();
+
+    let mut lines: Vec<String> = Vec::new();
+    for (group, items) in &manifest {
+        let hits: Vec<String> = items
+            .iter()
+            .filter(|(_d, cmd)| on_path(cmd))
+            .map(|(d, cmd)| {
+                // 版本走 6h 缓存(--version 每次真 spawn,慢环境下几十个
+                // 命令会拖爆 SessionStart;缓存一份在 state/,过期才真问)
+                let ver = version_cached(cmd).unwrap_or_else(|| "installed".into());
+                format!("- {d}: {ver}")
+            })
+            .collect();
+        if !hits.is_empty() {
+            lines.push(format!("### {group}"));
+            lines.extend(hits);
+        }
+    }
+
+    let ctx = format!(
+        "## 本机运行时/命令环境(SessionStart 探测)\n{}\n(不在清单 = 未装;别盲试不存在的命令)",
+        lines.join("\n")
+    );
+    let out = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "SessionStart",
+            "additionalContext": ctx
+        }
+    });
+    Ok((Some(out.to_string() + "\n"), None))
+}
+
+// 探测清单:(组名, [(显示名, 命令)])。来源优先级:
+//   1. ~/.config/harness-plugins/runtimes.local.json — 用户自持,升级不冲
+//   2. ~/.config/harness-plugins/runtimes.json — setup 从插件包刷新的随版清单
+//   3. 相对路径 runtimes.json(开发态在插件根直接跑)
+// 全缺/格式坏 → 极简内核清单,不炸。
+fn load_runtimes() -> Vec<(String, Vec<(String, String)>)> {
+    let deploy_root = crate::util::home().join(".config/harness-plugins");
+    let paths = [
+        deploy_root.join("runtimes.local.json"),
+        deploy_root.join("runtimes.json"),
+        std::path::PathBuf::from("runtimes.json"),
+    ];
+    for p in paths {
+        if let Some(j) = crate::util::read_json(&p) {
+            if let Some(m) = parse_manifest(&j) {
+                return m;
+            }
+        }
+    }
+    vec![(
+        "核心".into(),
+        [("node", "node"), ("python", "python"), ("rustc", "rustc"), ("go", "go"), ("git", "git")]
+            .iter()
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .collect(),
+    )]
+}
+
+// runtimes.json 形:{"groups":[{"name": str, "items": [[显示名, 命令], ...]}]}
+fn parse_manifest(j: &Value) -> Option<Vec<(String, Vec<(String, String)>)>> {
+    let groups = j.get("groups")?.as_array()?;
+    let mut out = Vec::new();
+    for g in groups {
+        let name = g.get("name")?.as_str()?.to_string();
+        let items = g.get("items")?.as_array()?;
+        let mut iv = Vec::new();
+        for it in items {
+            let a = it.as_array()?;
+            let (d, c) = (
+                a.first()?.as_str()?.to_string(),
+                a.get(1)?.as_str()?.to_string(),
+            );
+            if !d.is_empty() && !c.is_empty() {
+                iv.push((d, c));
+            }
+        }
+        if !iv.is_empty() {
+            out.push((name, iv));
+        }
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+// 存在性零 spawn:直扫 PATH 目录(三平台;比 where/command -v 快且不惊杀软)。
+// Windows 比对 .exe/.cmd/.bat/.ps1 扩展,POSIX 比对可执行位。
+fn on_path(cmd: &str) -> bool {
+    let Some(paths) = std::env::var_os("PATH") else { return false };
+    let exts: &[&str] = if cfg!(windows) {
+        &[".exe", ".cmd", ".bat", ".ps1", ""]
+    } else {
+        &[""]
+    };
+    for dir in std::env::split_paths(&paths) {
+        let Ok(es) = std::fs::read_dir(&dir) else { continue };
+        for e in es.flatten() {
+            let name = e.file_name();
+            let name = name.to_string_lossy();
+            let hit = exts.iter().any(|x| name.eq_ignore_ascii_case(&format!("{cmd}{x}")));
+            if hit {
+                if cfg!(windows) || e.path().is_file() {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+// 版本探测带 6h 缓存:state/version-<cmd>.json {v}。SessionStart 每 6h
+// 才真 spawn 一轮 --version,慢环境(杀软/网盘期 1-4s/spawn)不拖启动。
+fn version_cached(cmd: &str) -> Option<String> {
+    let cache = crate::runlog::state_dir().join(format!("version-{}.json", cmd.replace(['/', '\\'], "_")));
+    if let Some(j) = crate::util::read_json(&cache) {
+        let fresh = crate::util::file_age_secs(&cache)
+            .map(|a| a <= 6 * 3600)
+            .unwrap_or(false);
+        if fresh {
+            return j.get("v").and_then(|x| x.as_str()).map(String::from);
+        }
+    }
+    let v = version_of(cmd)?;
+    if let Ok(vs) = serde_json::to_string(&v) {
+        let _ = std::fs::write(&cache, format!("{{\"v\":{vs}}}"));
+    }
+    Some(v)
+}
+
+fn version_of(cmd: &str) -> Option<String> {
+    use std::process::Command;
+    let flag = if cmd == "python" || cmd == "python3" {
+        "-V"
+    } else {
+        "--version"
+    };
+    let out = Command::new(cmd)
+        .arg(flag)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())?;
+    let s = String::from_utf8_lossy(if out.stdout.is_empty() { &out.stderr } else { &out.stdout });
+    let first = s.lines().next()?.trim().to_string();
+    // 非版本行(帮助文本/横幅等)宁可不要:识别常见版本形态
+    // (v?N.N / N.N / name N.N / "name (info)" 带 N.N);认不出退 installed
+    let looks_like_version = |t: &str| {
+        let digits = t
+            .split(|c: char| !c.is_ascii_digit())
+            .filter(|p| !p.is_empty())
+            .count();
+        digits >= 2 && t.len() < 60
+    };
+    if looks_like_version(&first) {
+        // 截 60 字,去多行编译信息
+        let first: String = first.chars().take(60).collect();
+        Some(first)
+    } else {
+        None
+    }
 }
