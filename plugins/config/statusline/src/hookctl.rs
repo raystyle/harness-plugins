@@ -15,6 +15,12 @@ pub fn run(name: &str) -> i32 {
     let mut body = String::new();
     let _ = std::io::stdin().read_to_string(&mut body);
 
+    // hook 面只服务 Windows(编码/MSYS 路径是 Git Bash 独有病);macOS/Linux
+    // 原生无此问题,直接静默放行,零开销也不落账。
+    if !cfg!(windows) {
+        return 0;
+    }
+
     // fail-open 包裹:panic 也吞掉,exit 0
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
         let v: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
@@ -48,7 +54,6 @@ pub fn run(name: &str) -> i32 {
 fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     let r = match name {
         "bash-fix" => bash_fix(v),
-        "git-add" => git_add(v),
         "error-fix-hint" => error_fix_hint(v),
         _ => Err(format!("unknown hook: {name}")),
     };
@@ -66,19 +71,16 @@ fn bash_fix(v: &Value) -> Result<(Option<String>, Option<String>), String> {
         return Ok((Some("{\"continue\":true}\n".into()), None));
     }
 
-    // Windows 专用面:chcp(MSYS/Git Bash)+ MSYS 路径保护;macOS/Linux 跳过
-    let is_windows = cfg!(windows);
-    let mut prefix: Vec<String> = vec![];
-    if is_windows {
-        prefix.push("chcp.com 65001 > /dev/null 2>&1".into());
-        if std::env::var("MSYS_NO_PATHCONV").is_err() {
-            prefix.push("export MSYS_NO_PATHCONV=1".into());
-        }
-        if std::env::var("MSYS2_ARG_CONV_EXCL").is_err() {
-            prefix.push("export MSYS2_ARG_CONV_EXCL='*'".into());
-        }
+    let mut prefix: Vec<String> = vec![
+        "chcp.com 65001 > /dev/null 2>&1".into(),
+    ];
+    if std::env::var("MSYS_NO_PATHCONV").is_err() {
+        prefix.push("export MSYS_NO_PATHCONV=1".into());
     }
-    // UTF-8 环境面:三平台通用(仅缺省时注入)
+    if std::env::var("MSYS2_ARG_CONV_EXCL").is_err() {
+        prefix.push("export MSYS2_ARG_CONV_EXCL='*'".into());
+    }
+    // UTF-8 环境面(仅缺省时注入)
     for (env, val) in [
         ("PYTHONUTF8", "1"),
         ("PYTHONIOENCODING", "utf-8"),
@@ -154,49 +156,6 @@ fn detect_venv(cmd: &str) -> Option<String> {
         }
     }
     None
-}
-
-// ── git-add:Write/Edit/MultiEdit 后自动 stage(原 git-add.sh 移植)──
-fn git_add(v: &Value) -> Result<(Option<String>, Option<String>), String> {
-    let fp = v
-        .get("tool_input")
-        .and_then(|t| t.get("file_path"))
-        .and_then(|f| f.as_str())
-        .unwrap_or("");
-    if fp.is_empty() || !std::path::Path::new(fp).is_file() {
-        return Ok((None, None));
-    }
-    for pat in [
-        "/node_modules/", "/.git/", "/dist/", "/build/", "/__pycache__/", "/.venv/", "/venv/",
-        "/.next/",
-    ] {
-        let norm = fp.replace('\\', "/");
-        if norm.contains(pat) {
-            return Ok((None, None));
-        }
-    }
-    // 归属仓:向上找最近 .git(目录=submodule 时是文件);仓外静默退出
-    let mut dir = std::path::Path::new(fp)
-        .parent()
-        .map(|p| p.to_path_buf())
-        .unwrap_or_default();
-    let mut repo = None;
-    loop {
-        if dir.join(".git").exists() {
-            repo = Some(dir.clone());
-            break;
-        }
-        if !dir.pop() {
-            break;
-        }
-    }
-    let Some(repo) = repo else {
-        return Ok((None, None));
-    };
-    let _ = std::process::Command::new("git")
-        .args(["-C", &repo.to_string_lossy(), "add", fp])
-        .output();
-    Ok((None, None))
 }
 
 // ── error-fix-hint:Bash 失败命令的路径/PowerShell 语法提示(原 error-fix-hint.sh 移植)──

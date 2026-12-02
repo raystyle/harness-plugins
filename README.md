@@ -34,7 +34,7 @@
 | herdr | `herdr-core` | hc 官方 SKILL:常驻终端跑程序与 agent、子代理委派、消息等待读屏 | 委派任务、编排 agent、跨机操作时 |
 | herdr | `herdr-app` | herdr-app 官方 SKILL:spaces/tabs/panes 显示与排布、mod/layout 开发 | 开空间分屏、驱动用户窗口、开发 mod 时 |
 | herdr | `views-dev` | views mod(可关闭的工作台 pane)开发与安装规范,任意项目自持:四条铁律、命名防撞、数据道/视图道标准形、调试闭环、安装卸载;配套 `views_check.py`(环境检测 + 心跳诊断)与 `views_sync.py`(装/卸/对照) | 任何项目要开发、安装或排查自己的 views mod 时 |
-| config | —(hook+LSP+Rust) | 开发环境面合一:dev-fix hook(bash-fix 编码前缀/venv 激活 + git-add 自动 stage + error-fix-hint 失败提示,统一由 Rust 单二进制 harness-call 派发,带运行日志与 fail-open 纪律)+ statusline 状态栏(同二进制渲染,手动 setup 注入)+ typescript-lsp + ty 两 LSP | Windows/macOS/Linux 开发环境、状态栏、TS/JS 与 Python 代码智能 |
+| config | —(hook+LSP+Rust) | 开发环境面合一:dev-fix hook(Windows 专属:bash-fix 编码/MSYS 路径/venv 前缀注入 + error-fix-hint 失败命令纠偏提示,Rust 单二进制 harness-call 派发,fail-open + 运行日志)+ statusline 状态栏(同二进制渲染,三平台,手动 setup 注入)+ typescript-lsp + ty 两 LSP | Windows 开发环境修复、状态栏、TS/JS 与 Python 代码智能 |
 
 ## 环境前提
 
@@ -76,16 +76,18 @@ statusline = Rust 单二进制 **harness-call**(0.3.0 起;monorepo:crate 在
 (.github/workflows/build.yml)。无 Rust 的机器可投放预构建二进制到
 `scripts/bin/harness-call`(CI artifact 即产物)。
 
-hook 面(0.3.0 起,Rust 接管):plugin.json 三注册统一指向 `hook.sh <name>`
-薄壳,实现在 harness-call 单二进制内(bash-fix = chcp/UTF-8 环境前缀 +
-MSYS 路径保护 + venv 条件激活,Windows 面按平台守卫;git-add = vendor 目录
-跳过 + submodule 感知的向上找仓自动 stage;error-fix-hint = 反斜杠路径 /
-PowerShell 语法失败提示)。退出纪律吸收自
+hook 面(0.3.0 起,Rust 接管,**Windows 专属**——Git Bash 编码/MSYS 路径是
+Windows 独有病,macOS/Linux 原生无此问题,二进制 `cfg!(windows)` 顶层守卫
+直接静默放行,零开销):plugin.json 两注册(bash-fix / error-fix-hint)统一
+指向 `hook.sh <name>` 薄壳,实现在 harness-call 单二进制内。bash-fix =
+chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活;error-fix-hint =
+反斜杠路径 / PowerShell 语法失败提示。退出纪律吸收自
 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet)(MIT):内部
 错误/panic/未知载荷一律 exit 0 空输出(fail-open,绝不挡工具调用);每次
 运行落会话 jsonl(`~/.config/harness-plugins/state/`),即状态栏 HOOK 行的
-数据源。二进制未部署(setup 未跑)时 hook.sh 静默放行,首装窗口零伤害;
-旧 bash-fix.sh/git-add.sh/error-fix-hint.sh 已随 0.3.0 退役删除。
+数据源。二进制未部署(setup 未跑)时 hook.sh 静默放行,首装窗口零伤害。
+旧 bash-fix.sh/git-add.sh/error-fix-hint.sh 已随 0.3.0 退役删除(git-add
+自动 stage 于 2026-12-02 裁定撤销:静默裹挟半成品进索引,弊大于利)。
 
 config 插件为本仓自主实现(2026-11-20;hook 设计蓝本 = 同作者前作 raystyle/claude-plugins,功能面等价,本仓维护上游不回写);两 LSP 配置面等同 anthropics/claude-plugins-official(typescript-lsp)与 andres-ortizl/ty-lsp-claude-code-plugin(Astral ty)的挂载。原独立四插件(dev-fix/statusline/typescript-lsp/ty)已归并入 config。
 
