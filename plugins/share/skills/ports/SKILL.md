@@ -3,9 +3,9 @@ name: ports
 description: Manage tailcat serve panel port mappings and service forwards. Lists mappings, starts one by port table or service-side spec, stops one, or starts a local listener forwarding to a remote port. Use when the user says 端口映射、端口转发、起端口、开面板端口、服务映射、port forward、port mapping、expose port. Do not use for live byte pipes (use pipes) or recorded messages (use streams send).
 ---
 
-# ports — 端口映射域(agent-primitives 五入口)
+# ports — 跨机端口映射与转发
 
-tailcat serve 面板端口与服务映射。
+把远端机器上的服务端口映射到本地访问:暴露对方的面板/服务,或本地起转发端口。跨机访问 web 面板、数据库端口时用它。
 
 ## 命令
 
@@ -30,5 +30,5 @@ ports fwd tcADDR 15555:5555
 
 ## 边界
 
-- carry 域已退役;ports 直入五入口
+- 旗标全集以 `ports --llms` 为准(真源在 agent-primitives 仓)
 - 旗标全集以 `ports --llms` 为准(真源在 agent-primitives 仓)

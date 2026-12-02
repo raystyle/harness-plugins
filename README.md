@@ -38,11 +38,11 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
-| [share](plugins/share/README.md) | 0.1.1 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.3.1 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
-| [herdr](plugins/herdr/README.md) | 0.2.1 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.3.5 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.1.1 | evo 八相进化循环 SKILL | [README](plugins/dev/README.md) |
+| [share](plugins/share/README.md) | 0.1.2 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
+| [context](plugins/context/README.md) | 0.3.2 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
+| [herdr](plugins/herdr/README.md) | 0.2.2 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
+| [config](plugins/config/README.md) | 0.3.6 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
+| [dev](plugins/dev/README.md) | 0.1.2 | evo 八相进化循环 SKILL | [README](plugins/dev/README.md) |
 
 能力面汇总:
 

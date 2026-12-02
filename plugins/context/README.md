@@ -34,7 +34,7 @@
 
 ## 服务端部署(fleet 主机,一次性)
 
-**gh-mcp**([raystyle/gh-mcp](https://github.com/raystyle/gh-mcp),八只读工具,另有 graph 三件套可选):
+**gh-mcp**([raystyle/gh-mcp](https://github.com/raystyle/gh-mcp),八只读检索工具 + graph 知识图三件套):
 
 ```bash
 docker run -d --name gh-mcp -p 8080:8080 \
@@ -45,6 +45,8 @@ docker run -d --name gh-mcp -p 8080:8080 \
 ```
 
 本地 stdio 形亦可:`uv tool install git+https://github.com/raystyle/gh-mcp`。生产配置(重启策略/watchtower/OTel 观测)见其仓 `docker-compose.yml`。
+
+graph 三件套(对单仓做深度分析时用,与七检索工具同 server):`graph_build` 把 `owner/repo` 建成知识图(节点=函数/文件/配置,带社区聚类,返回句柄),`graph_query` 按句柄 + 自然语言问题取相关子图,`graph_list` 列已建图。例:对某仓 `graph_build` 后问"X 功能的调用链路涉及哪些文件"——大仓检索比逐文件 `get_file_contents` 高效得多。图状态持久在容器 `/app/data` 卷,重建即刷新。
 
 **openobserve**:见 [ohmymcp](https://github.com/raystyle/ohmymcp) 仓 `services/openobserve/` 的 compose 与凭据模板(ingest 凭据在 `clients/otlp.env`)。
 

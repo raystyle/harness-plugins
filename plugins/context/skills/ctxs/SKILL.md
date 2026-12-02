@@ -3,9 +3,9 @@ name: ctxs
 description: Search and replay finished requests and past conversations. Lists request headers (time, model, tokens, duration, request_id), replays a single request in full with keyword context windows, or full-text searches across requests. Use when the user says 上次请求、历史对话、查记录、单请求全文、跨请求搜索、last request、transcript search、token cost. Do not use for the current screen (use hc read) or room history (use streams ls).
 ---
 
-# ctxs — 对话历史域(agent-primitives 五入口)
+# ctxs — 检索历史对话与已结束请求
 
-查已结束的请求与历史对话。引擎为 ClickHouse chdb llm 库(gateway_request 表索引 + gateway_log 表正文),mTLS 证书直连(`~/.ctx/reader.env`:CTX_URL/CERT/KEY/CA),ssh 道兜底。
+回答"之前那个请求干了什么":查请求头行、回放单请求全文、跨请求全文搜索。连接失败时查 `~/.ctx/reader.env` 四变量(CTX_URL/CERT/KEY/CA,mTLS 直连,ssh 隧道兜底);底层是 ClickHouse(gateway_request 索引 + gateway_log 正文)。
 
 ## 命令
 

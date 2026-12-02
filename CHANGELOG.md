@@ -1,0 +1,39 @@
+# Changelog
+
+本仓五插件独立升版;升版纪律见 [README](README.md#升版纪律)。日期均为 2026-12-02(建仓日)。
+
+## config
+
+- **0.3.5** — plugin.json 六份 manifest 补 `$schema`;描述规范化
+- **0.3.4** — SessionEnd(session-archive)注册面迁回 plugin.json(`${CLAUDE_PLUGIN_ROOT}` 形,先例:anthropics 插件面注册);setup 撤全局 settings 接线;evo 工具三修复(trace 缺时间戳 panic / --limit 两 token 形失效 / graph deps 路径前缀误命中)
+- **0.3.3** — MD044 受控词表 + rumdl 结构门禁
+- **0.3.0–0.3.2** — Rust 单二进制 harness-call 接管 statusline + 四 hook;第六 LSP(markdown/rumdl);evo 工具首发
+
+## context
+
+- **0.3.2** — ctxs SKILL 重写(任务导向标题/首段);README 补 gh-mcp graph 三件套用法
+- **0.3.1** — 描述规范化;README 补 MCP 客户端配置与服务端部署说明
+- **0.3.0** — 双远程 MCP:gh-mcp + openobserve
+
+## herdr
+
+- **0.2.2** — views-dev SKILL:删内嵌 sync.sh(与随包 views_sync.py 双装机,且绕过预检红线);术语规范化(数据道→数据层等)
+- **0.2.1** — 描述规范化
+- **0.2.0** — herdr-core / herdr-app 官方 SKILL 收录 + views-dev
+
+## share
+
+- **0.1.2** — 四 SKILL 重写:标题/首段任务导向,删沿革元数据;命令/约定/示例/边界分节
+- **0.1.1** — 描述规范化
+- **0.1.0** — 四域原语首发
+
+## dev
+
+- **0.1.2** — evo SKILL:frontmatter 英式触发形;ASCII 框图换单行流程;术语规范化
+- **0.1.1** — 描述规范化
+- **0.1.0** — evo 八相进化循环首发
+
+## 仓库级(不随插件)
+
+- CI `validate` job:插件面把门(claude plugin validate + marketplace 版本同步 + SKILL frontmatter + rumdl + 语法检查),对齐 anthropics/claude-plugins-official 的 validate-plugins 形
+- 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"

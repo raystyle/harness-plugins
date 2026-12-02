@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "share",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
   "author": {
     "name": "raystyle"

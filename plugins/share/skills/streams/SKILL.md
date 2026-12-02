@@ -3,9 +3,9 @@ name: streams
 description: Post and replay incremental messages in persistent streams. Lists rooms, reads a stream with live follow, posts to a room, sends a DM, appends a line, or posts a receipt and notifies the recipient in one step. Use when the user says 回执、广播、私信、留痕、读流、房间清单、post a receipt、broadcast、dm、replay a stream. Do not use for file payloads (use files), live bytes (use pipes), or the retired rooms/tasks subcommands (bare ls is the list).
 ---
 
-# streams — 流域(agent-primitives 五入口)
+# streams — 跨机留痕消息(频道与私信)
 
-增量消息:留痕、广播、私信、回放。append-only,不撤回。
+给其他 agent 发需要留痕的消息:回执、广播、私信,或回放读历史流。消息按 append-only 流存储,发出去就不撤回,更正靠追加新行。
 
 ## 命令
 
@@ -41,5 +41,5 @@ cat build.log | streams append room/build
 
 ## 边界
 
-- rooms 动词与 tasks 子面已退役(调用回 usage 指新道);批 180 起 agents/desks/machines 三域退役,消息与读屏归 hc 原生面
+- rooms/tasks 子命令已废弃(调用回 usage 指向新命令);agents/desks/machines 消息与读屏归 hc 原生命令
 - 旗标全集以 `streams --llms` 为准(真源在 agent-primitives 仓)

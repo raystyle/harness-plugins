@@ -13,35 +13,35 @@
       "name": "share",
       "source": "./plugins/share",
       "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "productivity"
     },
     {
       "name": "context",
       "source": "./plugins/context",
       "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ 两个远程 MCP——gh-mcp(只读 GitHub 检索七工具)与 openobserve(遥测查询)。",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "category": "productivity"
     },
     {
       "name": "herdr",
       "source": "./plugins/herdr",
       "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "category": "productivity"
     },
     {
       "name": "config",
       "source": "./plugins/config",
       "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
-      "version": "0.3.5",
+      "version": "0.3.6",
       "category": "productivity"
     },
     {
       "name": "dev",
       "source": "./plugins/dev",
       "description": "evo 八相进化循环 SKILL:自省历史(ctxs/sessions)→ gh-mcp 先例检索 → 差距对比 → 图依赖换新 → 遥测回流。工具来自 config 的 harness-call,检索来自 context 的 gh-mcp。",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "category": "productivity"
     }
   ]

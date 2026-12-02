@@ -3,3 +3,5 @@ target/
 .claude/sessions/*.jsonl
 .claude/evo.json
 PowerShellEditorServices.json
+
+__pycache__/

@@ -3,9 +3,9 @@ name: files
 description: Deliver or retrieve a finished file across machines. Lists the local sharing surface, uploads a file and returns a content-hash key, downloads a key to disk, or delivers with a recorded notification. Use when the user says 传文件、取文件、交付产物、send the file、attach、fetch a share key、搬运面清点. Do not use for growing output (use pipes or streams --file log slicing) or a single message without a file (use streams send).
 ---
 
-# files — 文件域(agent-primitives 五入口)
+# files — 跨机文件交付与取回
 
-交付或取回一份已写完的文件。还在增长的字节不走本域。
+把一份已经写完的文件交给另一台机上的 agent(交付评审、交付产物),或按对方给的键取回文件。文件先上架拿键,键就是跨机引用。
 
 ## 命令
 

@@ -1,5 +1,7 @@
 name: build
 # 三平台编译门禁(2026-12-02 起状态栏 = Rust 单二进制 harness-call,三 OS 全绿才可发版)
+# + validate:插件面把门(manifest/hook/LSP/SKILL frontmatter/版本同步,对齐
+#   anthropics/claude-plugins-official 的 validate-plugins 形)
 on:
   push:
     branches: [main]
@@ -24,3 +26,26 @@ jobs:
             target/release/harness-call
             target/release/harness-call.exe
           if-no-files-found: ignore
+
+  validate:
+    # 插件面校验(claude CLI 只在 ubuntu 装,单 job 即可;路径/版本同步检查
+    # 不依赖 CLI,任何机跑结果一致)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@latest
+      - name: Validate plugins
+        run: bash .github/scripts/validate-plugins.sh
+      - name: Markdown lint (rumdl)
+        run: |
+          cargo install rumdl --locked
+          rumdl check .
+      - name: Shell syntax (bash -n)
+        run: |
+          find . -name '*.sh' -not -path './target/*' -print0 | xargs -0 -n1 bash -n
+      - name: Python syntax (py_compile)
+        run: |
+          find . -name '*.py' -not -path './target/*' -print0 | xargs -0 -n1 python -m py_compile
+

@@ -26,29 +26,11 @@ views mod = herdr-app 布局里挂载的数据面板(QuickJS + gpui-kit)。mod �
 views/
   <mod名>/main.js        # 唯一入口
   <mod名>/mod.json       # 可选
-  sync.sh                # 装到 ~/.config/herdr-app/mods/<mod名>/
 ```
 
-sync.sh 全文(照抄即用):
+部署统一走随包脚本 `views_sync.py`(见"安装与卸载"),它带预检红线(命名后缀/mod.json 形/写死安装位路径),手写 sync.sh 会绕过这些检查——不要自带第二套安装脚本。
 
-```bash
-#!/usr/bin/env bash
-# 用法:bash views/sync.sh [mod名...];不带参 = 全部
-set -euo pipefail
-cd "$(dirname "$0")/.."
-dest="${HERDR_APP_HOME:-$HOME/.config/herdr-app}/mods"
-mkdir -p "$dest"
-for d in views/*/; do
-  name=$(basename "$d")
-  if [ "$#" -gt 0 ] && ! printf '%s\n' "$@" | grep -qx "$name"; then continue; fi
-  [ -f "$d/main.js" ] || continue
-  mkdir -p "$dest/$name"
-  cp -r "$d." "$dest/$name/"
-  echo "已装 $name -> $dest/$name"
-done
-```
-
-## 数据道标准形
+## 数据层标准形
 
 ```js
 import { exec, theme, setShared, shared } from "herdr";
@@ -66,11 +48,11 @@ refresh(cx) {
 }
 ```
 
-- 轮询 `cx.timer.every(POLL_MS, …)`;state 必带 `ts`(心跳,排障第一道)
+- 轮询 `cx.timer.every(POLL_MS, …)`;state 必带 `ts`(心跳,排障第一步)
 - CLI 断/超时:错误进 state + 面板显示错误行,**不空白**
 - 数据 CLI 属数据域所在仓;mod 里写死的绝对路径在 CLI 改名/搬家时同步 grep
 
-## 视图道要点
+## 视图层要点
 
 - 单树返回;busy 门 + `cx.spawn` + finally `cx.notify()`;布局三段式(顶栏 flex_none / 左栏 / 主区 flex_1 + min_w(0) + overflow_y_scrollbar)
 - theme 色闭环:只认 theme 色/`#rgb`/`#rrggbb`/`#rrggbbaa`;画布用 canvas 色、卡面用 popover(同明度会一片灰)
@@ -82,13 +64,13 @@ refresh(cx) {
 
 ```sh
 node --check views/<mod>/main.js
-bash views/sync.sh <mod>
+uv run views_sync.py install <mod>
 herdr-app check ~/.config/herdr-app/mods/<mod>          # 目录路径,不是 mod 名
 herdr-app status                                         # errors 必空
 herdr-app shot /tmp/<mod>.png                            # 然后看图
 ```
 
-挂载查看(调试与日常同一形态——**可关闭的工作台 pane**):锚定 `pane.split --direction right --pane <目标 pane> --mod <mod名>`(全流程见 herdr-app 操作纪律;**不带 --pane 会开进用户正看的空间**),看完 `pane.close --pane <新id>`。check 只验无数据首帧——活数据行为要真挂载看屏;数据道心跳看 `~/.config/herdr-app/shared.json` 的 `<mod>.state.ts` 在走。
+挂载查看(调试与日常同一形态——**可关闭的工作台 pane**):锚定 `pane.split --direction right --pane <目标 pane> --mod <mod名>`(全流程见 herdr-app 操作纪律;**不带 --pane 会开进用户正看的空间**),看完 `pane.close --pane <新id>`。check 只验无数据首帧——活数据行为要真挂载看屏;数据层心跳看 `~/.config/herdr-app/shared.json` 的 `<mod>.state.ts` 在走。
 
 ## 安装与卸载(全局位)
 
@@ -104,7 +86,7 @@ views mod 的定位是**用户随手开关的工作台 pane**,不是常驻侧栏
 - **不写进 ccoe-main.json 的常驻块**;用户需要时锚定 `pane.split --pane <目标pane> --mod <mod名>` 开一个窗格,看完 `pane.close` 关掉
 - 想要「一键开/关」体验:在项目里放一条说明/脚本包这两步(split 前按操作纪律走 `hc ls → hc get → view.json focused` 认目标 pane,不带 `--pane` 会开进用户正看的空间)
 - 模块自身**:focusable**(需要键盘输入的 mod 才在 mod.json 设 `"focusable": true`);默认 mod.json:`{"version": "0.1.0", "title": "<面板名>", "place": "none"}`
-- 关闭 pane 不结束任何终端(`pane.close` 只收 mod 窗格);数据道随 pane 关闭停止轮询
+- 关闭 pane 不结束任何终端(`pane.close` 只收 mod 窗格);数据层随 pane 关闭停止轮询
 
 ## 配套脚本(本 skill 目录,uv/python3 ≥3.10 零依赖)
 
@@ -120,8 +102,8 @@ uv run views_sync.py list                 # 项目内 vs 全局位对照
 
 脚本从 cwd 向上找含 `views/` 的项目根(最多五层),项目仓是源、全局位是产物——**更新 = 覆盖重装,不在全局位改码**。检测的 FAIL 项(herdr-app 缺 / mod 未装 / shared 无键)先修再开发。
 
-## 排障三道(次序固定)
+## 排障三步(次序固定)
 
 1. `herdr-app status` errors——加载/语法错误第一现场
-2. `shared.json` 的 `<mod>.state.ts`——数据道心跳(ts 停 = CLI 断/轮询死;看 err 字段)
+2. `shared.json` 的 `<mod>.state.ts`——数据层心跳(ts 停 = CLI 断/轮询死;看 err 字段)
 3. `herdr-app check <mod目录> --print-spec`——渲染树(首帧)

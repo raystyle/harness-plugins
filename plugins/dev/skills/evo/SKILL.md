@@ -20,7 +20,7 @@ description: Eight-phase evolution loop that renews a whole project's code and d
 
 ## ② 自省(数据面)
 
-历史对话两道:项目归档(`.claude/sessions/*.jsonl`)用 `harness-call evo trace`;跨会话/已结束请求检索用 **ctxs**(share 原语:`ctxs ls` / `ctxs search` 跨请求全文搜)。
+历史对话两条检索路径:项目归档(`.claude/sessions/*.jsonl`)用 `harness-call evo trace`;跨会话/已结束请求检索用 **ctxs**(share 原语:`ctxs ls` / `ctxs search` 跨请求全文搜)。
 
 ```bash
 harness-call evo trace .claude/sessions/<id>.jsonl --limit 10
@@ -37,14 +37,14 @@ ctxs search "<需求关键词>"          # 跨会话找历史裁定/反复踩坑
 | 卡壳重试 | 同文件同意图编辑 ≥3 次 | skill 流程(批量收集) |
 | 中断集群 | 时段中断密度高 | 方向性:记候选,下次自省对照 |
 
-**受控词表 review**(术语纠正信号的晋级道,每轮 evo 跑):
+**受控词表 review**(术语纠正信号的晋级路径,每轮 evo 跑):
 
 1. ②自省收集全部术语纠正信号(ctxs search "不要/应该/写错" + 本轮会话)
 2. 每条裁定:进词表 / 黑话豁免(『骑』类口语不进正式文档)/ 一次性事件(不改)
 3. **ASCII 术语** → `.rumdl.toml` `[MD044] names`(rumdl 结构门禁之外的受控面,
    大小写/品牌名纠正,autofix)
 4. **中文术语** → `prh.yml` 候选表(textlint-rule-prh,YAML 映射 `expected ← patterns`,
-   可 autofix;攒够候选再接 textlint 道,须 node 工程)
+   可 autofix;攒够候选再接 textlint,须 node 工程)
 5. 词表本身进 ⑥扫描:`rumdl check .` 零误报是词表质量门(有噪声 = 词表收窄)
 
 记忆面:`.claude/memory/` 判例跨会话 corroborations 累积。历史包袱同轮点名——**换新不护旧**。
@@ -100,7 +100,7 @@ STALE 边不清零不进 ⑦:事实源改了,派生物(README/索引/配置/调�
 
 openobserve 自建(ohmymcp compose;OTel 标准协议,零私有 SDK):
 
-- **遥测道**:hook runlog(`~/.config/harness-plugins/state/`)、渲染耗时、性能基线 → OTLP 推 openobserve:
+- **遥测数据面**:hook runlog(`~/.config/harness-plugins/state/`)、渲染耗时、性能基线 → OTLP 推 openobserve:
   `OTEL_EXPORTER_OTLP_ENDPOINT=http://<oo-host>/api/<org>`,
   `OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"`
 - **回流**:遥测数据(慢查询/错误率/中断)成下一轮 ② 自省输入——循环真正咬合
