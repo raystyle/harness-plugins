@@ -1,13 +1,13 @@
 ---
 name: evo
-description: 八相进化循环:需求驱动的全项目代码与文档换新。自省历史对话与记忆(ctxs+sessions)→ gh-mcp 检索先例 → 对比差距 → 改进·扫描·测试·验收(图依赖,改一处对齐全部代码/测试/文档)→ 遥测(OpenObserve)回流。当用户说"evo 一轮/进化这个项目/全换新"、重大需求落地后、或周期性体系升级时使用。
+description: 八相进化循环:需求驱动的全项目代码与文档换新。自省历史对话与记忆(ctxs+sessions)→ gh-mcp 检索先例 → 对比差距 → 改进·扫描·测试·验收(图依赖,改一处对齐全部代码/测试/文档)→ 遥测(openobserve)回流。当用户说"evo 一轮/进化这个项目/全换新"、重大需求落地后、或周期性体系升级时使用。
 ---
 
 # evo — 八相进化循环
 
 需求进 → 闭环出。一轮 evo = 把"需求 + 历史包袱 + 业界先例"全部喂进去,吐出"验证过、清理过、遥测可观测"的新状态。业界对齐:PDCA 循环 + SRE postmortem + 先例驱动开发 + Well-Architected 差距审查。
 
-```
+```text
 ┌───────────────────────────────────────────────────────────┐
 │ ①需求 → ②自省 → ③研究 → ④对比                              │
 │         sessions/memory  gh-mcp 先例  差距清单(吸收/改进)    │
@@ -95,9 +95,9 @@ STALE 边不清零不进 ⑦:事实源改了,派生物(README/索引/配置/调�
 
 ## ⑨ 遥测(回流)
 
-OpenObserve 自建(ohmymcp compose;OTel 标准协议,零私有 SDK):
+openobserve 自建(ohmymcp compose;OTel 标准协议,零私有 SDK):
 
-- **遥测道**:hook runlog(`~/.config/harness-plugins/state/`)、渲染耗时、性能基线 → OTLP 推 OpenObserve:
+- **遥测道**:hook runlog(`~/.config/harness-plugins/state/`)、渲染耗时、性能基线 → OTLP 推 openobserve:
   `OTEL_EXPORTER_OTLP_ENDPOINT=http://<oo-host>/api/<org>`,
   `OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"`
 - **回流**:遥测数据(慢查询/错误率/中断)成下一轮 ② 自省输入——循环真正咬合
