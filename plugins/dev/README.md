@@ -1,10 +1,11 @@
-# dev — 开发体系插件(规则养成 + 生产遥测)
+# dev — 开发体系插件(规则养成 + 合规扫描 + 生产遥测)
 
 ## skill
 
 | skill | 用途 |
 |---|---|
 | evo | 意图轨迹分析:每个代码文件为什么改、错在哪(harness-call evo trace + git 事实线)→ 规则覆盖扫描 → 缺规则告警 → 规则按固定格式(祈使句一行一纪律,正文 ≤60 行)渐进养成;rule 即路径域 skill |
+| lint | 项目合规扫描:目录结构/文件/文档内容三层,harness-call evo lint + alint + rumdl 四道门,逐发现裁定(修/立规/基线)+ 红绿纪律 |
 | openobserve | 生产环境遥测接入与分析:OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 
 ## 自持远程 MCP(openobserve)
