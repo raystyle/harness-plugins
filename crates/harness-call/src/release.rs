@@ -88,28 +88,53 @@ pub fn run(args: &[String]) -> i32 {
         touched += 1;
     }
 
-    // 4. CHANGELOG.md:## <name> 节首插行
+    // 4. CHANGELOG.md:## <name> 节首插行(文件不存在则新建——首仓场景)
     let cl = Path::new("CHANGELOG.md");
-    if let Ok(body) = std::fs::read_to_string(cl) {
-        let note = note.cloned().unwrap_or_else(|| format!("{old} → {ver}"));
-        let entry = format!("## {name}\n\n- **{ver}** — {note}\n");
-        let head = format!("## {name}\n");
-        let out = if body.contains(&head) {
-            body.replacen(&head, &entry, 1)
-        } else {
-            // 无节则追加到文末
-            format!("{body}\n{entry}")
-        };
-        let _ = std::fs::write(cl, out);
-        touched += 1;
-    }
+    let note = note.cloned().unwrap_or_else(|| format!("{old} → {ver}"));
+    let entry = entry_for(name, ver, Some(&note));
+    let head = format!("## {name}\n");
+    let body = std::fs::read_to_string(cl).unwrap_or_default();
+    let out = if body.contains(&head) {
+        body.replacen(&head, &entry, 1)
+    } else {
+        // 无节则追加到文末
+        format!("{body}\n{entry}")
+    };
+    let _ = std::fs::write(cl, out);
+    touched += 1;
 
     println!("release: {name} {old} → {ver},同步 {touched} 面(验收:harness-call lint)");
     0
 }
 
+fn entry_for(name: &str, ver: &str, note: Option<&str>) -> String {
+    let note = note.unwrap_or("").to_string();
+    format!("## {name}
+
+- **{ver}** — {note}
+")
+}
+
 fn write_json(p: &Path, v: &Value) {
     if let Ok(s) = serde_json::to_string_pretty(v) {
         let _ = std::fs::write(p, s + "\n");
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn changelog_entry_shape() {
+        // note 形:有 note 用 note,无 note 用 old → new
+        let with = super::entry_for("demo", "1.1.0", Some("首版"));
+        assert!(with.starts_with("## demo
+
+- **1.1.0** — 首版
+"));
+        let without = super::entry_for("demo", "1.1.0", None);
+        assert!(without.starts_with("## demo
+
+- **1.1.0** — 
+"));
     }
 }
