@@ -1,11 +1,12 @@
 {
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
   "name": "harness-plugins",
   "owner": {
     "name": "raystyle"
   },
-  "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + typescript-lsp/python-lsp)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)",
+  "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具 + 遥测查询 openobserve)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + runtime-detect + session-archive + 六 LSP + evo 工具)、dev(evo 八相进化循环)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)",
   "metadata": {
-    "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + typescript-lsp/python-lsp)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)"
+    "description": "herdr 生态 harness 插件市场:share(搬运四域 files/streams/pipes/ports)、context(对话历史 ctxs + 只读 GitHub 检索 MCP gh-mcp,七工具 + 遥测查询 openobserve)、herdr(herdr-core/herdr-app 官方 SKILL 收录 + views-dev)、config(开发环境面合一:dev-fix hook + statusline + runtime-detect + session-archive + 六 LSP + evo 工具)、dev(evo 八相进化循环)。原语 CLI = raystyle/agent-primitives(uv 包 agent-primitives)"
   },
   "plugins": [
     {
@@ -32,7 +33,7 @@
     {
       "name": "config",
       "source": "./plugins/config",
-      "description": "开发环境面合一:dev-fix hook(Windows 修复)+ statusline(Rust 单二进制 harness-call)+ runtime-detect + session-archive + evo 八相进化循环 + 五 LSP(typescript/python/rust/go/powershell)",
+      "description": "开发环境面合一:dev-fix hook(Windows 修复)+ statusline(Rust 单二进制 harness-call)+ runtime-detect + session-archive + evo 工具 + 六 LSP(typescript/python/rust/go/powershell/markdown)",
       "version": "0.3.4",
       "category": "productivity"
     },
