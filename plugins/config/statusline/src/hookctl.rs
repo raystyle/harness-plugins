@@ -16,11 +16,11 @@ pub fn run(name: &str) -> i32 {
     let _ = std::io::stdin().read_to_string(&mut body);
 
     // hook 面分两类:
-    //   - Windows 修复类(bash-fix/error-fix-hint):只服务 Windows,其他平台
+    //   - Windows 修复类(bash-fix/bash-hint):只服务 Windows,其他平台
     //     静默放行零开销;
     //   - runtime-detect(SessionStart 环境探测):三平台通用,agent 开工前
     //     知道本机装了什么。
-    let windows_only = matches!(name, "bash-fix" | "error-fix-hint");
+    let windows_only = matches!(name, "bash-fix" | "bash-hint");
     if windows_only && !cfg!(windows) {
         return 0;
     }
@@ -58,7 +58,7 @@ pub fn run(name: &str) -> i32 {
 fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     let r = match name {
         "bash-fix" => bash_fix(v),
-        "error-fix-hint" => error_fix_hint(v),
+        "bash-hint" => error_fix_hint(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
@@ -286,7 +286,7 @@ fn detect_venv(cmd: &str) -> Option<String> {
     None
 }
 
-// ── error-fix-hint:Bash 失败命令的路径/PowerShell 语法提示(原 error-fix-hint.sh 移植)──
+// ── bash-hint:Bash 失败命令的路径/PowerShell 语法提示 ──
 fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     if v.get("tool_name").and_then(|t| t.as_str()) != Some("Bash") {
         return Ok((Some(

@@ -37,16 +37,14 @@ else
   exit 1
 fi
 [ -f "$exe" ] || { echo "setup: 构建产物缺失:$exe" >&2; exit 1; }
-# 统一部署名 harness-call(无 .exe 后缀;Windows 下 PE 内容与名字无关,bash exec 直吃)
-cp -f "$exe" "$bin_dir/harness-call"
-# PATH 接线:harness-call 直呼名(SessionEnd hook 的 command 是裸命令,三平台
-# settings 无本机路径)。ln -f 免拷两份;失败退 cp。用户级 bin 目录:
-#   ~/.local/bin(Linux/macOS 惯例)或 ~/.config/harness-plugins/bin 兜底
+# 部署到两处,均直拷(ln 硬链接会被 cp 的"新文件+rename"写法打破,
+# PATH 位指向旧二进制——实测踩过):~/.config/harness-plugins/bin +
+# ~/.local/bin(SessionEnd 裸命令走 PATH 命中后者)。统一无后缀名。
 path_bin="$HOME/.local/bin"
 [ -d "$path_bin" ] || mkdir -p "$path_bin"
+cp -f "$exe" "$bin_dir/harness-call"
 if [ "$path_bin" != "$bin_dir" ]; then
-  ln -f "$bin_dir/harness-call" "$path_bin/harness-call" 2>/dev/null \
-    || cp -f "$bin_dir/harness-call" "$path_bin/harness-call"
+  cp -f "$exe" "$path_bin/harness-call"
 fi
 case ":$PATH:" in
   *":$path_bin:"*) : ;;

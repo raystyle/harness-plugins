@@ -1,5 +1,5 @@
-// HOOK 行:优先显示运行时状态(runlog 每会话最后一条:bash-fix ✓2ms),
-// 无记录(会话早期)退静态配置面三源(全局/项目级/已启用插件)脚本名清单。
+// HOOK 行:静态配置面(三源:全局/项目级/已启用插件)为底,运行时态叠加——
+// 跑过的 hook 带 ✓✗+耗时(绿/红),没跑过的灰显(名字仍在,全貌可见)。
 // 收敛形态:仅脚本名 + 状态符,事件/匹配器/来源前缀全略(行长恒稳)。
 use crate::runlog;
 use crate::services;
@@ -7,12 +7,19 @@ use crate::util::{home, read_json};
 use serde_json::Value;
 use std::path::PathBuf;
 
+const DIM: &str = "\x1b[2m";
+const R: &str = "\x1b[0m";
+
 pub fn line(cwd: &str, session_id: &str) -> Option<String> {
+    let names = configured_names(cwd);
+    if names.is_empty() {
+        return None;
+    }
     let ran = runlog::last_by_name(session_id);
-    if !ran.is_empty() {
-        let parts: Vec<String> = ran
-            .iter()
-            .map(|(name, st)| {
+    let parts: Vec<String> = names
+        .into_iter()
+        .map(|name| match ran.get(&name) {
+            Some(st) => {
                 let (mark, color) = if st.ok {
                     ("✓", "\x1b[32m")
                 } else {
@@ -23,13 +30,12 @@ pub fn line(cwd: &str, session_id: &str) -> Option<String> {
                 } else {
                     format!("{}ms", st.ms)
                 };
-                format!("{color}{mark} {name} {dur}\x1b[0m")
-            })
-            .collect();
-        return Some(parts.join(" · "));
-    }
-    let names = configured_names(cwd);
-    (!names.is_empty()).then(|| names.join(" · "))
+                format!("{color}{mark} {name} {dur}{R}")
+            }
+            None => format!("{DIM}{name}{R}"),
+        })
+        .collect();
+    Some(parts.join("  "))
 }
 
 fn configured_names(cwd: &str) -> Vec<String> {
