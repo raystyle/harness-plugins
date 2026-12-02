@@ -4,6 +4,7 @@
 
 ## config
 
+- **0.3.9** — 同轮 bump
 - **0.3.8** — relations 引擎(五类声明式关系检查:plugin_parity/version_documented/plugin_dir_complete/markdown_links/agent_context)+ alint 外部门(缺位降级);evo.json 进 git;.alint.yml 定制 Claude 体系门;CI SHA 钉 + 最小权限
 - **0.3.7** — relations 引擎 + alint 外部门(evo.json lint 声明);CI SHA 钉与最小权限;evo.json 进 git
 - **0.3.6** — SKILL 面描述微调
