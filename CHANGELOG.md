@@ -5,7 +5,6 @@
 ## config
 
 - **0.3.16** — release 子命令:版本 bump 四面同步(plugin.json/marketplace/README 表/CHANGELOG),吸收 alirezarezvani/claude-skills bump_plugin_versions 范式;自省轮产出(手工搬运 24 次×3 面的最大重复劳动面)
-
 - **0.3.15** — lint 治理面:adr_governance(消融物残留扫描 + 治理 ADR 关联检查,mcp2cli 先红后绿三发现全真);doc_gates_echo 词面 OR 形;adr_structure 声明式状态集/节集(中文四态开箱);project_skills_shape 增强(触发语/500 行帽/孤儿 references)
 - **0.3.14** — 遥测面 + 命令摊平:OTLP json 手写最小实现(span 一条一发,零 opentelemetry 依赖——先例:短命 CLI 批处理器 5s 超时丢 span,nbari/cron-when 实证);HC_TELEMETRY 三态开关(off/on/auto);fail-open 遥测失败不挂(实测不可达端点 125ms);evo 大命令剔除,trace/graph/lint 直达子命令
 - **0.3.13** — adr 子命令:精简 ADR CLI(范式参照 joshrotenberg/adrs v0.13,裁到 skill 搭配面),纯 sqlite 单源(.adrs/adr.db 进 git,正文不落 md——减少文档污染代码仓);九命令(init/new/list/show/edit/search/status/link/export),双向链接事务,编号递增不回收;修 unwrap_or 急切求值 bug(每命令误打 usage)
