@@ -60,9 +60,127 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
         "bash-fix" => bash_fix(v),
         "error-fix-hint" => error_fix_hint(v),
         "runtime-detect" => runtime_detect(v),
+        "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
     };
     r.unwrap_or_else(|e| (None, Some(e)))
+}
+
+// ── session-archive:SessionEnd 会话归档(herdr-ccoe archive-session.ts 移植)──
+// transcript 增量镜像到 <cwd>/.claude/sessions/<id>.jsonl + INDEX.md 行
+// (实体 gitignore,索引进 git;--resume <path> 可恢复)。判例全收:
+//   - 字节游标增量(transcript 是 append-only JSONL;全量拷贝会每次重写 22MB+)
+//   - 前缀校验防拼接损坏:归档不是源严格前缀(源被重写/替换)→ 全量重写
+//   - session_id 形校验防路径穿越(../x 不能进 join)
+//   - HC_SESSION_ARCHIVE=0 退出(transcript 可能带贴入的机密)
+fn session_archive(v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    if std::env::var("HC_SESSION_ARCHIVE").as_deref() == Ok("0") {
+        return Ok((None, None)); // 用户显式关
+    }
+    let (Some(sid), Some(tp), Some(cwd)) = (
+        v.get("session_id").and_then(|x| x.as_str()),
+        v.get("transcript_path").and_then(|x| x.as_str()),
+        v.get("cwd").and_then(|x| x.as_str()),
+    ) else {
+        return Ok((None, None));
+    };
+    // 形校验:UUID/字母数字连字符,首字符字母数字,≤128
+    let ok_shape = sid.len() <= 128
+        && !sid.is_empty()
+        && sid.chars().next().map(|c| c.is_ascii_alphanumeric()).unwrap_or(false)
+        && sid.chars().all(|c| c.is_ascii_alphanumeric() || c == '-');
+    if !ok_shape {
+        return Ok((None, Some("session id failed shape validation".into())));
+    }
+    let src = std::path::Path::new(tp);
+    if !src.is_file() {
+        return Ok((None, Some("transcript missing".into())));
+    }
+
+    let dir = std::path::Path::new(cwd).join(".claude/sessions");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let dst = dir.join(format!("{sid}.jsonl"));
+    append_tail(src, &dst).map_err(|e| e.to_string())?;
+
+    // INDEX.md:同 session 重归档替行,新归档插顶
+    let reason = v.get("reason").and_then(|x| x.as_str()).unwrap_or("other");
+    let line = format!("| {} | {sid} | {reason} |", iso_today());
+    let idx = dir.join("INDEX.md");
+    let header = [
+        "# Sessions — 会话归档索引(jsonl 实体不进 git,--resume <path> 可恢复)",
+        "",
+        "| 日期 | session | 结束原因 |",
+        "| ---- | ------- | -------- |",
+    ];
+    let index_text = match std::fs::read_to_string(&idx) {
+        Ok(existing) => {
+            let rows: Vec<String> = existing
+                .lines()
+                .filter(|r| {
+                    !r.is_empty()
+                        && !r.starts_with("# ")
+                        && !r.contains("| 日期 |")
+                        && !r.contains("| ---- |")
+                        && !r.contains(&format!("| {sid} |"))
+                        && !r.contains(&format!("| {sid}|"))
+                })
+                .map(String::from)
+                .collect();
+            let mut all = vec![line];
+            all.extend(rows);
+            let mut out: Vec<String> = header.iter().map(|s| s.to_string()).collect();
+            out.extend(all);
+            out.join("\n") + "\n"
+        }
+        Err(_) => {
+            let mut out: Vec<String> = header.iter().map(|s| s.to_string()).collect();
+            out.push(line);
+            out.join("\n") + "\n"
+        }
+    };
+    std::fs::write(&idx, index_text).map_err(|e| e.to_string())?;
+    Ok((None, Some(format!("archived -> {}", dst.display()))))
+}
+
+// 增量镜像:字节游标;归档不是源前缀(重写/截断)→ 全量重写
+fn append_tail(src: &std::path::Path, dst: &std::path::Path) -> std::io::Result<()> {
+    use std::io::Write;
+    let src_data = std::fs::read(src)?;
+    if !dst.exists() {
+        return std::fs::write(dst, &src_data);
+    }
+    let dst_size = std::fs::metadata(dst)?.len() as usize;
+    if src_data.len() == dst_size {
+        return Ok(());
+    }
+    let is_prefix = src_data.len() >= dst_size
+        && src_data[..dst_size] == std::fs::read(dst)?[..dst_size];
+    if !is_prefix {
+        return std::fs::write(dst, &src_data);
+    }
+    let mut f = std::fs::OpenOptions::new().append(true).open(dst)?;
+    f.write_all(&src_data[dst_size..])
+}
+
+// UTC 日期(索引行用,无时区依赖)
+fn iso_today() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    let days = secs / 86400;
+    // civil-from-days(Howard Hinnant 算法,无 chrono 依赖)
+    let z = days as i64 + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146_096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    format!("{y:04}-{m:02}-{d:02}")
 }
 
 // ── bash-fix:Windows Git Bash 编码/路径/venv 前缀注入(原 bash-fix.sh 移植)──

@@ -57,13 +57,53 @@ chmod +x "$deploy_dir/harness-call-render.sh"
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
 cmd="bash $deploy_dir/harness-call-render.sh"
-current=$(printf '%s' "$content" | jq -r '.statusLine.command // ""' 2>/dev/null || echo "")
-if [ "$current" = "$cmd" ]; then
-  echo "statusline 已指 harness-call:$cmd"
-  exit 0
-fi
+hook_sh="$plugin_root/scripts/hook.sh"
 tmp_file="${settings_file}.tmp.$$"
-printf '%s' "$content" | jq --indent 2 --arg cmd "$cmd" \
-  '. + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 } }' \
+printf '%s' "$content" | jq --indent 2 \
+  --arg cmd "$cmd" --arg hook "$hook_sh" \
+  '. + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 },
+       "hooks": ((.hooks // {}) + {
+         "SessionEnd": [
+           {
+             "hooks": [
+               {
+                 "type": "command",
+                 "command": ("bash \($hook) session-archive"),
+                 "timeout": 10
+               }
+             ]
+           }
+         ]
+       }) }' \
   > "$tmp_file" && mv "$tmp_file" "$settings_file"
 echo "statusline 已切 harness-call(Rust 单二进制):$cmd"
+echo "SessionEnd 会话归档已注册(全局,HC_SESSION_ARCHIVE=0 可关)"
+
+# ── 5. 项目级记忆归档(autoMemoryDirectory → <项目>/.claude/memory)──
+# 全局设置只能一个路径,记忆跟项目走必须每项目落 settings.local.json;
+# setup 在哪个项目跑就接哪个(幂等,已有则不动)。
+# 路径写 Windows 形(claude code 自身解析;MSYS 形它不认)。
+proj_settings=".claude/settings.local.json"
+if [ ! -f "$proj_settings" ] || ! grep -q "autoMemoryDirectory" "$proj_settings" 2>/dev/null; then
+  proj_mem="$PWD/.claude/memory"
+  mkdir -p "$proj_mem" .claude
+  if [ -f "$proj_settings" ]; then
+    pc=$(cat "$proj_settings")
+  else
+    pc="{}"
+  fi
+  pt="${proj_settings}.tmp.$$"
+  # Windows 形:pwd -W 是 Git Bash 的 Windows 盘符输出;非 Git Bash 退 pwd
+  win_pwd=$(cd "$PWD" && pwd -W 2>/dev/null || pwd)
+  printf '%s' "$pc" | jq --indent 2 --arg d "$win_pwd/.claude/memory" \
+    '. + { "autoMemoryDirectory": $d }' > "$pt" && mv "$pt" "$proj_settings"
+  echo "记忆归档已接本项目:$win_pwd/.claude/memory"
+else
+  echo "记忆归档已配(本项目),跳过"
+fi
+
+# ── 6. 会话归档实体不进 git(gitignore 条目;幂等)──
+if [ -d .git ] && [ -f .gitignore ] && ! grep -qx '.claude/sessions/*.jsonl' .gitignore 2>/dev/null; then
+  printf '\n.claude/sessions/*.jsonl\n' >> .gitignore
+  echo "已加 .gitignore:.claude/sessions/*.jsonl"
+fi
