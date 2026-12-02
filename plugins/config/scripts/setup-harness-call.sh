@@ -37,6 +37,19 @@ fi
 [ -f "$exe" ] || { echo "setup: 构建产物缺失:$exe" >&2; exit 1; }
 # 统一部署名 harness-call(无 .exe 后缀;Windows 下 PE 内容与名字无关,bash exec 直吃)
 cp -f "$exe" "$bin_dir/harness-call"
+# PATH 接线:harness-call 直呼名(SessionEnd hook 的 command 是裸命令,三平台
+# settings 无本机路径)。ln -f 免拷两份;失败退 cp。用户级 bin 目录:
+#   ~/.local/bin(Linux/macOS 惯例)或 ~/.config/harness-plugins/bin 兜底
+path_bin="$HOME/.local/bin"
+[ -d "$path_bin" ] || mkdir -p "$path_bin"
+if [ "$path_bin" != "$bin_dir" ]; then
+  ln -f "$bin_dir/harness-call" "$path_bin/harness-call" 2>/dev/null \
+    || cp -f "$bin_dir/harness-call" "$path_bin/harness-call"
+fi
+case ":$PATH:" in
+  *":$path_bin:"*) : ;;
+  *) echo "setup: 注意 $path_bin 不在 PATH——SessionEnd hook 裸命令需要它;请把它加进 shell rc" >&2 ;;
+esac
 
 # ── 2. 部署 runtime 探测清单(随版刷新;local 覆盖件用户自持不动)──
 if [ -f "$plugin_root/runtimes.json" ]; then
@@ -53,14 +66,15 @@ exec "$(dirname "$0")/bin/harness-call"
 EOF
 chmod +x "$deploy_dir/harness-call-render.sh"
 
-# ── 4. settings 接线(保留其余字段;幂等)──
+# ── 4. settings 接线(保留其余字段;幂等;三平台)──
+# statusline 与 SessionEnd 都指稳定部署位(~/.config/harness-plugins/,三平台
+# 同形),settings 里无本机仓路径——跨机拷贝/同步不破。
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
 cmd="bash $deploy_dir/harness-call-render.sh"
-hook_sh="$plugin_root/scripts/hook.sh"
 tmp_file="${settings_file}.tmp.$$"
 printf '%s' "$content" | jq --indent 2 \
-  --arg cmd "$cmd" --arg hook "$hook_sh" \
+  --arg cmd "$cmd" \
   '. + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 },
        "hooks": ((.hooks // {}) + {
          "SessionEnd": [
@@ -68,7 +82,7 @@ printf '%s' "$content" | jq --indent 2 \
              "hooks": [
                {
                  "type": "command",
-                 "command": ("bash \($hook) session-archive"),
+                 "command": "harness-call hook session-archive",
                  "timeout": 10
                }
              ]
@@ -77,7 +91,7 @@ printf '%s' "$content" | jq --indent 2 \
        }) }' \
   > "$tmp_file" && mv "$tmp_file" "$settings_file"
 echo "statusline 已切 harness-call(Rust 单二进制):$cmd"
-echo "SessionEnd 会话归档已注册(全局,HC_SESSION_ARCHIVE=0 可关)"
+echo "SessionEnd 会话归档已注册(全局,直呼 PATH 上的 harness-call;HC_SESSION_ARCHIVE=0 可关)"
 
 # ── 5. 项目级记忆归档(autoMemoryDirectory → <项目>/.claude/memory)──
 # 全局设置只能一个路径,记忆跟项目走必须每项目落 settings.local.json;
