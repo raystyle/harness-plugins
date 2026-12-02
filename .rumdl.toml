@@ -2,33 +2,67 @@
 # markdown-lsp(rumdl server)负责文档结构 + 术语 LINT 清理:
 # - MD013 关:中文行宽不适用 80 列
 # - MD041 关:SKILL.md 带 YAML frontmatter,正文从二级标题起是常态
-# - MD044 术语受控:产品/技术名规范大小写(叙述面);LSP 配置键等
-#   技术面小写不算违例——违例时加 inline 豁免或调表
+# - MD044 术语受控:产品/技术名规范大小写(叙述面)。LSP 配置键等
+#   技术面小写不算违例——违例时 inline 豁免(rumdl-disable-next-line)或调表
+# 词表来源:各仓文档实勘 + herdr-ccoe 自省账的术语纠正信号
 [global]
 disable = ["MD013", "MD041"]
 
 [MD044]
 names = [
+    # 本生态产品名(强受控)
     "Claude Code",
     "herdr",
     "herdr-core",
     "herdr-app",
+    "herdr-ccoe",
+    "herdr-chat",
     "agent-primitives",
+    "harness-plugins",
+    "harness-call",
     "gh-mcp",
+    "pve-mcp",
+    "mcp2cli",
     "openobserve",
+    "OpenObserve",
+    "ohmymcp",
+    "vulnforge",
+    "tailcat",
+    "ohmyenv",
+    # 数据/遥测栈
     "ClickHouse",
     "chdb",
     "OpenTelemetry",
     "OTel",
-    "rumdl",
-    "GitHub",
-    "Docker",
-    "Windows",
-    "macOS",
-    "Linux",
+    # 语言/运行时
     "Rust",
     "Go",
     "Python",
     "TypeScript",
     "PowerShell",
+    "Node.js",
+    "Zig",
+    # 工具链
+    "Git",
+    "GitHub",
+    "Docker",
+    "rustup",
+    "gopls",
+    "rust-analyzer",
+    "PSES",
+    "rumdl",
+    "fnm",
+    "uv",
+    "pnpm",
+    "Neovim",
+    "VS Code",
+    "Ghostty",
+    "Tailscale",
+    # 平台
+    "Windows",
+    "macOS",
+    "Linux",
+    "MSVC",
+    "MSYS",
+    "Git Bash",
 ]
