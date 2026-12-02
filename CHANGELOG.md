@@ -4,6 +4,7 @@
 
 ## config
 
+- **0.3.12** — relations 引擎 +7 类通用吸收系(doc_gates_echo/struct_field_documented/code_symbol_documented/dir_index_parity/hook_shape/project_skills_shape/secret_untracked;pve-mcp system-lint 十查全吸收)
 - **0.3.11** — sessions 对账修 CI 假阳性:INDEX 进 git/jsonl 实体不进 → 无实体环境(CI)降为 note 不计红,本机有实体才把门(CI 实抓)
 - **0.3.10** — crate 迁仓级 crates/harness-call(工具源码不归档在状态栏目录);evo.rs 938 行分库 trace/graph/lint;lint 增 adr_structure / rules_paths / term_rules 三 relations(ADR 结构门 / rules frontmatter paths 门 / 受控术语门,vulnforge docs-style 范式;term_rules 含 UTF-8 char 边界安全)
 - **0.3.9** — 同轮 bump

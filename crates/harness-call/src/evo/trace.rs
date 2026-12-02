@@ -43,8 +43,8 @@ pub fn trace(path: &str, limit: Option<&str>) -> Result<(), String> {
             Some(b) => b,
             None => continue,
         };
-        let is_user = j.get("type").and_then(|t| t.as_str()) == Some("user");
-        if is_user {
+        let entry_type = j.get("type").and_then(|t| t.as_str());
+        if entry_type == Some("user") {
             // 真实 prompt:文本块、非工具结果回显、非系统注入(< 开头)
             let text_block = blocks
                 .iter()
@@ -59,7 +59,12 @@ pub fn trace(path: &str, limit: Option<&str>) -> Result<(), String> {
             }
             continue;
         }
-        // assistant 面:thinking 更新意图;tool_use 收事件
+        // assistant 面收事件:transcript 里 attachment/api-request 等非 assistant 行
+        // 也带 message.content 数组(镜像 tool_use 块,pve-mcp 合并档实抓 18 条
+        // 重复计数)——只有 type==assistant 的行才是事件源
+        if entry_type != Some("assistant") {
+            continue;
+        }
         for b in blocks {
             match b.get("type").and_then(|t| t.as_str()) {
                 Some("thinking") => {

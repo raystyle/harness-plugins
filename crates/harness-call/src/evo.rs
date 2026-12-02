@@ -29,4 +29,5 @@ pub fn run(args: &[String]) -> i32 {
 
 pub(crate) mod graph;
 pub(crate) mod lint;
+pub(crate) mod relations;
 pub(crate) mod trace;

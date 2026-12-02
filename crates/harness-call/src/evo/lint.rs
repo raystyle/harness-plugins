@@ -44,10 +44,34 @@ fn lint() -> i32 {
         let mut has_any_jsonl = false;
         if let Ok(idx) = std::fs::read_to_string(sess_dir.join("INDEX.md")) {
             for row in idx.lines().filter(|l| l.starts_with('|')) {
-                let id = row.split('|').nth(2).map(|s| s.trim().to_string()).unwrap_or_default();
-                if id.chars().next().map(|c| c.is_ascii_hexdigit()).unwrap_or(false) {
+                // 两列形(日期|session)取第 2 列;四列形(短id|日期|原因|文件)取第 1 列。
+                // 统一法:扫该行所有 UUID/短 id 形 token(8+ hex 字符段,非纯日期)
+                // token 归一:剥反引号;形校验 = hex/连字符 only、≥8 hex、
+                // 8-4-4-4-12 UUID 或 8 位短 id(排除纯数字日期)
+                let id = row
+                    .split('|')
+                    .map(|s| s.trim().trim_matches('`'))
+                    .find(|s| {
+                        let h = s.chars().filter(|c| c.is_ascii_hexdigit()).count();
+                        let ok_chars = s.chars().all(|c| c.is_ascii_hexdigit() || c == '-');
+                        let parts = s.split('-').count();
+                        ok_chars && h >= 8 && (parts == 5 || (parts == 1 && s.len() == 8))
+                    })
+                    .unwrap_or("")
+                    .to_string();
+                if id.chars().next().map(|c| c.is_ascii_hexdigit()).unwrap_or(false) && id.len() >= 8 {
                     let f = sess_dir.join(format!("{id}.jsonl"));
-                    if f.is_file() {
+                    // 短 id 形态:实体文件名是全 id,按前缀找
+                    let exists = f.is_file()
+                        || std::fs::read_dir(sess_dir)
+                            .map(|es| {
+                                es.flatten().any(|e| {
+                                    let n = e.file_name().to_string_lossy().to_string();
+                                    n.starts_with(id.as_str()) && n.ends_with(".jsonl")
+                                })
+                            })
+                            .unwrap_or(false);
+                    if exists {
                         has_any_jsonl = true;
                     } else if has_any_jsonl {
                         findings.push(format!("sessions: INDEX 行 {id} 无对应 jsonl(本机有实体时才把门)"));
@@ -62,7 +86,9 @@ fn lint() -> i32 {
             for e in es.flatten() {
                 let n = e.file_name().to_string_lossy().to_string();
                 if let Some(id) = n.strip_suffix(".jsonl") {
-                    if !indexed.iter().any(|i| i == id) {
+                    // INDEX 可能记短 id(前 8 位)或全 id:前缀或全等均算已索引
+                    let covered = indexed.iter().any(|i| i == id || id.starts_with(i.as_str()) && i.len() >= 8);
+                    if !covered {
                         findings.push(format!("sessions: 孤儿归档 {id}.jsonl(补漏归档后未入 INDEX)"));
                     }
                 }
@@ -146,6 +172,13 @@ fn run_relations() -> Vec<String> {
             "adr_structure" => adr_structure(rel, &mut out),
             "rules_paths" => rules_paths(rel, &mut out),
             "term_rules" => term_rules(rel, &mut out),
+            "doc_gates_echo" => super::relations::doc_gates_echo(rel, &mut out),
+            "struct_field_documented" => super::relations::struct_field_documented(rel, &mut out),
+            "code_symbol_documented" => super::relations::code_symbol_documented(rel, &mut out),
+            "dir_index_parity" => super::relations::dir_index_parity(rel, &mut out),
+            "hook_shape" => super::relations::hook_shape(rel, &mut out),
+            "project_skills_shape" => super::relations::project_skills_shape(rel, &mut out),
+            "secret_untracked" => super::relations::secret_untracked(rel, &mut out),
             other => out.push(format!("relations: 未知 kind {other}(检查 evo.json 拼写)")),
         }
     }
