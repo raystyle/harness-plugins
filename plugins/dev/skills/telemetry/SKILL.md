@@ -1,13 +1,19 @@
 ---
 name: telemetry
-description: Instrument, query, and analyze project telemetry with OpenObserve. Guides a project through embedding the OTel SDK (logs, metrics, traces), connecting to the OpenObserve service, and running schema-first SQL/PromQL analysis of slow queries, error rates, and performance baselines. Use when the user says 埋点、接入遥测、接入 OpenObserve、查慢查询、查错误率、性能基线、遥测分析、instrument, add telemetry, query OpenObserve, or when a project needs observability for its CLI/server/agent. Do not use for the evo loop itself (its entry signals may come from telemetry alerts, but the loop is the evo skill).
+description: Production telemetry for improving a running project — instrument it with the OTel SDK, ship logs/metrics/traces to OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes. Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (that is evo phase 8's local baseline run) or for the evo loop itself.
 ---
 
-# telemetry — 项目遥测接入与分析(OpenObserve)
+# telemetry — 生产环境遥测分析与改进(OpenObserve)
 
-给任意项目接上可观测性:埋点(OTel SDK)→ 推送(OTLP)→ 查询分析(openobserve)。对齐 [openobserve/claude-code-plugin](https://github.com/openobserve/claude-code-plugin) 的范式(schema-first 查询、验证式写作),面向私有部署的 OpenObserve 实例(ohmymcp compose)。
+用**真实流量数据**驱动项目改进:项目跑在生产(或类生产的真实负载)后,接入遥测 → 查询线上行为 → 定位慢路径、错误热点、性能回退 → 产出修复清单。定位是生产环境分析改进,不是开发期基准测试(那归 evo ⑧ 本地实跑)。
 
-## 接入(项目埋点)
+闭环三步,数据说话:
+
+```text
+接入(埋点,一次性)→ 分析(线上真实流量查询)→ 改进(修复清单进开发流程)
+```
+
+## ① 接入(项目埋点,一次性)
 
 各语言用 OTel 标准 SDK(OTLP http/protobuf),零私有依赖:
 
@@ -26,32 +32,39 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 `stream-name` 头按项目分流(每项目一个 logs/traces stream,查询互不干扰);ingest 凭据模板见 ohmymcp 仓 `services/openobserve/clients/otlp.env`。
 
-埋什么(从问题倒推,不为埋而埋):
+埋什么——**只埋生产改进会用到的问题面**,从"上线后想知道什么"倒推:
 
-- **CLI/服务**:命令耗时分布(慢查询)、退出码/错误分类(错误率)、关键路径 span
-- **hook/渲染**:runlog(如 harness-call 的 `~/.config/harness-plugins/state/` jsonl)可离线分析,也可转发 OTLP
-- 埋点引入的成本超过价值时,降级为性能基线日志(⑧ 验收时实跑对比),不上 OTel
+- 用户可感的慢:请求/命令耗时分布(p50/p95/p99)、关键路径 span 链
+- 出错的真相:错误分类计数、失败重试、退出码分布
+- 容量与回退:QPS/资源占用时序(发版前后对比的底)
 
-## 查询(openobserve MCP)
+埋点成本超过价值时不埋——遥测服务于改进,不是义务。
+
+## ② 分析(线上真实流量查询)
 
 查询工具来自 context 插件的 openobserve MCP(`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 字段优先于自动探测),再写 SQL——不猜字段名是查询成功率的第一保障。
 
-```sql
-SELECT histogram(service_name, operation_name, duration) AS p99
-FROM traces WHERE duration > 500000 GROUP BY 1, 2
-```
-
 验证式写作:写完先小窗口小 `size` 跑一遍(`start_time`/`end_time` 微秒时间戳,不在 SQL 里写时间谓词),报错读信息修,同错两现或三试不过就停下带错误给用户。
 
-## 分析(常见问题定位)
+生产改进的常见分析形:
 
-| 问题 | 查询面 |
-|---|---|
-| 慢查询 | traces 按 duration 直方图,圈 p99 高的 operation |
-| 错误率 | logs 按 error 分类的时序聚合,对比发版前后 |
-| 性能基线 | 基准任务 span 耗时随时间的分布(evo ⑧ 对比的落点) |
+| 问题 | 查询面 | 产出 |
+|---|---|---|
+| 慢路径 | traces 按 duration 直方图,圈 p99 高的 operation | 优化目标清单(带真实耗时,非猜测) |
+| 错误热点 | logs 按错误分类时序聚合,对比发版前后 | 高频错误的根因排查入口 |
+| 性能回退 | 基准操作 span 耗时随发版时间的分布 | 回退引入的版本定位 |
+| 用户行为 | 关键事件计数与漏斗 | 功能使用面证据(砍/留决策) |
+
+## ③ 改进(分析结果进开发流程)
+
+分析产出不是报告终点,是修复起点:
+
+- 每个定位到的问题带**数据指纹**(p99 数值、错误率、影响的 operation)落修复清单——memory 或 issue
+- 修复进 evo 循环(evo ① 需求入口收遥测告警与数据分析结论);修完靠同一查询验证指标回落——**用上线后的同形查询对比修复前曲线**,不是只跑一次本地测试就宣称修好
+- 告警(openobserve alert)可自动化入口:错误率/延迟阈值触发即成新需求
 
 ## 边界
 
-- evo 循环自身流程见 evo skill;telemetry 告警可作 evo ① 需求入口
+- 开发期基准测试(无生产流量)归 evo ⑧ 本地实跑,不在此
+- evo 循环流程见 evo skill;本 skill 产出可作其 ① 需求入口
 - 连接配置(环境变量)见 context 插件 README(`plugins/context/README.md` 的"环境变量"节)

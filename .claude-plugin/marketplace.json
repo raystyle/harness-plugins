@@ -40,8 +40,8 @@
     {
       "name": "dev",
       "source": "./plugins/dev",
-      "description": "开发流程进化双 skill:evo 七相进化循环(理解需求后自省两线交叉——对话历史意图 + git 修改历史,按自省结论对标业界最优,图依赖换新)与 telemetry(项目遥测接入与分析:OTel SDK 埋点 → OTLP 推 openobserve → schema-first 查询定位慢查询/错误率/性能基线)。工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp,遥测查询来自 context 的 openobserve MCP。",
-      "version": "0.2.0",
+      "description": "开发流程进化双 skill:evo 七相进化循环(理解需求后自省两线交叉——对话历史意图 + git 修改历史,按自省结论对标业界最优,图依赖换新)与 telemetry(生产环境遥测分析改进:OTel SDK 埋点 → 线上真实流量查询定位慢路径/错误热点/性能回退 → 修复清单进开发流程)。工具来自 config 的 harness-call 与 git,检索来自 context 的 gh-mcp,遥测查询来自 context 的 openobserve MCP。",
+      "version": "0.2.1",
       "category": "productivity"
     }
   ]
