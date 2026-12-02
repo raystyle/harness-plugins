@@ -1,48 +1,48 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "name": "harness-plugins",
-  "owner": {
-    "name": "raystyle"
-  },
   "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
   "metadata": {
     "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
   },
+  "name": "harness-plugins",
+  "owner": {
+    "name": "raystyle"
+  },
   "plugins": [
     {
+      "category": "productivity",
+      "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
       "name": "share",
       "source": "./plugins/share",
-      "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
-      "version": "0.1.5",
-      "category": "productivity"
+      "version": "0.1.5"
     },
     {
+      "category": "productivity",
+      "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
       "name": "context",
       "source": "./plugins/context",
-      "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
-      "version": "0.3.7",
-      "category": "productivity"
+      "version": "0.3.7"
     },
     {
+      "category": "productivity",
+      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
       "name": "herdr",
       "source": "./plugins/herdr",
-      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本)。",
-      "version": "0.2.5",
-      "category": "productivity"
+      "version": "0.2.5"
     },
     {
+      "category": "productivity",
+      "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
       "name": "config",
       "source": "./plugins/config",
-      "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
-      "version": "0.3.15",
-      "category": "productivity"
+      "version": "0.3.16"
     },
     {
+      "category": "productivity",
+      "description": "开发体系七 skill:adr、reflect、evo、lint、clean(按插件形态治理项目)、tlm(生产遥测)、mcp2cli(MCP 服务器原生化 CLI 使用指导)。工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "description": "开发体系七 skill:adr、reflect、evo、lint、clean(按插件形态治理项目)、tlm(生产遥测)、mcp2cli(MCP 服务器原生化 CLI 使用指导)。工具在 config 插件 harness-call。",
-      "version": "0.4.1",
-      "category": "productivity"
+      "version": "0.4.1"
     }
   ]
 }

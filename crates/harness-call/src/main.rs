@@ -34,6 +34,13 @@ fn main() {
             sp.attr("exit", &code.to_string()).finish();
             std::process::exit(code);
         }
+        Some("release") => {
+            args.remove(0);
+            let sp = telemetry::start("release").attr("args", &args.join(" "));
+            let code = harness_call::release::run(&args);
+            sp.attr("exit", &code.to_string()).finish();
+            std::process::exit(code);
+        }
         Some("trace") => {
             let sp = telemetry::start("trace")
                 .attr("args", &args.join(" "));

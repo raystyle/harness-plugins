@@ -6,6 +6,7 @@ pub mod gitinfo;
 pub mod hookctl;
 pub mod hooksline;
 pub mod input;
+pub mod release;
 pub mod runlog;
 pub mod services;
 pub mod telemetry;
