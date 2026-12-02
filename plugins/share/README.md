@@ -6,7 +6,7 @@ files(文件交付)/ streams(留痕消息)/ pipes(实时字节转发)/ ports(端
 
 | skill | 用途 | 命令 |
 |-------|----|--------|
-| files | 文件交付 | ls 清点搬运面 / put 推送上桌 / get 按键取回 / send 留痕知会 |
+| files | 文件交付 | ls 清点本机文件清单 / put 上传回内容哈希键 / get 按键取回落盘 / send 交付并知会 |
 | streams | 留痕消息 | ls 列房间 / room 进房 / dm 私信 / append 追加 / send 入流叫人 |
 | pipes | 实时字节转发 | ls 列管道 / start 收听 / close 停 / send 直通对方 stdin |
 | ports | 端口映射 | ls 列映射 / start 起映射 / close 停 / fwd 本地转发 / send 留痕 |

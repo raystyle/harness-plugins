@@ -4,6 +4,9 @@
 
 ## config
 
+- **0.3.8** — relations 引擎(五类声明式关系检查:plugin_parity/version_documented/plugin_dir_complete/markdown_links/agent_context)+ alint 外部门(缺位降级);evo.json 进 git;.alint.yml 定制 Claude 体系门;CI SHA 钉 + 最小权限
+- **0.3.7** — relations 引擎 + alint 外部门(evo.json lint 声明);CI SHA 钉与最小权限;evo.json 进 git
+- **0.3.6** — SKILL 面描述微调
 - **0.3.5** — plugin.json 六份 manifest 补 `$schema`;描述规范化
 - **0.3.4** — SessionEnd(session-archive)注册面迁回 plugin.json(`${CLAUDE_PLUGIN_ROOT}` 形,先例:anthropics 插件面注册);setup 撤全局 settings 接线;evo 工具三修复(trace 缺时间戳 panic / --limit 两 token 形失效 / graph deps 路径前缀误命中)
 - **0.3.3** — MD044 受控词表 + rumdl 结构门禁
@@ -11,18 +14,22 @@
 
 ## context
 
+- **0.3.4** — 同轮 bump
 - **0.3.2** — ctxs SKILL 重写(任务导向标题/首段);README 补 gh-mcp graph 三件套用法
 - **0.3.1** — 描述规范化;README 补 MCP 客户端配置与服务端部署说明
 - **0.3.0** — 双远程 MCP:gh-mcp + openobserve
 
 ## herdr
 
+- **0.2.4** — 同轮 bump
+- **0.2.3** — 描述同步
 - **0.2.2** — views-dev SKILL:删内嵌 sync.sh(与随包 views_sync.py 双装机,且绕过预检红线);术语规范化(数据道→数据层等)
 - **0.2.1** — 描述规范化
 - **0.2.0** — herdr-core / herdr-app 官方 SKILL 收录 + views-dev
 
 ## share
 
+- **0.1.4** — 黑话门修复(搬运面→文件清单)
 - **0.1.2** — 四 SKILL 重写:标题/首段任务导向,删沿革元数据;命令/约定/示例/边界分节
 - **0.1.1** — 描述规范化
 - **0.1.0** — 四域原语首发

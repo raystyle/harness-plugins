@@ -1,0 +1,50 @@
+version: 1
+extends:
+  - alint://bundled/oss-baseline@v1
+  - alint://bundled/agent-context@v1
+  - alint://bundled/ci/github-actions@v1
+rules:
+  # ── Claude Code 开发体系门(定制,提炼自本机 D:/repos 成熟仓体系)──
+  # 先例:pve-mcp / vulnforge / herdr-ccoe / hvperv-harness / clean-chrome
+  # 的 .claude/README.md 分工总纲 + rules frontmatter paths 域 + sessions
+  # 归档纪律;判据表见 CLAUDE.md"体系资产分工"。
+
+  # rules frontmatter 必带 paths 域(路径域规则的核心契约,先例 7/7 仓一致)
+  - id: claude-rules-paths
+    kind: file_content_matches
+    paths: [".claude/rules/*.md"]
+    pattern: '^paths:'
+    message: >-
+      rules 文件必须带 frontmatter paths 域(只在对应对径文件被触及时才载入,
+      省上下文);先例:pve-mcp/vulnforge/herdr-ccoe 全部 rules 一致。
+    level: warning
+
+  # 会话归档索引进 git、实体不进(gitignore 红线,SessionEnd hook 的对账面)
+  - id: claude-sessions-gitignored
+    kind: file_content_matches
+    paths: [".gitignore"]
+    pattern: '\.claude/sessions/\*\.jsonl'
+    message: >-
+      .gitignore 必须含 .claude/sessions/*.jsonl(transcript 实体不入仓,
+      INDEX.md 索引入仓;缺位 = 会话归档实体泄漏进 git)。
+    level: error
+
+  # markdown 文档禁会话黑话(本仓判例:用户三轮点名)
+  - id: claude-docs-no-jargon
+    kind: file_content_forbidden
+    paths: ["README.md", "CHANGELOG.md", "plugins/**/*.md"]
+    pattern: '(骑|双子|搬运面|上桌)'
+    message: >-
+      正式文档禁会话黑话(骑/双子/搬运面),换规范表述(依赖/基于/两个)。
+      判例入 .claude/memory/doc_jargon_banned.md。
+    level: warning
+
+  # CLAUDE.md 单行桥形态(clean-chrome 先例:@AGENTS.md;或自含,两者居一)
+  - id: claude-md-not-stub
+    kind: file_min_lines
+    paths: ["CLAUDE.md"]
+    min_lines: 10
+    message: >-
+      CLAUDE.md 不能是空桩——要么自含体系总纲,要么单行 @桥 到 AGENTS.md
+      再让 AGENTS.md 充实(两者都空才是问题)。
+    level: warning

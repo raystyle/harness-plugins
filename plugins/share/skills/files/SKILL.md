@@ -1,6 +1,6 @@
 ---
 name: files
-description: Deliver or retrieve a finished file across machines. Lists the local sharing surface, uploads a file and returns a content-hash key, downloads a key to disk, or delivers with a recorded notification. Use when the user says 传文件、取文件、交付产物、send the file、attach、fetch a share key、搬运面清点. Do not use for growing output (use pipes or streams --file log slicing) or a single message without a file (use streams send).
+description: Deliver or retrieve a finished file across machines. Lists the local sharing surface, uploads a file and returns a content-hash key, downloads a key to disk, or delivers with a recorded notification. Use when the user says 传文件、取文件、交付产物、send the file、attach、fetch a share key、清点本机文件清单. Do not use for growing output (use pipes or streams --file log slicing) or a single message without a file (use streams send).
 ---
 
 # files — 跨机文件交付与取回
@@ -10,7 +10,7 @@ description: Deliver or retrieve a finished file across machines. Lists the loca
 ## 命令
 
 ```bash
-files ls                        # 清点本机搬运面(share/ 前缀)
+files ls                        # 清点本机文件清单(share/ 前缀)
 files put <path>                # 上架,回内容哈希键(键形 share/<机>/<hash>/<名>)
 files get <key> [到目录]        # 取回落盘(默认落当前目录按键尾名)
 files send <id> <key> [说明]    # 留痕 + 知会一道(入流 + hc send 一发)

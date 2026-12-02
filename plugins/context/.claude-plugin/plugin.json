@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
   "name": "context",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ 两个远程 MCP——gh-mcp(只读 GitHub 检索七工具)与 openobserve(遥测查询)。",
   "author": {
     "name": "raystyle"

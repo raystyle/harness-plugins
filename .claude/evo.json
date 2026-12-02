@@ -1,0 +1,47 @@
+{
+  "$comment": "evo 体系配置(进 git):edges = mtime 图(事实源→派生物,STALE 即未闭环账);lint.relations = 内容级关系检查(alint 范式:跨文件一致性/版本对齐/链接解析);lint.alint = 外部 alint 规则集(装位 /d/ohmyenv/alint 或 PATH,缺位时 evo lint 警告不阻门)。",
+  "edges": [
+    { "src": "plugins/config/.claude-plugin/plugin.json", "dst": ".claude-plugin/marketplace.json", "why": "插件版本/描述改,市场清单同步" },
+    { "src": "plugins/config/statusline/src", "dst": "plugins/config/scripts/setup-harness-call.sh", "why": "二进制入口/子命令变,部署脚本回看" },
+    { "src": "plugins/dev/skills/evo/SKILL.md", "dst": "README.md", "why": "evo 流程面变,README 技能表同步" },
+    { "src": "plugins/config/.claude-plugin/plugin.json", "dst": "plugins/config/README.md", "why": "hook 注册面/LSP 清单/版本变,插件 README 同步" },
+    { "src": "plugins/dev/skills/telemetry/SKILL.md", "dst": "plugins/dev/README.md", "why": "telemetry 流程面变,dev README 同步" },
+    { "src": ".claude/evo.json", "dst": "plugins/config/README.md", "why": "evo 工具面(关系规则/边表)变,文档同步" }
+  ],
+  "lint": {
+    "relations": [
+      {
+        "kind": "plugin_parity",
+        "why": "marketplace 条目与 plugin.json 版本+描述逐字一致(alint versioning/key_parity 形)",
+        "marketplace": ".claude-plugin/marketplace.json",
+        "plugins_root": "plugins"
+      },
+      {
+        "kind": "version_documented",
+        "why": "每插件当前版本必须出现在 CHANGELOG 与根 README 表(alint versioning 形)",
+        "manifests": "plugins/*/.claude-plugin/plugin.json",
+        "docs": ["CHANGELOG.md", "README.md"]
+      },
+      {
+        "kind": "plugin_dir_complete",
+        "why": "每插件目录齐三件:plugin.json(name==目录名)/README.md/skills/*/SKILL.md(frontmatter name==skill 目录名)(alint every_matching_has/pair 形)",
+        "plugins_root": "plugins"
+      },
+      {
+        "kind": "markdown_links",
+        "why": "全仓 md 相对链接可解析(跳过 http/锚点/代码块)(alint markdown_links_resolve 形)",
+        "include": ["README.md", "CHANGELOG.md", "plugins/**/*.md"]
+      },
+      {
+        "kind": "agent_context",
+        "why": "Claude Code 开发体系文件存在且健康:CLAUDE.md 存在(≥10 行,≤300 行);若存在 .claude/rules/*.md 则 frontmatter paths 有效(alint agent-context 形)",
+        "context_files": ["CLAUDE.md"]
+      }
+    ],
+    "alint": {
+      "binary": "alint",
+      "config": ".alint.yml",
+      "level": "warning"
+    }
+  }
+}

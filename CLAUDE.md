@@ -1,0 +1,35 @@
+# CLAUDE.md
+
+私有 Claude Code 插件市场仓 + Rust CLI monorepo。五插件(share/context/herdr/config/dev)经 marketplace 分发;核心是 Rust 单二进制 harness-call(statusline + 四 hook + evo 工具)。上游:agent-primitives(原语 CLI)、gh-mcp 与 openobserve(远程 MCP)。
+
+## 体系资产分工(改前先看,判据:什么放哪)
+
+| 资产 | 职责 | 本仓内容 |
+|---|---|---|
+| `CLAUDE.md`(本文件) | 每会话必备事实 | 定位 / 分工 / 红线 / 闭环 |
+| `.claude/evo.json`(进 git) | evo 体系配置:依赖边表 + 关系规则 + alint 门 | 六边 + 五类 relations + alint 声明 |
+| `.claude/memory/`(不进 git) | 跨会话判例与工作状态 | MEMORY.md 索引 + 判例文件 |
+| `.claude/sessions/`(实体不进 git) | 会话归档(SessionEnd hook 自动) | INDEX.md 索引进 git |
+| `plugins/*/README.md` | 每插件自持文档(事实源是 plugin.json,README 是派生物) | 五份 |
+| `CHANGELOG.md` | 五插件版本史(升版必记) | 按插件分节 |
+| `.alint.yml` | alint 结构规则集(oss-baseline/agent-context/github-actions) | extends 三规则集 |
+
+判据:每会话都要的事实 → 本文件;跨会话判例 → memory;过程知识 → skill;强制机械约束 → hook;事实→派生物对齐关系 → `.claude/evo.json` 边表或 relations。
+
+## 纪律红线
+
+- **升版纪律**:plugin.json 任何实质变更(hook/注册面/描述/版本)bump 后,marketplace.json、README 表、CHANGELOG 三面同轮同步——`harness-call evo lint` 的 relations 会把门
+- **文档纪律**:正式文档禁会话黑话("骑"/"道"等,判例见 memory);SKILL frontmatter 承载全部触发信息,正文命令/约定/示例/边界分节
+- **hook fail-open**:harness-call hook 面任何内部错误 exit 0 放行,绝不挡工具调用
+- **路径**:bash 命令正斜杠;`.gitignore` 幂等检查先 `tr -d '\r'`(autocrlf 判例)
+
+## 闭环(改动必走)
+
+```text
+改前:harness-call evo graph deps <路径>   # 反查连带面
+改后:harness-call evo lint                # 六面把门(skills/sessions/memory/evo/relations/alint)
+      harness-call evo graph              # STALE 边清零
+      cargo test && bash .github/scripts/validate-plugins.sh
+```
+
+CI 双 job:build(三平台编译+测试)+ validate(claude plugin validate / 版本同步 / rumdl / alint / 语法)。

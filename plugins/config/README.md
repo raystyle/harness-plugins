@@ -42,8 +42,8 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 `harness-call evo <子命令>`,三平台:
 
 - `trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件意图时间线)——evo 循环②自省的数据面
-- `graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`),STALE=0 才许验收——⑤-⑧ 四相图依赖咬合的把门器
-- `lint`:标准四查(skills 头 / sessions 对账 / memory 指针 / evo 配置)
+- `graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`,进 git),STALE=0 才许验收——⑤-⑧ 四相图依赖咬合的把门器
+- `lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康,范式吸收自 asamarts/alint)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
 
 ## LSP(六)
 
