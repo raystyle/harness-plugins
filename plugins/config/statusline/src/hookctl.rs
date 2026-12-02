@@ -391,7 +391,7 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
 const HEALTH_PROBES: &[(&str, &str, &str)] = &[
     ("files", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
     ("streams", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
-    ("ctxs", "ls", "CTX_SSH_HOST/CTX_URL/CTX_USER/CTX_PASSWORD 环境变量(ClickHouse 凭据)缺位——设 ~/.ctx/reader.env 或 settings env"),
+    ("ctxs", "ls", "CTX_URL/CTX_CERT/CTX_KEY/CTX_CA 证书四键(mTLS)或旧形 CTX_USER/CTX_PASSWORD 缺位——设 ~/.ctx/reader.env 或 settings env"),
     ("ports", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
     ("pipes", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
     ("hc", "--help", "herdr-core 未正常响应——查 ~/.herdr/ 配置与 herder 服务状态"),

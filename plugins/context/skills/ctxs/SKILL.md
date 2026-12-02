@@ -16,6 +16,6 @@ description: >-
 - `search <词> [--term <词>]... [--limit N] [--days N] [--since <ts>] [--before <ts>]` 跨请求全文,多词 OR,每行带命中片段;--days 扫描窗默认 1 天(慢查询防护),宽窗用 --since/--before 分片
 - 窗口:头行 365 天、正文 180 天;词至少 2 字符(UTF-8 计);request_id 从 ls 尾列或 search 首列取
 - 判读:「头行:未落」是正常降级非 not_found;空表带表头即连接通
-- 引擎 ClickHouse gw_logs(head 表索引加 gwlog 表正文);实时屏走 hc read,ctxs 只管已结束请求;语料批量导出走 ClickHouse 直连(片段面不管)
+- 引擎 ClickHouse chdb llm 库(gateway_request 表索引加 gateway_log 表正文);mTLS 证书直连(~/.ctx/reader.env:CTX_URL/CERT/KEY/CA)ssh 道兜底;实时屏走 hc read,ctxs 只管已结束请求;语料批量导出走 ClickHouse 直连(片段面不管)
 - 示例:`ctxs ls`;`ctxs ls 0192a0f0-xxxx --around "挂死" --window 1`;`ctxs search "panic"`
 - 旗标全集以 `ctxs --llms` 为准

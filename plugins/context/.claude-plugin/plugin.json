@@ -1,7 +1,7 @@
 {
   "name": "context",
   "version": "0.3.0",
-  "description": "上下文检索插件:ctxs skill(对话历史域,ClickHouse gw_logs)+ 两个远程 MCP(ohmymcp fleet):gh-mcp(只读 GitHub 检索七工具,Bearer 预共享 token)+ openobserve(遥测查询分析:SearchSQL 查日志/指标/链路 + GetLatestTraces,Basic auth)。凭据环境变量:GH_MCP_HOST/GH_MCP_BEARER_TOKEN、OPENOBSERVE_URL/ORG/AUTH_TOKEN",
+  "description": "上下文检索插件:ctxs skill(对话历史域,ClickHouse chdb llm 库)+ 两个远程 MCP(ohmymcp fleet):gh-mcp(只读 GitHub 检索七工具,Bearer 预共享 token)+ openobserve(遥测查询分析:SearchSQL 查日志/指标/链路 + GetLatestTraces,Basic auth)。凭据环境变量:GH_MCP_HOST/GH_MCP_BEARER_TOKEN、OPENOBSERVE_URL/ORG/AUTH_TOKEN",
   "author": {
     "name": "raystyle"
   },

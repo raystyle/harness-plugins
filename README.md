@@ -42,7 +42,7 @@
 
 - share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,五命令 files/streams/ctxs/ports/pipes)
 - config 的 statusline 需 Rust 工具链(`rustup` 装 cargo,Windows/macOS/Linux 三平台),构建由 setup.sh 自动完成;无 Rust 环境可投放预构建 `scripts/bin/harness-call`
-- 引擎依赖按域:files/streams 骑 s5,pipes/ports 骑 tailcat,ctxs 骑 ClickHouse(凭据 `CTX_URL/CTX_USER/CTX_PASSWORD`);缺位时 structured error 指路
+- 引擎依赖按域:files/streams 骑 s5,pipes/ports 骑 tailcat,ctxs 骑 ClickHouse chdb llm 库(证书 `CTX_URL/CTX_CERT/CTX_KEY/CTX_CA`,ssh 道兜底);缺位时 structured error 指路
 - context 插件两个远程 MCP(ohmymcp fleet 部署,lan-linux tailnet):
   - `gh-mcp`:`GH_MCP_HOST`(默认 100.64.0.4)+ `GH_MCP_BEARER_TOKEN`(预共享 token)
   - `openobserve`:`OPENOBSERVE_URL`(默认 http://100.64.0.4:5080,与官方 OpenObserve SDK 环境变量同名)+ `OPENOBSERVE_ORG`(默认 default)+ `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`,SDK 同名)
