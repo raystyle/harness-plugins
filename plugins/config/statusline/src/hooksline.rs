@@ -32,7 +32,7 @@ pub fn line(cwd: &str, session_id: &str) -> Option<String> {
                 };
                 format!("{color}{mark} {name} {dur}{R}")
             }
-            None => format!("{DIM}{name}{R}"),
+            None => format!("{DIM}\u{25CC} {name}{R}"),
         })
         .collect();
     Some(parts.join("  "))
