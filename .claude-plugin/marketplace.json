@@ -4,9 +4,9 @@
   "owner": {
     "name": "raystyle"
   },
-  "description": "herdr 生态 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
+  "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
   "metadata": {
-    "description": "herdr 生态 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
+    "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(evo 八相进化循环)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
   },
   "plugins": [
     {

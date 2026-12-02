@@ -1,4 +1,4 @@
-# harness-plugins — Claude Code 插件市场(herdr 生态)
+# harness-plugins — 私有 Claude Code 插件市场
 
 harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:五个插件覆盖多机协作、上下文检索、终端编排、开发环境与流程进化,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
 
