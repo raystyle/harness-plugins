@@ -45,7 +45,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.25 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.4 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
-| [dev](plugins/dev/README.md) | 0.8.0 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.8.1 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
 ## 能力面汇总
 

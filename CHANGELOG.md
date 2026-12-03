@@ -73,6 +73,8 @@
 
 ## dev
 
+- **0.8.1** — runtime skill:本机运行时深度审计(winget 前置 + 五面 + 批准制清理 + 验证闭环);flow runtime 模板接线
+
 - **0.8.0** — ship skill:封版检测五门聚合 + flow DAG 接线(ADR-0004/0005)
 
 - **0.7.1** — evo 循环件(loop×graph)重写:spec loop 闭环节拍/graph 规则即边;adr/refine 补验证锚

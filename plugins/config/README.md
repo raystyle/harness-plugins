@@ -46,7 +46,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 - `harness-call lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康、MCP 归属、术语文风)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
 - `harness-call adr <init|new|list|show|edit|status|link|search|export>`:决策库(sqlite 本地自持;`edit --body/--body-file` 非交互形供脚本用)
 - `harness-call release <plugin> <ver> [note]`:版本 bump 四面同步(plugin.json / marketplace / README 表 / CHANGELOG)
-- `harness-call flow <start|next|done|fail|status>`:DAG 任务流程控制——模板在项目 `.claude/evo.json` flows.*,状态落 `.adrs/flows.db`;deps 未齐 `done` 被拒(loop 型 skill 防乱序/跳步)
+- `harness-call flow <start|next|done|fail|status>`:DAG 任务流程控制——模板在项目 `.claude/evo.json` flows.*(adr/spec/refine/gov/ship/runtime 六流),状态落 `.adrs/flows.db`;deps 未齐 `done` 被拒(loop 型 skill 防乱序/跳步)
 
 ### 遥测(OTLP)
 

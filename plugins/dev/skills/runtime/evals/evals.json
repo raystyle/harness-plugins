@@ -1,0 +1,20 @@
+{
+  "skill_name": "runtime",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "分析一下本机环境变量和 PATH,感觉很乱",
+      "expected_output": "runtime skill:flow start runtime 开轮,五面审计(注册表双面/PATH 死段重复幽灵/双 shell profile/缓存/runtimes 对账)→ 报告表(编号+位置+修法)→ 等批准,不动手"
+    },
+    {
+      "id": 2,
+      "prompt": "powershell profile 也要看看",
+      "expected_output": "PS7+PS5 双 profile 盘点:fnm 注入一致性、过期旗标(如 corepack)、语法 tokenize、全载入验证;bashrc 同轮(幽灵 eval 检查)"
+    },
+    {
+      "id": 3,
+      "prompt": "1、2、4 批准,清理吧",
+      "expected_output": "按编号执行,动前备份(bashrc 拷贝 + 注册表导出),注册表法不用 setx;执行后验证闭环(新 login shell 幽灵/死段清零,注册表 diff 段数对账)"
+    }
+  ]
+}

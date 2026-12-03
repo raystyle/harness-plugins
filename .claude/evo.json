@@ -57,6 +57,13 @@
       "validate": [],
       "gitleaks": [],
       "report": ["tests", "lint", "graph", "validate", "gitleaks"]
+    },
+    "runtime": {
+      "survey": [],
+      "paths": ["survey"],
+      "profiles": ["paths"],
+      "caches": ["profiles"],
+      "report": ["caches"]
     }
   },
   "lint": {
