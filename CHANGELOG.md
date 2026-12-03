@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.33** — statusline LSP 显示语言名(pwsh/golang/markdown/rust/python/typescript),键名保持原命令名
+
 - **0.3.32** — tool-hint 新面:python/pip 失败且无 uv 时提示 uv-tool skill(单文件 PEP 723 道);词边界判定抽 has_word 复用
 
 - **0.3.31** — runtime-detect 环境快照面:目录型变量指向已删目录开工点名(ohmyenv 退役快照漂移判例)

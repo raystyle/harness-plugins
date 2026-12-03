@@ -88,10 +88,26 @@ fn scan(session_id: &str, cwd: &str) -> Services {
     Services { mcp, lsp }
 }
 
+// 状态栏 LSP 显示名:服务器名 → 语言名(键名保持原命令名,只换显示面)。
+// 未在表内的键原样显示。
+const LSP_DISPLAY: &[(&str, &str)] = &[
+    ("PSES", "pwsh"),
+    ("gopls", "golang"),
+    ("rumdl", "markdown"),
+    ("rust-analyzer", "rust"),
+    ("ty", "python"),
+    ("typescript-language-server", "typescript"),
+];
+
 fn obj_keys(v: Option<&Value>, set: &mut BTreeSet<String>) {
     if let Some(o) = v.and_then(|x| x.as_object()) {
         for k in o.keys() {
-            set.insert(k.clone());
+            let disp = LSP_DISPLAY
+                .iter()
+                .find(|(s, _)| *s == k)
+                .map(|(_, d)| d.to_string())
+                .unwrap_or_else(|| k.clone());
+            set.insert(disp);
         }
     }
 }

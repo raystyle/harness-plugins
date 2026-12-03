@@ -15,6 +15,8 @@
 #   死 run() 清除——均不改部署面(本脚本只拷二进制),无需改动。
 # 回看 2026-12-03(2):tool-hint 增 python 面(python/pip 失败且无 uv →
 #   uv-tool skill 提示)——同样不改部署面,无需改动。
+# 回看 2026-12-03(3):services.rs LSP 显示名改语言面(pwsh/golang/...)——
+#   纯渲染面,部署面无改动。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

@@ -54,14 +54,16 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 ## LSP(六)
 
-| server | 命令 | 形态 |
+键名保持 server 命令名,状态栏显示语言名(pwsh/golang/markdown/rust/python/typescript)。
+
+| server 键 | 状态栏显示 | 形态 |
 |------|--------|------|
-| typescript-language-server | typescript-language-server | `--stdio`,等同 anthropics/claude-plugins-official 挂载 |
-| ty | ty | `server` 子命令 |
-| rust-analyzer | rust-analyzer | 官方形 |
-| gopls | gopls | 官方形 |
-| PSES | PowerShellEditorServices | `pwsh -File Start-EditorServices.ps1` 启动;`PSES_HOME` 定位装位 |
-| rumdl | rumdl | `server` 子命令,stdio |
+| typescript-language-server | typescript | `--stdio`,等同 anthropics/claude-plugins-official 挂载 |
+| ty | python | `server` 子命令 |
+| rust-analyzer | rust | 官方形 |
+| gopls | golang | 官方形 |
+| PSES | pwsh | `pwsh -File Start-EditorServices.ps1` 启动;`PSES_HOME` 定位装位 |
+| rumdl | markdown | `server` 子命令,stdio |
 
 ## 故障排查
 
