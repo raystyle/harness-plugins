@@ -37,6 +37,8 @@
 
 ## context
 
+- **0.3.9** — ctxs 超时排障判例(直连 1.5s 实测/9443 mTLS 常态告警/schannel 假 000)
+
 - **0.3.8** — ctxs 补 ClickHouse 全文检索实测判例(大小写敏感/子串匹配/多词 OR/自会话回显)
 
 - **0.3.7** — README 环境变量重复节并入客户端配置;README 表链接修正
@@ -48,6 +50,8 @@
 - **0.3.0** — 双远程 MCP:gh-mcp + openobserve
 
 ## herdr
+
+- **0.2.8** — herdr-chat 落 agent-primitives 工作台:五原语频道/交付实体 + streams append 群聊判据(实测 lan-ubuntu 闭环)+ ctxs 超时排障判例(context 0.3.9)
 
 - **0.2.7** — 三 skill 重组:herdr-ops(工作台布局)/herdr-chat(agent 交流+streams 群聊频道)/herdr-dev(mods+layout);views-dev 并入 herdr-dev
 

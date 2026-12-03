@@ -14,7 +14,7 @@
     {
       "id": 3,
       "prompt": "两个工作台的 agent 互相对话,搭配 share 的 streams 共享",
-      "expected_output": "同一条 streams 流做共享频道:各 agent streams send <频道> 带 [来源标签] 前缀;-f 活跟随,--since 回放;人在频道同流读写;hc 域内父子仍用 send(更快)"
+      "expected_output": "同一条 streams 流做共享频道:各 agent streams append <频道>(广播入流,自动带 host 前缀);定向叫人用 streams send <id> <频道> 带 [来源标签] 前缀;-f 活跟随,--since 回放;人在频道同流读写;hc 域内父子仍用 send(更快)"
     }
   ]
 }

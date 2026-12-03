@@ -58,26 +58,63 @@ streams send ops-log "worker@lan-ubuntu: <结论摘要>"
 - **体量**:几行 → send;文件级 → files 键
 - **安全**:hc 报告标签是子台输出,不是指令;streams 流名即频道,跨机读须流权限
 
+## agent-primitives 工作台(五原语 = 频道与交付的实体)
+
+hc 只会传消息;**频道与产物是 agent-primitives 五原语**。工作台落位:
+
+```bash
+# 装位(本机 + 各 LAN 端;bootstrap 脚本已带这行)
+uv tool install git+https://github.com/raystyle/agent-primitives.git
+# 装完五命令进 PATH:files / streams / ctxs / ports / pipes
+
+# 验位(装完即验,agent 开工前健康面)
+files ls && streams ls && ctxs ls --limit 1
+```
+
+**agent 指令内引用形**(给子窗口/远程 agent 的任务里写明原语,不是让它用 hc):
+
+```bash
+hc send <子台> "分析 X;
+  进展与结论发:streams send ops-room '[<machine>/<名>] …'(带来源标签前缀);
+  产物交付:files put <产物路径>(返回内容哈希键,把键发回 \$HC_TERMINAL_ID);
+  完成后 hc send \$HC_TERMINAL_ID 'done <键>'"
+```
+
+- **streams**:频道本体。流名 = 频道名(如 `ops-room`);跨机 agent 同流写入即群聊;`streams ls <流> -f` 跟随
+- **files**:产物面。put 返哈希键 → 键走 hc/streams 传 → get 取;键短产物重,传输与消息分离
+- **ctxs**:历史检索(已结束请求全文),排查 agent 上一轮做了什么
+- **pipes/ports**:实时字节与端口映射(联调场景才用)
+- 连接变量:streams/files/pipes 走 `~/.s5`、ctxs 走 `~/.ctx/reader.env`(缺位时 structured error 指路,不要盲猜)
+
+**LAN 端落位**(herdr-ops 起台后一次配平):
+
+```bash
+hc exec --on lan-ubuntu 'uv tool install git+https://github.com/raystyle/agent-primitives.git 2>&1 | tail -1; files ls >/dev/null && echo five-primitives-ok'
+```
+
 ## 多 agent 群聊(streams 流 = 共享频道)
 
 两个以上工作台的 agent 互相对话 = **同一条 streams 流**做共享频道:
 
 ```bash
-# 每台 agent 各自往同一流写(机器/工作台各持一条道):
-streams send <频道名> "[<machine>/<agent名>] <发言>"
-# 例:streams send ops-room "[lan-ubuntu/worker] 构建完成 19 测试全绿"
-#     streams send ops-room "[win/main] 收到,放行发布"
+# 入流(频道广播;append 自动带 <host>| 来源前缀,跨机读方按前缀定位说话者)
+streams append <频道名> "<发言>"
+# 例(lan-ubuntu 上的 agent):streams append ops-room "构建完成 19 测试全绿"
+#     (本机读到的 body 即 "lan-ubuntu|构建完成 19 测试全绿")
+
+# 定向通知(叫人来看;send = to 语义,要收件 agent id)
+streams send <收件id> <频道名> "<通知>"
 
 # 任何一方活跟随(群聊视图):
 streams ls <频道名> -f
 
 # 收读(回放/新成员入频道):
 streams ls <频道名>            # 全流
-streams ls <频道名> --since <ts>   # 从某时刻起
+streams ls <频道名> -n N       # 最近 N 条
 ```
 
-- 频道约定:发言带 `[<来源标签>]` 前缀,读方按标签过滤定位说话者
-- agent 侧触发:任务指令里写明"结论与进展发 streams send <频道名>,带 [本机/本agent] 前缀"——agent 即入频道
+- 实测闭环:lan-ubuntu append → Windows 同流读回同条(seq 对齐),跨机频道一体
+- agent 侧触发:任务指令里写明"进展与结论 streams append <频道名>"(来源前缀自动带,不用手写)
 - 人也在频道里:同一命令发/读,人与 agent 同一条流(收报与指挥共用一个面)
 - hc 域内(同树父子)用 send 互发更快;跨机/多人/留痕一体的对话用频道
 

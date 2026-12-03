@@ -7,6 +7,8 @@ description: Search and replay finished requests and past conversations. Lists r
 
 回答"之前那个请求干了什么":查请求头行、回放单请求全文、跨请求全文搜索。连接失败时查 `~/.ctx/reader.env` 四变量(CTX_URL/CERT/KEY/CA,mTLS 直连,ssh 隧道兜底);底层是 ClickHouse(gateway_request 索引 + gateway_log 正文)。
 
+**超时排障**:报"查询超时(ssh 道到 lan-linux)" = mTLS 直连没走通、落到 ssh 兜底且隧道慢。先重试一次(偶发抖动,直连实测 1.5s 命中);仍超时再验:9443 端口可达(PowerShell `Test-NetConnection 100.64.0.4 -Port 9443`)、服务端监听(lan-linux `ss -tlnp | grep 9443`,实测 mTLS 要求客户端证书——"certificate required" 告警属正常)、证书三文件在位。Windows curl 测 9443 会因 schannel 不认 PEM 报 000,**不代表服务不通**(ctxs 内部 rustls 认 PEM);用 ctxs 自身探测为准。
+
 ## 命令
 
 ```bash
