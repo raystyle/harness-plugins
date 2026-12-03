@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.26** — bash-hint 补 pwsh 优先提示(powershell=legacy);setup 附属检测补 herdr 两件(官方安装道);runtimes 清单补 hc/herdr-app
+
 - **0.3.25** — 预投放二进制发布链:drop-binary.sh(本平台投放进插件包)+ setup 按 triple 探测(缓存形免 cargo 走通,crate 缺位降级非致命)
 
 - **0.3.24** — 操作数据项目化(ADR-0006):runlog/版本缓存/哨兵/gitinfo 缓存迁 <项目根>/.claude/state;project_root 原子定位(定位失败零写入+stderr,HOME 误判修)

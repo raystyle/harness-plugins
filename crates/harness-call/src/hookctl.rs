@@ -329,10 +329,13 @@ fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
     ];
     let has_ps = ps_cmdlets.iter().any(|c| cmd.contains(c));
 
+    let has_powershell_word = cmd.contains("powershell");
     let ctx = if has_win_path {
         Some("The Bash command failed and contains Windows backslash paths (e.g. C:\\ or D:\\). In Git Bash, backslashes are escape characters: \\t becomes tab, \\n becomes newline, \\o becomes o, etc. Replace ALL backslashes in file paths with forward slashes: D:\\foo\\bar should be D:/foo/bar. Never use backslashes in Bash file paths on Windows.")
+    } else if has_powershell_word {
+        Some("The Bash command failed and it invokes `powershell` (Windows PowerShell 5.1). 5.1 is legacy: prefer `pwsh` (PowerShell 7+, side-by-side by design). 5.1 loses per-user sources when elevated and misses modern syntax. Replace `powershell` with `pwsh` (add -NoProfile for scripts). Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell` instead of opening a 5.1 session.")
     } else if has_ps {
-        Some("The Bash command failed because it uses PowerShell cmdlets (Get-ChildItem, ForEach-Object, Set-Content, etc.). The Bash tool runs in Git Bash (POSIX shell), NOT PowerShell. Rewrite the command using standard Unix tools: ls/find instead of Get-ChildItem, cat/sed instead of Get-Content/Set-Content, etc. If you need PowerShell, use the PowerShell tool instead.")
+        Some("The Bash command failed because it uses PowerShell cmdlets (Get-ChildItem, ForEach-Object, Set-Content, etc.). The Bash tool runs in Git Bash (POSIX shell), NOT PowerShell. Rewrite the command using standard Unix tools: ls/find instead of Get-ChildItem, cat/sed instead of Get-Content/Set-Content, etc. If you need PowerShell, run `pwsh -NoProfile -Command ...` (pwsh 7+, not the legacy `powershell`).")
     } else {
         None
     };

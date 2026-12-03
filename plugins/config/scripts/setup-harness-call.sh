@@ -152,4 +152,6 @@ check_tool files "uv tool install git+https://github.com/raystyle/agent-primitiv
 check_tool alint "cargo install alint(或 curl -fsSL https://alint.org/install.sh | bash;evo lint 外部门)"
 check_tool rumdl "cargo install rumdl --locked(markdown 结构门)"
 check_tool jq "winget install jqlang.jq(setup 自身依赖)"
+check_tool hc "herdr-core 终端编排台(Windows:winget 或 releases 页;Unix:curl -fsSL https://releases.herdr.dev/core/install.sh | sh 形,以官网为准)"
+check_tool herdr-app "herdr 桌面窗口(Windows:powershell/pwsh -c \"irm https://releases.herdr.dev/app/install.ps1 | iex\";Unix:curl -fsSL https://releases.herdr.dev/app/install.sh | sh)"
 echo "  (未装的按命令装;装完重跑本脚本刷新检测)"
