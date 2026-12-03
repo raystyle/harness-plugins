@@ -4,7 +4,7 @@
 // 原版 6 发 git(rev-parse branch + status + describe + rev-parse×2 + rev-list)
 // 收敛为 status --porcelain=v1 --branch 一发(分支+变更计数同收)+ describe 一发
 // (`tag-N-gsha` 后缀自带落后计数,省掉两次 rev-parse 对 SHA 与 rev-list)。
-use crate::util::{file_age_secs, fnv8, tmp};
+use crate::util::{file_age_secs, fnv8, project_root};
 use std::path::Path;
 use std::process::Command;
 
@@ -35,7 +35,12 @@ pub fn get(session_id: &str, cwd: &str) -> Option<Git> {
 }
 
 fn status_cached(sid: &str, cwd: &str) -> Option<(String, i64, i64, i64)> {
-    let cache = tmp().join(format!("claude-statusline-git-{sid}.cache"));
+    // 缓存落项目态 <项目根>/.claude/state/(ADR-0006;定位失败退裸算——
+    // 缓存纯加速,git status 本身可跑,不因定位失败毁状态栏)
+    let cache = project_root(cwd)
+        .map(|r| r.join(".claude/state"))
+        .unwrap_or_else(std::env::temp_dir)
+        .join(format!("claude-statusline-git-{sid}.cache"));
     if let Ok(body) = std::fs::read_to_string(&cache) {
         if file_age_secs(&cache).map(|a| a <= STATUS_TTL).unwrap_or(false) {
             let mut it = body.trim().split('\t');
@@ -101,7 +106,10 @@ pub fn parse_branch_header(h: &str) -> String {
 }
 
 fn tag_cached(sid: &str, cwd: &str) -> Option<String> {
-    let cache = tmp().join(format!("claude-statusline-tag-{}-{}.cache", sid, fnv8(cwd)));
+    let cache = project_root(cwd)
+        .map(|r| r.join(".claude/state"))
+        .unwrap_or_else(std::env::temp_dir)
+        .join(format!("claude-statusline-tag-{}-{}.cache", sid, fnv8(cwd)));
     if let Ok(body) = std::fs::read_to_string(&cache) {
         if file_age_secs(&cache).map(|a| a <= TAG_TTL).unwrap_or(false) {
             let t = body.trim();

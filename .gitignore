@@ -1,6 +1,7 @@
 target/
 
 .claude/sessions/*.jsonl
+.claude/state/
 PowerShellEditorServices.json
 
 __pycache__/

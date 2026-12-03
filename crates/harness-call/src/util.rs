@@ -22,6 +22,25 @@ pub fn read_json(p: &Path) -> Option<Value> {
     serde_json::from_str(&s).ok()
 }
 
+/// 项目根定位:从 cwd 向上找标记(.git 或 .claude),到根无果 = None。
+/// $HOME 本身不是项目($HOME/.claude 是用户级配置非项目标记,上溯撞到要跳过)。
+/// 操作数据只落项目态;定位失败必须原子暴露(零写入 + 上屏),绝不静默落别处(ADR-0006)。
+pub fn project_root(cwd: &str) -> Option<PathBuf> {
+    if cwd.is_empty() {
+        return None;
+    }
+    let home = home();
+    let mut dir = PathBuf::from(cwd);
+    loop {
+        if dir != home && (dir.join(".git").exists() || dir.join(".claude").exists()) {
+            return Some(dir);
+        }
+        if !dir.pop() {
+            return None;
+        }
+    }
+}
+
 pub fn file_age_secs(p: &Path) -> Option<u64> {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).ok()?.as_secs();
     let m = std::fs::metadata(p).ok()?.modified().ok()?;

@@ -15,7 +15,7 @@ pub fn line(cwd: &str, session_id: &str) -> Option<String> {
     if names.is_empty() {
         return None;
     }
-    let ran = runlog::last_by_name(session_id);
+    let ran = runlog::last_by_name(session_id, cwd);
     let parts: Vec<String> = names
         .into_iter()
         .map(|name| match ran.get(&name) {

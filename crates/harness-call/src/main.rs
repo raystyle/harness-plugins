@@ -139,15 +139,15 @@ fn main() {
 
     print!("{out}");
     // 渲染 span 降采样:同会话 10 分钟一发(状态栏每几百毫秒渲染一次,
-    // 全发会把 traces 流淹掉;采样窗走 state/ 哨兵文件 mtime)
-    if let Some(sp) = sample_statusline_span(&inp.session_id) {
+    // 全发会把 traces 流淹掉;采样窗走项目态哨兵文件 mtime)
+    if let Some(sp) = sample_statusline_span(&inp.session_id, &inp.cwd) {
         sp.attr("model", &inp.model).finish();
     }
 }
 
 // None = 本窗口已发过,静默;Some(sp) = 该发
-fn sample_statusline_span(session_id: &str) -> Option<telemetry::Span> {
-    let sentinel = harness_call::runlog::state_dir()
+fn sample_statusline_span(session_id: &str, cwd: &str) -> Option<telemetry::Span> {
+    let sentinel = harness_call::runlog::state_dir(cwd)?
         .join(format!("sl-span-{}.flag", session_id));
     let fresh = harness_call::util::file_age_secs(&sentinel)
         .map(|a| a < 600)

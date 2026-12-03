@@ -1,27 +1,34 @@
 // 会话 hook 运行日志(statusline HOOK 行的 runtime 数据源)。
 // 模式吸收自 itsthecsguy/ratchet(MIT;其 ratchet-io state 面的 per-session
 // 文件 + fail-open 记录),精简为单 jsonl 追加,不带其会话簿记全量。
-use crate::util::{file_age_secs, home};
+// 落位(ADR-0006):<项目根>/.claude/state/hook-<sid>.jsonl——操作数据项目
+// 自持;项目根定位失败 = 原子暴露错误(零写入),绝不静默落全局/错目录。
+use crate::util::{file_age_secs, project_root};
 use serde_json::json;
 use std::collections::BTreeMap;
 use std::io::Write;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-pub fn state_dir() -> PathBuf {
-    home().join(".config/harness-plugins/state")
+pub fn state_dir(cwd: &str) -> Option<PathBuf> {
+    project_root(cwd).map(|root| root.join(".claude/state"))
 }
 
-fn session_file(session_id: &str) -> PathBuf {
-    state_dir().join(format!("hook-{session_id}.jsonl"))
+fn session_file(cwd: &str, session_id: &str) -> Option<PathBuf> {
+    state_dir(cwd).map(|d| d.join(format!("hook-{session_id}.jsonl")))
 }
 
 /// 一次 hook 运行落账。session_id 空/unknown(载荷缺字段)时不落,不炸。
-pub fn record(session_id: &str, name: &str, ok: bool, ms: u128, err: Option<&str>) {
+/// 项目根定位失败:零写入 + stderr 一行(原子暴露,不静默)。
+pub fn record(session_id: &str, name: &str, ok: bool, ms: u128, err: Option<&str>, cwd: &str) {
     if session_id.is_empty() || session_id == "unknown" {
         return;
     }
-    let dir = state_dir();
+    let Some(file) = session_file(cwd, session_id) else {
+        eprintln!("runlog: 项目根定位失败(cwd={cwd},无 .git/.claude 标记)——跳过落账,绝不落全局");
+        return;
+    };
+    let dir = file.parent().map(Path::to_path_buf).unwrap_or_default();
     let _ = std::fs::create_dir_all(&dir);
     let ts = SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -34,16 +41,16 @@ pub fn record(session_id: &str, name: &str, ok: bool, ms: u128, err: Option<&str
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
-        .open(session_file(session_id))
+        .open(&file)
     {
         let _ = writeln!(f, "{line}");
     }
-    sweep();
+    sweep(&dir);
 }
 
 // 7 天前的会话日志清掉(写道顺带 best-effort,失败静默)
-fn sweep() {
-    let Ok(es) = std::fs::read_dir(state_dir()) else { return };
+fn sweep(dir: &PathBuf) {
+    let Ok(es) = std::fs::read_dir(dir) else { return };
     for e in es.flatten() {
         let p = e.path();
         if file_age_secs(&p).map(|a| a > 7 * 86400).unwrap_or(false) {
@@ -59,9 +66,12 @@ pub struct RunStatus {
 }
 
 /// 每名字取该会话最后一条记录(HOOK 行显示用)。
-pub fn last_by_name(session_id: &str) -> BTreeMap<String, RunStatus> {
+pub fn last_by_name(session_id: &str, cwd: &str) -> BTreeMap<String, RunStatus> {
     let mut out = BTreeMap::new();
-    let Ok(body) = std::fs::read_to_string(session_file(session_id)) else {
+    let Some(file) = session_file(cwd, session_id) else {
+        return out;
+    };
+    let Ok(body) = std::fs::read_to_string(file) else {
         return out;
     };
     for line in body.lines() {

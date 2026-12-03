@@ -34,15 +34,16 @@ pub fn run(name: &str) -> i32 {
             .and_then(|x| x.as_str())
             .unwrap_or("unknown")
             .to_string();
+        let cwd = v.get("cwd").and_then(|x| x.as_str()).unwrap_or("").to_string();
         let (out, err) = dispatch(name, &v);
         if let Some(o) = out {
             print!("{o}");
         }
-        (session_id, err)
+        (session_id, cwd, err)
     }));
 
     match outcome {
-        Ok((sid, err)) => {
+        Ok((sid, cwd, err)) => {
             let ms = t0.elapsed().as_millis();
             // 遥测 span 带成败与错误码:openobserve 按 ok=false / err 过滤即错误分析道
             let (ok, err_note) = if ms > 5000 {
@@ -57,7 +58,7 @@ pub fn run(name: &str) -> i32 {
                 sp = sp.attr("err", e);
             }
             sp.finish();
-            runlog::record(&sid, name, ok, ms, err_note);
+            runlog::record(&sid, name, ok, ms, err_note, &cwd);
             0
         }
         Err(_) => 0, // panic = fail-open,不落账(session 可能都没解析出来)
@@ -109,7 +110,12 @@ fn session_archive(v: &Value) -> Result<(Option<String>, Option<String>), String
         return Ok((None, None));
     }
 
-    let dir = std::path::Path::new(cwd).join(".claude/sessions");
+    // 项目根定位(ADR-0006):子目录 cwd 上溯到真根;定位失败 = 原子暴露
+    // (Err → runlog/遥测记 fail,状态栏可见 ✗,零写入,绝不落半路目录)
+    let Some(root) = crate::util::project_root(cwd) else {
+        return Err(format!("项目定位失败:{cwd} 向上无 .git/.claude 标记,归档不落盘"));
+    };
+    let dir = root.join(".claude/sessions");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     let dst = dir.join(format!("{sid}.jsonl"));
     append_tail(src, &dst).map_err(|e| e.to_string())?;
@@ -348,8 +354,9 @@ fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
 // 不盲试不存在的命令。探测清单不硬编码:插件自带 runtimes.json,部署位
 // ~/.config/harness-plugins/runtimes.json 覆盖(用户自持,插件升级不冲掉)。
 // 探测只读不写,失败静默(fail-open)。
-fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String> {
+fn runtime_detect(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     let manifest = load_runtimes();
+    let cwd = v.get("cwd").and_then(|x| x.as_str()).unwrap_or("").to_string();
 
     let mut lines: Vec<String> = Vec::new();
     let mut health_notes: Vec<String> = Vec::new();
@@ -360,7 +367,7 @@ fn runtime_detect(_v: &Value) -> Result<(Option<String>, Option<String>), String
             .map(|(d, cmd)| {
                 // 版本走 6h 缓存(--version 每次真 spawn,慢环境下几十个
                 // 命令会拖爆 SessionStart;缓存一份在 state/,过期才真问)
-                let ver = version_cached(cmd).unwrap_or_else(|| "installed".into());
+                let ver = version_cached(cmd, &cwd).unwrap_or_else(|| "installed".into());
                 // 健康面:带轻量子命令的命令(files/streams/ctxs/ports/pipes
                 // 等原语),真跑一次看退出码——命令在但引擎缺位(如 ctxs 无
                 // ClickHouse 凭据)时点名,agent 不盲撞
@@ -514,10 +521,12 @@ fn on_path(cmd: &str) -> bool {
     false
 }
 
-// 版本探测带 6h 缓存:state/version-<cmd>.json {v}。SessionStart 每 6h
-// 才真 spawn 一轮 --version,慢环境(杀软/网盘期 1-4s/spawn)不拖启动。
-fn version_cached(cmd: &str) -> Option<String> {
-    let cache = crate::runlog::state_dir().join(format!("version-{}.json", cmd.replace(['/', '\\'], "_")));
+// 版本探测带 6h 缓存:<项目根>/.claude/state/version-<cmd>.json {v}(ADR-0006 项目
+// 自持;跨项目缓存不共享——探测的是同一台机,但账随项目走,定位失败只少缓存不报错
+// ——探测本身可裸跑,缓存纯加速)。SessionStart 每 6h 才真 spawn 一轮 --version。
+fn version_cached(cmd: &str, cwd: &str) -> Option<String> {
+    let cache = crate::runlog::state_dir(cwd)?
+        .join(format!("version-{}.json", cmd.replace(['/', '\\'], "_")));
     if let Some(j) = crate::util::read_json(&cache) {
         let fresh = crate::util::file_age_secs(&cache)
             .map(|a| a <= 6 * 3600)

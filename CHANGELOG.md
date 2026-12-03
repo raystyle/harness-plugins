@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.24** — 操作数据项目化(ADR-0006):runlog/版本缓存/哨兵/gitinfo 缓存迁 <项目根>/.claude/state;project_root 原子定位(定位失败零写入+stderr,HOME 误判修)
+
 - **0.3.23** — flow 子命令:DAG 状态任务控制(sqlite 状态 + evo.json 模板 + deps 强制门)+ adr edit --body 修复
 
 - **0.3.22** — hook 遥测 span 带 ok/err 属性 + statusline.render 降采样(10min/会话)

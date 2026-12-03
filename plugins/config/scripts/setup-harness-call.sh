@@ -116,6 +116,11 @@ if [ -d .git ] && [ -f .gitignore ]; then
     printf '\n.claude/sessions/*.jsonl\n' >> .gitignore
     echo "已加 .gitignore:.claude/sessions/*.jsonl"
   fi
+  # hook runlog / 版本缓存 / statusline 哨兵等操作数据(0.3.24 起落项目态)
+  if ! tr -d '\r' < .gitignore | grep -qx '.claude/state/'; then
+    printf '.claude/state/\n' >> .gitignore
+    echo "已加 .gitignore:.claude/state/"
+  fi
 fi
 
 # ── 7. 插件附属工具检测与安装指导(检测必装,指导给命令不自动装)──

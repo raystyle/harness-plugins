@@ -35,7 +35,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警 | 三平台 |
 | session-archive | SessionEnd | transcript 增量镜像到 `<项目>/.claude/sessions/` + INDEX.md(字节游标 + 前缀校验);`HC_SESSION_ARCHIVE=0` 可关 | 三平台 |
 
-退出纪律(fail-open,吸收自 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) 的 exit discipline):内部错误/panic/未知载荷一律 exit 0 空输出,绝不挡工具调用。每次运行落会话 jsonl(`~/.config/harness-plugins/state/`),即状态栏 HOOK 行的数据源。
+退出纪律(fail-open,吸收自 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) 的 exit discipline):内部错误/panic/未知载荷一律 exit 0 空输出,绝不挡工具调用。每次运行落会话 jsonl(`<项目根>/.claude/state/`,0.3.24 起操作数据项目自持;项目根定位失败 = 原子暴露:stderr 一行 + 零写入,绝不落全局),即状态栏 HOOK 行的数据源。
 
 ### evo 工具子命令
 
@@ -67,5 +67,5 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 - **状态栏不显示 / HOOK 行全灰**:setup 未跑或二进制缺失,重跑 setup
 - **会话不归档**:确认插件版本 ≥0.3.4(SessionEnd 由 plugin.json 注册);`HC_SESSION_ARCHIVE=0` 为显式关闭
-- **runtime-detect 版本过期**:6h 缓存,删 `~/.config/harness-plugins/state/version-<cmd>.json` 强制重探
+- **runtime-detect 版本过期**:6h 缓存,删 `<项目根>/.claude/state/version-<cmd>.json` 强制重探
 - **状态栏 HOOK 行 ✗(如 runtime-detect 5s)**:功能大概率已成功(上下文已注入),✗ 只表示耗时破 5s 记账线——典型为 29 个版本缓存同时过期的冷启动(每 spawn 100-250ms);预热即消:手动跑一轮各命令 `--version` 后缓存再续 6h
