@@ -48,3 +48,16 @@ rules:
       CLAUDE.md 不能是空桩——要么自含体系总纲,要么单行 @桥 到 AGENTS.md
       再让 AGENTS.md 充实(两者都空才是问题)。
     level: warning
+  # 上游仓引用必须带链接:裸提 ohmymcp/agent-primitives/gh-mcp 仓(无
+  # github.com/raystyle 链接相邻)禁止——先例:README 三处裸引用实抓补链
+  - id: claude-docs-upstream-linked
+    kind: file_content_forbidden
+    paths: ["README.md", "plugins/**/*.md", "CHANGELOG.md"]
+    # 裸引用形:句子里的"ohmymcp 仓"或"raystyle/agent-primitives"后 200 字内无
+    # 对应链接则算;简化为禁最强信号形——"见 ohmymcp 仓"/"ohmymcp fleet 部署"无链接
+    pattern: '(见|推到|部署于|来自) ohmymcp'
+    message: >-
+      上游仓(ohmymcp/agent-primitives/gh-mcp)提及必须带
+      github.com/raystyle/... 链接,裸引用读者到不了。先例:README
+      三处裸引用实抓补链(2026-12-03)。
+    level: warning

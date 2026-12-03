@@ -30,7 +30,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://<oo-host>/api/<org>
 OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 ```
 
-`stream-name` 头按项目分流(每项目一个 logs/traces stream,查询互不干扰);ingest 凭据模板见 ohmymcp 仓 `services/openobserve/clients/otlp.env`。
+`stream-name` 头按项目分流(每项目一个 logs/traces stream,查询互不干扰);ingest 凭据模板见 [ohmymcp](https://github.com/raystyle/ohmymcp) 仓 `services/openobserve/clients/otlp.env`。
 
 埋什么——**只埋生产改进会用到的问题面**,从"上线后想知道什么"倒推:
 
