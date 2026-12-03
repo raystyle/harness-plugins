@@ -51,6 +51,8 @@
 
 ## herdr
 
+- **0.2.9** — herdr-chat 先看后起铁律:hc ls 复用在线 agent 优先(判例:五台远程一次性全清+已有工作台被闲置)
+
 - **0.2.8** — herdr-chat 落 agent-primitives 工作台:五原语频道/交付实体 + streams append 群聊判据(实测 lan-ubuntu 闭环)+ ctxs 超时排障判例(context 0.3.9)
 
 - **0.2.7** — 三 skill 重组:herdr-ops(工作台布局)/herdr-chat(agent 交流+streams 群聊频道)/herdr-dev(mods+layout);views-dev 并入 herdr-dev
