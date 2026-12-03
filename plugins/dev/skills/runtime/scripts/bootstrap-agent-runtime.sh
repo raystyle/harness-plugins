@@ -106,7 +106,11 @@ step "Node.js LTS"
 if ! have node; then
     if [ "$OS" = "Darwin" ]; then brew install node@lts || brew install node
     else
-        curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - && sudo apt-get install -y nodejs
+        # 镜像道优先:njuforge Nodesource 镜像;官方道兜底(慢网判例:lan-ubuntu 编译超时)
+        curl -fsSL https://deb.nodesource.com/setup_lts.x | sudo -E bash - \
+            && sudo apt-get install -y nodejs \
+            || { curl -fsSL https://npmmirror.com/mirrors/node/latest-v22.x/node-v22-linux-x64.tar.xz -o /tmp/node.tar.xz \
+                 && sudo tar -xJf /tmp/node.tar.xz -C /usr/local --strip-components=1; }
     fi
 fi
 if [ "$MIRROR" = 1 ]; then
@@ -144,10 +148,14 @@ default = true
 EOF
 fi
 
-# ── 7. agent-primitives 五原语(uv tool;连接变量按 share/context 插件文档)──
-step "agent-primitives(uv tool)"
+# ── 7. agent-primitives 五原语 + servo-fetch(官方 install.sh 免编译,LAN 慢链判例)──
+step "agent-primitives + servo-fetch"
 export PATH="$HOME/.local/bin:$PATH"
 uv tool install --force git+https://github.com/raystyle/agent-primitives.git 2>/dev/null \
     || echo "  agent-primitives 装失败(网络/仓库可达性),人工跟"
+if ! have servo-fetch; then
+    curl -fsSL https://raw.githubusercontent.com/konippi/servo-fetch/main/install.sh | sh 2>/dev/null \
+        || echo "  servo-fetch 官方装道失败;备选 cargo install --git(慢链注意 5min 超时)"
+fi
 
 step "bootstrap 完成:装位 $RUNTIME_ROOT;rc=$RC;验证闭环见 runtime skill"
