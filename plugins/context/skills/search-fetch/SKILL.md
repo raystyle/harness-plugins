@@ -1,0 +1,63 @@
+---
+name: search-fetch
+description: Web search and fetch — search Bing and extract result links via JS ETL, then fetch pages as clean Markdown/JSON/screenshot. Use when the user says 网页搜索、bing 一下、搜一下网页、抓取网页、抓取这个链接、fetch this URL、search the web, or when plain HTTP fetch returns empty/incomplete SPA content and JS rendering is needed. Do not use for GitHub research (gh-research skill uses gh-mcp) or conversation history (ctxs).
+---
+
+# search-fetch — 网页搜索与抓取
+
+两步流:**Bing 搜索拿链接(JS ETL)→ 逐页抓取正文(Markdown)**。
+
+## 命令面
+
+```bash
+servo-fetch [URL...] [COMMAND]           # fetch(默认)/ mcp / serve / crawl / map / healthcheck
+# 关键旗标:--format markdown|json|html|text|png · --settle <ms>(SPA 等待)
+#           --selector <CSS>(节选) · --js <expr>(JS ETL) · -o <file|-> · --cookies <file>
+```
+
+## ① Bing 搜索(JS ETL 提链接)
+
+```bash
+servo-fetch "https://www.bing.com/search?q=<URL编码词>&count=20" \
+  --settle 3000 \
+  --js "JSON.stringify(Array.from(document.querySelectorAll('li.b_algo h2 a')).slice(0,10).map(a=>({t:a.innerText,u:a.href})))"
+```
+
+实测输出:`[{"t":"标题","u":"https://…"}, …]`(b_algo 是 Bing 结果项类名;settle 3s 等渲染)。
+
+- `cn.bing.com` 同结构;翻页 `&first=11`(第二页)
+- 提不到 b_algo 时(结构变更):`--format html` + grep `<h2><a href=` 兜底
+- 严格 JS 搜索引擎语义(组合词/引号/排除)在 q= 里按 Bing 语法
+
+## ② 抓取网页内容
+
+```bash
+servo-fetch "<URL>" --format markdown           # Readability 正文(默认)
+servo-fetch "<URL>" --format json               # 结构化(标题/正文/元数据)
+servo-fetch "<URL>" --format png --full-page    # 全页截图
+servo-fetch "<URL>" --selector "main article"   # 节选
+servo-fetch "<URL>" --settle 5000               # SPA 慢渲染
+```
+
+批量:`servo-fetch <u1> <u2> <u3> --output-dir out/`;全站:`crawl`(跟链,守 robots.txt)/`map`(sitemap 发现)。
+
+## 组合流(搜索→筛→抓)
+
+```bash
+# 1. 搜索提链接(JS ETL)→ 2. 人/agent 筛选 → 3. 抓正文
+servo-fetch "https://www.bing.com/search?q=<词>" --settle 3000 --js "<上面 ETL>"
+servo-fetch "<选中URL>" --format markdown
+```
+
+## 判例
+
+- Bing 中国版返回空:URL 加 `&count=20`、settle ≥3000;仍空换 `cn.bing.com`
+- SPA 内容缺:--settle 5000 起步;还缺上 --js 查 DOM(如 `document.body.innerText.length`)
+- 需登录:--cookies netscape 格式
+- 单 URL 才能用 --js / png;多 URL 只做 fetch
+
+## 边界
+
+- GitHub 仓/代码检索 → gh-research skill(gh-mcp)
+- 对话历史 → ctxs;实时屏 → hc read
+- 上游:[konippi/servo-fetch](https://github.com/konippi/servo-fetch)(本机 `D:\agent-runtime\cargo-home\bin`)

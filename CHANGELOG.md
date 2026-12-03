@@ -151,3 +151,7 @@
 ## config
 
 - **0.3.30** — hook 定名 tool-hint(用户裁定;原 tool-fix/bash-hint 兼容);uv\python PATH 段补注册
+
+## context
+
+- **0.4.0** — search-fetch skill:bing 搜索(JS ETL 提链接)+ 网页抓取(servo-fetch 本地引擎)

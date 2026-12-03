@@ -1,0 +1,20 @@
+{
+  "skill_name": "search-fetch",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "bing 搜一下 rust async,抓前三篇文章",
+      "expected_output": "search-fetch skill:Bing 搜索 --settle 3000 + --js b_algo ETL 提链接 JSON → 筛前三个 URL → 逐个 --format markdown 抓正文"
+    },
+    {
+      "id": 2,
+      "prompt": "这个链接抓出来是空的",
+      "expected_output": "SPA 判据:--settle 5000 起步重试 → 仍空用 --js 查 DOM;Google/Bing 命中 search-fetch description 的 'plain HTTP fetch 空内容' 触发语"
+    },
+    {
+      "id": 3,
+      "prompt": "把这个网站的文档全站抓下来",
+      "expected_output": "servo-fetch crawl(跟链守 robots.txt)或 map(sitemap 发现 URL)——不是逐条 fetch"
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 | skill | 来源 | 用途 |
 |-------|------|------|
 | ctxs | 本仓(命令真源在 agent-primitives) | 已结束请求与历史对话检索 |
+| search-fetch | 本仓(命令真源 servo-fetch) | 网页搜索与抓取:Bing 搜索(JS ETL 提链接)→ 网页正文(Readability);SPA 渲染/截图/全站爬 |
 | gh-research | [gh-mcp 仓](https://github.com/raystyle/gh-mcp)官方原文逐字收录 | gh-mcp 十一工具的先例研究流程:定位(搜索)→ 理解(阅读)→ 分析(graph 知识图);含测试套件分析与错误指引 |
 
 ## ctxs skill
