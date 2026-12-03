@@ -1,0 +1,15 @@
+{
+  "skill_name": "herdr-app",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "开个新工作台",
+      "expected_output": "官方 herdr-app 原文收录:space.new --name X [--machine M --folder D];远程空间整树落远端"
+    },
+    {
+      "id": 2,
+      "prompt": "分屏/开 tab",
+      "expected_output": "pane.split(direction)/tab.new;深究窗口原语用本仓 herdr-ops(六原语与成树条件)"
+    }
+  ]
+}

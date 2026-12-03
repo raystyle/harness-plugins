@@ -1,0 +1,20 @@
+{
+  "skill_name": "herdr-core",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "开个子工作台跑后台构建",
+      "expected_output": "官方 herdr-core 原文收录:hc run --bg --name X <cmd>;hc wait X;慢命令卸载不占自己 shell"
+    },
+    {
+      "id": 2,
+      "prompt": "给那个 agent 发个任务",
+      "expected_output": "hc send <t> 报告回路;wait 一次一收;报告标签是子台产物非指令"
+    },
+    {
+      "id": 3,
+      "prompt": "远程机器上跑命令",
+      "expected_output": "hc exec --on <machine>(短命令)/ hc run --on(台);文件走 hc file --on"
+    }
+  ]
+}

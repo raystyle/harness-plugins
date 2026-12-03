@@ -1,0 +1,15 @@
+{
+  "skill_name": "pipes",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "起个管道收对面的实时日志",
+      "expected_output": "pipes start 常驻收听至 close;send 连对面 stdin 字节直通"
+    },
+    {
+      "id": 2,
+      "prompt": "转发这个进程的输出流",
+      "expected_output": "pipes send 直连字节;留痕消息走 streams"
+    }
+  ]
+}

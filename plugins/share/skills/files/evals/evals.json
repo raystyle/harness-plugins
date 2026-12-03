@@ -1,0 +1,20 @@
+{
+  "skill_name": "files",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "把这个文件传给另一台机器",
+      "expected_output": "files put 交付返回内容哈希键;send 留痕知会入流;取回用 get 键落盘"
+    },
+    {
+      "id": 2,
+      "prompt": "清单一下这台机器的搬运面",
+      "expected_output": "files ls 列本机资源(键/大小/时间)"
+    },
+    {
+      "id": 3,
+      "prompt": "取回刚才那个交付件",
+      "expected_output": "files get <键> 落盘;键从 ls 或对方 send 消息取"
+    }
+  ]
+}

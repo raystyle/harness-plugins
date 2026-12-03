@@ -1,0 +1,15 @@
+{
+  "skill_name": "gh-research",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "研究下业界怎么做 X",
+      "expected_output": "三层:search_repositories 定位 → get_file_contents 理解 → graph_build/graph_query 分析;官方 gh-mcp 只读七工具"
+    },
+    {
+      "id": 2,
+      "prompt": "分析这个仓库的测试架构",
+      "expected_output": "graph_build 单项目知识图 → graph_query 三问(调用链/耦合面/测试形);测试套件分析与错误指引"
+    }
+  ]
+}

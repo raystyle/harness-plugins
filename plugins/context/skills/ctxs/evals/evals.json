@@ -1,0 +1,20 @@
+{
+  "skill_name": "ctxs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "上次那个请求干了什么",
+      "expected_output": "ctxs ls 找 request_id → ls <id> --around 词加窗回放;头行:未落=降级非 not_found"
+    },
+    {
+      "id": 2,
+      "prompt": "跨请求搜一个词",
+      "expected_output": "ctxs search(默认头列快道 ≤2s 召回 82%;零命中且该有 → --deep 全列复检;大小写敏感判例)"
+    },
+    {
+      "id": 3,
+      "prompt": "查最近一周的错误",
+      "expected_output": "--days 7(超数据面自动钳制提示);时间窗成本线性"
+    }
+  ]
+}

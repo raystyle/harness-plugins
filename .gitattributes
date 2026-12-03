@@ -3,3 +3,5 @@
 # "set: pipefail: invalid option name"(lan-ubuntu 实抓)。sh 一律 LF。
 *.sh text eol=lf
 
+# markdown 行尾锁 LF(第九判例 2026-12-03:CRLF 致 frontmatter YAML 解析失败,claude plugin validate 红)
+*.md text eol=lf

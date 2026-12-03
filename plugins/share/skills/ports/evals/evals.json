@@ -1,0 +1,15 @@
+{
+  "skill_name": "ports",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "把 5555 端口映射到对面设备",
+      "expected_output": "ports start <spec>(纯端口/服务侧映射/all/exit-node);面板端口 vs 服务侧映射判据"
+    },
+    {
+      "id": 2,
+      "prompt": "本地起个转发到远端",
+      "expected_output": "ports fwd <addr> <local>:<remote-port>"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "skill_name": "streams",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "发个回执给团队",
+      "expected_output": "streams send 先入流再叫人(留痕知会一体)"
+    },
+    {
+      "id": 2,
+      "prompt": "看看那个房间刚聊了什么",
+      "expected_output": "streams ls <流>(-f 活跟随;裸 ls 是清单)"
+    },
+    {
+      "id": 3,
+      "prompt": "agent 之间共享频道怎么搭",
+      "expected_output": "同一条流做频道:各端 append(自动 host 前缀);-f 跟随;herdr-chat skill 判例"
+    }
+  ]
+}
