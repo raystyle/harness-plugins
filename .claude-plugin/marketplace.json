@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。",
+  "description": "私有 Claude Code 插件市场(六插件):share(多机协作四域)、context(对话历史 + gh-mcp 检索/graph 知识图)、herdr(官方 SKILL 收录 + views-dev)、config(statusline + hook + 六 LSP + harness-call 工具箱)、evo(进化循环 adr/spec/refine + gov 治理)、dev(运维 lint/tlm/mcp2cli)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp 与 openobserve。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:share(多机协作四域)、context(对话历史 + gh-mcp/openobserve 远程 MCP)、herdr(官方 SKILL 收录 + views-dev)、config(statusline/hook/六 LSP/evo 工具,Rust 单二进制 harness-call)、dev(openobserve 遥测专精:telemetry skill + 自持 openobserve MCP)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp(GitHub 只读检索)与 openobserve(遥测查询)。"
+    "description": "私有 Claude Code 插件市场(六插件):share(多机协作四域)、context(对话历史 + gh-mcp 检索/graph 知识图)、herdr(官方 SKILL 收录 + views-dev)、config(statusline + hook + 六 LSP + harness-call 工具箱)、evo(进化循环 adr/spec/refine + gov 治理)、dev(运维 lint/tlm/mcp2cli)。上游:agent-primitives(原语 CLI);远程 MCP:gh-mcp 与 openobserve。"
   },
   "name": "harness-plugins",
   "owner": {

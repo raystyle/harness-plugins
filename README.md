@@ -1,16 +1,17 @@
 # harness-plugins — 私有 Claude Code 插件市场
 
-harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:五个插件覆盖多机协作、上下文检索、终端编排、开发环境与流程进化,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
+harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:六个插件覆盖多机协作、上下文检索、终端编排、开发环境、进化循环与运维治理,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
 
 | 插件 | 能力 |
 |------|------|
 | share | 多机协作四域原语:文件交付 / 持久流消息 / 实时字节管道 / 端口映射 |
 | context | 对话历史检索(ctxs)+ 先例研究(gh-research skill)+ gh-mcp MCP(含 graph 知识图)|
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
-| config | statusline 状态栏 + 修复类 hook + 环境探测 + 会话归档 + 六 LSP + evo 工具(Rust 单二进制 harness-call) |
-| dev | adr(先例实现流程)+ evo(规则养成)+ lint(合规扫描)+ openobserve(遥测)+ 自持 openobserve MCP |
+| config | statusline 状态栏 + 四 hook + 六 LSP + harness-call 工具箱(lint/graph/trace/adr/release/遥测)|
+| evo | 进化循环:adr(先例实现)→ spec(规则规范)→ refine(存量改进)+ gov(治理消融驱动)|
+| dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用)+ 自持 openobserve MCP |
 
-上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(七只读检索工具,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
+上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
 
 ## 安装
 
@@ -48,7 +49,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 
 能力面汇总:
 
-- **skill(10)**:share 四域 + ctxs + gh-research + herdr 双官方 + views-dev + telemetry
+- **skill(18)**:share 四域 + ctxs + gh-research + herdr 双官方 + views-dev + evo 循环四件(adr/spec/refine/gov)+ dev 运维三件(lint/tlm/mcp2cli)
 - **MCP(2 远程)**:gh-mcp(Bearer 预共享 token,context 插件)+ openobserve(遥测查询,dev 插件),均 ohmymcp fleet 部署
 - **LSP(6)**:Python(ty)/ TypeScript / rust-analyzer / gopls / PowerShell / markdown(rumdl)
 - **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测 + 健康告警)、session-archive(SessionEnd 归档)
