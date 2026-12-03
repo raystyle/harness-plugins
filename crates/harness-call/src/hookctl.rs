@@ -261,29 +261,30 @@ pub fn wants_venv(cmd: &str) -> bool {
         "python", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8", "pylint",
     ];
     let alt = ["uv", "conda", "pipx", "poetry"];
-    let has = |names: &[&str]| {
-        names.iter().any(|n| {
-            let bytes = cmd.as_bytes();
-            let mut start = 0;
-            while let Some(i) = cmd[start..].find(n) {
-                let b = start + i;
-                let e = b + n.len();
-                // 词边界 = 前后都不是字母/数字/下划线,等价原 bash
-                // grep -qE '(^|\s|;|&&|\|)name\b'(含其无害误报:echo python
-                // 也激活 venv——bash 版同款行为,刻意保持一致)
-                let before_ok =
-                    b == 0 || !(bytes[b - 1].is_ascii_alphanumeric() || bytes[b - 1] == b'_');
-                let after_ok =
-                    e >= bytes.len() || !(bytes[e].is_ascii_alphanumeric() || bytes[e] == b'_');
-                if before_ok && after_ok {
-                    return true;
-                }
-                start = b + 1;
+    has_word(cmd, &py) && !has_word(cmd, &alt)
+}
+
+// 词边界命中:任一名字在 cmd 中前后均非字母/数字/下划线。
+// 等价原 bash grep -qE '(^|\s|;|&&|\|)name\b'(含其无害误报:echo python
+// 也命中——bash 版同款行为,刻意保持一致)。
+fn has_word(cmd: &str, names: &[&str]) -> bool {
+    names.iter().any(|n| {
+        let bytes = cmd.as_bytes();
+        let mut start = 0;
+        while let Some(i) = cmd[start..].find(n) {
+            let b = start + i;
+            let e = b + n.len();
+            let before_ok =
+                b == 0 || !(bytes[b - 1].is_ascii_alphanumeric() || bytes[b - 1] == b'_');
+            let after_ok =
+                e >= bytes.len() || !(bytes[e].is_ascii_alphanumeric() || bytes[e] == b'_');
+            if before_ok && after_ok {
+                return true;
             }
-            false
-        })
-    };
-    has(&py) && !has(&alt)
+            start = b + 1;
+        }
+        false
+    })
 }
 
 fn detect_venv(cmd: &str) -> Option<String> {
@@ -344,12 +345,24 @@ fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
     let has_ps = ps_cmdlets.iter().any(|c| cmd.contains(c));
 
     let has_powershell_word = cmd.contains("powershell");
+    // python 面:python/pip 系命令失败且无 uv → 提示 uv-tool skill
+    // (uv 单文件脚本 + PEP 723;wants_venv 同款词边界判定复用)
+    let py_hit = {
+        let py = [
+            "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
+            "pylint",
+        ];
+        let alt = ["uv", "conda", "pipx", "poetry"];
+        has_word(cmd, &py) && !has_word(cmd, &alt)
+    };
     let ctx = if has_win_path {
         Some("The Bash command failed and contains Windows backslash paths (e.g. C:\\ or D:\\). In Git Bash, backslashes are escape characters: \\t becomes tab, \\n becomes newline, \\o becomes o, etc. Replace ALL backslashes in file paths with forward slashes: D:\\foo\\bar should be D:/foo/bar. Never use backslashes in Bash file paths on Windows.")
     } else if has_powershell_word {
         Some("The Bash command failed and it invokes `powershell` (Windows PowerShell 5.1). 5.1 is legacy: prefer `pwsh` (PowerShell 7+, side-by-side by design). 5.1 loses per-user sources when elevated and misses modern syntax. Replace `powershell` with `pwsh` (add -NoProfile for scripts). Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell` instead of opening a 5.1 session.")
     } else if has_ps {
         Some("The Bash command failed because it uses PowerShell cmdlets (Get-ChildItem, ForEach-Object, Set-Content, etc.). The Bash tool runs in Git Bash (POSIX shell), NOT PowerShell. Rewrite the command using standard Unix tools: ls/find instead of Get-ChildItem, cat/sed instead of Get-Content/Set-Content, etc. If you need PowerShell, run `pwsh -NoProfile -Command ...` (pwsh 7+, not the legacy `powershell`).")
+    } else if py_hit {
+        Some("The Bash command failed and it runs python/pip directly. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 dependency metadata (`uv init --script` / `uv add --script <file> <pkgs>`) — uv manages the environment automatically, no venv or pip install needed. Multi-file projects: `uv run` inside the project (uv sync manages deps). Ephemeral dep: `uv run --with <pkg>`. Full library pairings and pitfalls: read the uv-tool skill.")
     } else {
         None
     };

@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.32** — tool-hint 新面:python/pip 失败且无 uv 时提示 uv-tool skill(单文件 PEP 723 道);词边界判定抽 has_word 复用
+
 - **0.3.31** — runtime-detect 环境快照面:目录型变量指向已删目录开工点名(ohmyenv 退役快照漂移判例)
 
 - **0.3.29** — tool-hint 更名(bash-hint→通用工具面;WebFetch/WebSearch 失败提示改走 search-fetch)+ CARGO_HOME/RUSTUP_HOME 进用户 env

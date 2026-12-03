@@ -13,6 +13,8 @@
 # 不再写全局 settings。
 # 回看 2026-12-03:hookctl 增环境快照面(目录型变量死目录点名)与 evo.rs
 #   死 run() 清除——均不改部署面(本脚本只拷二进制),无需改动。
+# 回看 2026-12-03(2):tool-hint 增 python 面(python/pip 失败且无 uv →
+#   uv-tool skill 提示)——同样不改部署面,无需改动。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 
