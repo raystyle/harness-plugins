@@ -60,7 +60,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 | ty | ty | `server` 子命令 |
 | rust-analyzer | rust-analyzer | 官方形 |
 | gopls | gopls | 官方形 |
-| pwsh | pwsh | PowerShell 7 内建 LSP 面 |
+| PSES | PowerShellEditorServices | `pwsh -File Start-EditorServices.ps1` 启动;`PSES_HOME` 定位装位 |
 | rumdl | rumdl | `server` 子命令,stdio |
 
 ## 故障排查

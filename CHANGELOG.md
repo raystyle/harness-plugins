@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.28** — LSP 键名修正:PSES 用本名(PowerShellEditorServices,非宿主壳 pwsh);PSES_HOME 装位变量补
+
 - **0.3.27** — LSP 键名改命令原始名(rumdl/pwsh/ty/typescript-language-server;markdown-lsp 等别名退役)
 
 - **0.3.26** — bash-hint 补 pwsh 优先提示(powershell=legacy);setup 附属检测补 herdr 两件(官方安装道);runtimes 清单补 hc/herdr-app

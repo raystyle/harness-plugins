@@ -45,7 +45,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [share](plugins/share/README.md) | 0.1.6 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.3.9 | 对话历史检索 ctxs + 先例研究(gh-research skill)+ gh-mcp 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.9 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.3.27 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
+| [config](plugins/config/README.md) | 0.3.28 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.4 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.8.3 | lint(合规)+ tlm(生产遥测)+ mcp2cli + openobserve-mcp(注册在 mcps) | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.0 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
@@ -57,7 +57,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 |------|------|
 | skill(19)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli · office:officecli |
 | MCP(2)| 0.1.1 |
-| LSP(6)| ty · typescript-language-server · rust-analyzer · gopls · pwsh · rumdl(键名=命令原始名) |
+| LSP(6)| ty · typescript-language-server · rust-analyzer · gopls · PSES · rumdl(键名=LSP 本名) |
 | hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
 | 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|
 

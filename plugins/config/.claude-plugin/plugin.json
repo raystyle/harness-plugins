@@ -64,13 +64,7 @@
   ],
   "license": "MIT",
   "lspServers": {
-    "gopls": {
-      "command": "gopls",
-      "extensionToLanguage": {
-        ".go": "go"
-      }
-    },
-    "pwsh": {
+    "PSES": {
       "args": [
         "-NoLogo",
         "-NoProfile",
@@ -96,6 +90,12 @@
       "maxRestarts": 3,
       "startupTimeout": 30000,
       "transport": "stdio"
+    },
+    "gopls": {
+      "command": "gopls",
+      "extensionToLanguage": {
+        ".go": "go"
+      }
     },
     "rumdl": {
       "args": [
@@ -147,5 +147,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.3.27"
+  "version": "0.3.28"
 }
