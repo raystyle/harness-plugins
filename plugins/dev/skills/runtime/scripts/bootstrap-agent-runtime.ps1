@@ -157,8 +157,15 @@ Step "uv/python"
 [Environment]::SetEnvironmentVariable('UV_PYTHON_BIN_DIR', "$ROOT\uv\python", 'User')
 [Environment]::SetEnvironmentVariable('UV_DEFAULT_INDEX', 'https://pypi.tuna.tsinghua.edu.cn/simple', 'User')
 $env:UV_CACHE_DIR = "$ROOT\uv-cache"; $env:UV_PYTHON_INSTALL_DIR = "$ROOT\uv\python"; $env:UV_PYTHON_BIN_DIR = "$ROOT\uv\python"
+[Environment]::SetEnvironmentVariable('UV_TOOL_BIN_DIR', "$ROOT\uv\tools\bin", 'User')
+# User PATH 的旧 uv-tools 位换新位;五原语装进新位
+$u = [Environment]::GetEnvironmentVariable('Path','User') -split ';' | Where-Object {$_}
+$u2 = $u | ForEach-Object { if ($_ -match 'ohmyenv\uv-tools') { "$ROOT\uv\tools\bin" } else { $_ } } | Select-Object -Unique
+[Environment]::SetEnvironmentVariable('Path', ($u2 -join ';'), 'User')
+$env:PATH = "$ROOT\uv\tools\bin;$env:PATH"
+uv tool install --force git+https://github.com/raystyle/agent-primitives.git 2>$null
 uv python install 3.12 2>$null
-Write-Host "  ✓ uv 数据面 → $ROOT(uv-cache / uv\python 3.12 / tuna 镜像)"
+Write-Host "  ✓ uv 数据面 → $ROOT(uv-cache / uv\python 3.12 / uv\tools\bin 五原语 / tuna 镜像)"
 
 # ── 8. VS Build Tools + vcpkg(大件,可跳;MSVC workload = Rust MSVC 链必需)──
 if (-not $SkipVS) {
