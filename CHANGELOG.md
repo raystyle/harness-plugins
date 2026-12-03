@@ -3,6 +3,8 @@
 
 ## config
 
+- **0.3.35** — tool-hint 更名 tool-hint-fail(用户裁定:失败面命名对齐语义;PostToolUseFailure 注册/dispatch/README/setup 同轮;无兼容别名,parity 门把守)
+
 - **0.3.34** — tool-hint-post 新 hook:PostToolUse python 面成功即提示(不只失败);死别名清理(bash-hint/tool-fix);hook_dispatch_parity 门(注册×实现双向对账,死代码门)
 
 - **0.3.33** — statusline LSP 显示语言名(pwsh/golang/markdown/rust/python/typescript),键名保持原命令名

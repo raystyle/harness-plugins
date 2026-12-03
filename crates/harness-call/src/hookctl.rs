@@ -21,7 +21,7 @@ pub fn run(name: &str) -> i32 {
     //     静默放行零开销;
     //   - runtime-detect(SessionStart 环境探测):三平台通用,agent 开工前
     //     知道本机装了什么。
-    let windows_only = matches!(name, "bash-fix" | "tool-hint");
+    let windows_only = matches!(name, "bash-fix" | "tool-hint-fail");
     if windows_only && !cfg!(windows) {
         return 0;
     }
@@ -69,7 +69,7 @@ pub fn run(name: &str) -> i32 {
 fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     let r = match name {
         "bash-fix" => bash_fix(v),
-        "tool-hint" => error_fix_hint(v),
+        "tool-hint-fail" => error_fix_hint(v),
         "tool-hint-post" => python_uv_hint(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),

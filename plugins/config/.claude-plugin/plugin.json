@@ -22,7 +22,7 @@
       {
         "hooks": [
           {
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-fail",
             "timeout": 10,
             "type": "command"
           }
@@ -159,5 +159,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.3.34"
+  "version": "0.3.35"
 }
