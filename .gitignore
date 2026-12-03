@@ -4,3 +4,4 @@ target/
 PowerShellEditorServices.json
 
 __pycache__/
+.rumdl_cache/

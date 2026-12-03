@@ -35,7 +35,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 
 ## 插件清单
 
-五插件,能力面(skill / MCP / LSP / hook / 命令工具)分列,明细见各插件 README:
+六插件,能力面(skill / MCP / LSP / hook / 命令工具)分列,明细见各插件 README:
 
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
@@ -66,7 +66,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 ## 仓库结构
 
 ```text
-.claude-plugin/marketplace.json   市场清单(五插件)
+.claude-plugin/marketplace.json   市场清单(六插件)
 .github/workflows/build.yml       三平台 CI 矩阵(windows/macos/ubuntu)
 Cargo.toml + Cargo.lock           仓根 workspace(monorepo:Rust CLI + 插件市场)
 LICENSE                           MIT
