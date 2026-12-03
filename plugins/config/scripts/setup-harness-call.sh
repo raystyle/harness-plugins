@@ -11,6 +11,8 @@
 #   / adr / release / flow(DAG 任务流程控制,0.3.23 起)
 # SessionEnd(session-archive)由 plugin.json 插件注册面接管(0.3.4 起),
 # 不再写全局 settings。
+# 回看 2026-12-03:hookctl 增环境快照面(目录型变量死目录点名)与 evo.rs
+#   死 run() 清除——均不改部署面(本脚本只拷二进制),无需改动。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

@@ -19,7 +19,7 @@ fn graph(mode: Option<&str>, target: Option<&str>) -> i32 {
     match mode.unwrap_or("health") {
         "deps" => {
             let Some(t) = target else {
-                eprintln!("usage: harness-call evo graph deps <路径>");
+                eprintln!("usage: harness-call graph deps <路径>");
                 return 2;
             };
             let t = t.replace('\\', "/");

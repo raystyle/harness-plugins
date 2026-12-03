@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.31** — runtime-detect 环境快照面:目录型变量指向已删目录开工点名(ohmyenv 退役快照漂移判例)
+
 - **0.3.29** — tool-hint 更名(bash-hint→通用工具面;WebFetch/WebSearch 失败提示改走 search-fetch)+ CARGO_HOME/RUSTUP_HOME 进用户 env
 
 - **0.3.28** — LSP 键名修正:PSES 用本名(PowerShellEditorServices,非宿主壳 pwsh);PSES_HOME 装位变量补
@@ -99,6 +101,8 @@
 
 ## dev
 
+- **0.8.7** — 文档命令形修正:README 与 lint SKILL 内 evo 前缀旧形改摊平形
+
 - **0.8.6** — runtime skill:LAN 四端实装判例(grok 双壳/dotnet install.sh/npm 权限/bun 慢链)
 
 - **0.8.5** — SKILL LF 化
@@ -149,6 +153,8 @@
 - 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"
 
 ## evo
+
+- **0.2.6** — 文档命令形修正:SKILL 内 harness-call evo lint/graph/trace 旧形改摊平形
 
 - **0.2.5** — adr ②B 深度分析补 Web 道/实证道引用(三道分工)
 

@@ -14,7 +14,7 @@ description: Review existing project code against industry precedents. Surveys w
 
 ## ① 存量盘点
 
-- **意图线**:`harness-call evo trace .claude/sessions/<id>.jsonl`(每文件为什么改)
+- **意图线**:`harness-call trace .claude/sessions/<id>.jsonl`(每文件为什么改)
 - **事实线**:`git log --oneline --follow <热点文件>`(改了几轮、反复修补处 = 结构问题信号)
 - **结构面**:现有目录/模块/接口盘点,画出"现在是什么样"
 
@@ -42,12 +42,12 @@ description: Review existing project code against industry precedents. Surveys w
 | 我们有但落后先例 | **改进**(对照补齐) |
 | 先例也不解决 | 自创(记 ADR 说明为什么) |
 
-清单落 memory 或 issue;改进前用 `harness-call evo graph deps <路径>` 反查连带面(代码/测试/文档同轮对齐)。
+清单落 memory 或 issue;改进前用 `harness-call graph deps <路径>` 反查连带面(代码/测试/文档同轮对齐)。
 
 ## ⑤ 改进落地 + 验证
 
 - 逐条实施:换新不护旧(旧兼容壳/死代码/过时注释同轮清除)
-- 验证四绿:`harness-call evo lint` / `alint check` / 测试(先红后绿)/ `evo graph` STALE=0
+- 验证四绿:`harness-call lint` / `alint check` / 测试(先红后绿)/ `evo graph` STALE=0
 - 实跑核心路径记耗时/输出,对比改进前基线——**没有基线对比的"变好了"不算改进**
 
 ## 验证锚(loop 回路)

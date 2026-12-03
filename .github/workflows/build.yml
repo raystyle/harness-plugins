@@ -52,7 +52,7 @@ jobs:
       - name: evo lint (relations engine)
         run: |
           cargo build
-          PATH="$HOME/.local/bin:$PATH" ./target/debug/harness-call evo lint
+          ./target/debug/harness-call lint
       - name: Shell syntax (bash -n)
         run: |
           find . -name '*.sh' -not -path './target/*' -print0 | xargs -0 -n1 bash -n

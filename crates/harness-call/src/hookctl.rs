@@ -405,6 +405,11 @@ fn runtime_detect(v: &Value) -> Result<(Option<String>, Option<String>), String>
         lines.push("### 健康告警(装了但不可用,按提示修)".into());
         lines.extend(health_notes);
     }
+    let env_notes = env_snapshot_notes();
+    if !env_notes.is_empty() {
+        lines.push("### 环境快照漂移(变量指向已删目录;注册值已新时重启会话即愈)".into());
+        lines.extend(env_notes);
+    }
 
     let ctx = format!(
         "## 本机运行时/命令环境(SessionStart 探测)\n{}\n(不在清单 = 未装;别盲试不存在的命令)",
@@ -432,6 +437,37 @@ const HEALTH_PROBES: &[(&str, &str, &str)] = &[
     ("alint", "--version", "cargo install alint 或 curl -fsSL https://alint.org/install.sh | bash(harness-call lint 的外部门;缺位时 relations 面照常把门"),
     ("gh-mcp", "--version", "uv tool install git+https://github.com/raystyle/gh-mcp(context 插件本地 stdio 形;远程 HTTP 形走 GH_MCP_HOST 环境变量,无需本地装"),
 ];
+
+// 环境快照面:目录型变量指向已删目录(壳从退役前环境孵出,注册面已新、
+// 会话继承旧值——本会话早些时候 CARGO_HOME=D:\ohmyenv\cargo 判例)。
+// 只查"值存在但目录没了"这一种漂移;变量未设是合法态不报。
+const ENV_DIR_VARS: &[&str] = &[
+    "CARGO_HOME", "RUSTUP_HOME", "GOPATH", "GOCACHE", "GOROOT",
+    "UV_CACHE_DIR", "UV_PYTHON_INSTALL_DIR", "UV_TOOL_BIN_DIR",
+    "PIP_CACHE_DIR", "npm_config_cache", "BUN_INSTALL",
+];
+fn env_snapshot_notes() -> Vec<String> {
+    ENV_DIR_VARS
+        .iter()
+        .filter_map(|&var| {
+            let val = std::env::var(var).ok()?;
+            if val.is_empty() {
+                return None;
+            }
+            // GOPATH 可带多路径(Windows 分号)——逐段查,全死才报
+            let sep = if cfg!(windows) { ';' } else { ':' };
+            let dead: Vec<&str> = val
+                .split(sep)
+                .filter(|p| !p.trim().is_empty() && !std::path::Path::new(p).exists())
+                .collect();
+            if dead.is_empty() {
+                None
+            } else {
+                Some(format!("- {var}={val} → 死目录:{}", dead.join(", ")))
+            }
+        })
+        .collect()
+}
 
 // 探测一次轻量子命令:非零退出或输出含 structured error 指路 → Some(异常说明)
 fn health_probe(cmd: &str, probe: &str) -> Option<String> {
