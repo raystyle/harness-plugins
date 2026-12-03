@@ -1,14 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
-  "name": "share",
-  "version": "0.1.5",
-  "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
   "author": {
     "name": "raystyle"
   },
-  "license": "MIT",
+  "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/share",
-  "repository": "https://github.com/raystyle/harness-plugins",
   "keywords": [
     "agent",
     "primitives",
@@ -16,5 +12,9 @@
     "streams",
     "pipes",
     "ports"
-  ]
+  ],
+  "license": "MIT",
+  "name": "share",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.1.6"
 }

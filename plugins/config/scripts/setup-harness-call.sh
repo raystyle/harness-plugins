@@ -6,8 +6,9 @@
 #   2. 部署 bin/harness-call + 渲染入口 + runtimes.json 探测清单
 #   3. settings 接线:statusLine(裸命令,零本机路径)+
 #      项目级记忆归档 + gitignore 会话实体
-# 二进制子命令面:harness-call(渲染)/ hook <name>(bash-fix/bash-hint/
-#   runtime-detect/session-archive)/ evo trace|graph|lint
+# 二进制子命令面(摊平形,0.3.14 起):harness-call(渲染)/ hook <name>
+#   (bash-fix/bash-hint/runtime-detect/session-archive)/ trace / graph / lint
+#   / adr / release
 # SessionEnd(session-archive)由 plugin.json 插件注册面接管(0.3.4 起),
 # 不再写全局 settings。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)

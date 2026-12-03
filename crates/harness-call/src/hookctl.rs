@@ -44,12 +44,20 @@ pub fn run(name: &str) -> i32 {
     match outcome {
         Ok((sid, err)) => {
             let ms = t0.elapsed().as_millis();
-            sp.attr("ms", &ms.to_string()).finish();
-            if ms > 5000 {
-                runlog::record(&sid, name, false, ms, Some("deadline"));
+            // 遥测 span 带成败与错误码:openobserve 按 ok=false / err 过滤即错误分析道
+            let (ok, err_note) = if ms > 5000 {
+                (false, Some("deadline"))
             } else {
-                runlog::record(&sid, name, err.is_none(), ms, err.as_deref());
+                (err.is_none(), err.as_deref())
+            };
+            let mut sp = sp
+                .attr("ms", &ms.to_string())
+                .attr("ok", if ok { "1" } else { "0" });
+            if let Some(e) = err_note {
+                sp = sp.attr("err", e);
             }
+            sp.finish();
+            runlog::record(&sid, name, ok, ms, err_note);
             0
         }
         Err(_) => 0, // panic = fail-open,不落账(session 可能都没解析出来)

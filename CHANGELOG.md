@@ -4,6 +4,12 @@
 
 ## config
 
+- **0.3.22** — hook 遥测 span 带 ok/err 属性 + statusline.render 降采样(10min/会话)
+
+- **0.3.21** — term_rules 例外语义修复(空例外=必违例)+ 文风门扩容(黑话/清嗓/出处后缀)+ collect_globs 字面文件支持
+
+- **0.3.20** — plugin_mcp_parity 归属门 + alint PATH 修复
+
 - **0.3.19** — release README 面:表头'版本'列定位优先 + 内容锚退路(双条件;重复数字列/列序变体/尾列三态实测)
 - **0.3.18** — release README 面改内容锚点(旧版本号定格,列序无关)——refine 先例对照轮:列计数在加列/换序表格错位,先例 bump 脚本族按内容锚定
 - **0.3.17** — runtime-detect 补 alint/gh-mcp 探测与健康指导;setup 第7节附属工具检测指导;修 target-dir 与产物路径两 bug;release 重发部署位
@@ -25,6 +31,8 @@
 
 ## context
 
+- **0.3.8** — ctxs 补 ClickHouse 全文检索实测判例(大小写敏感/子串匹配/多词 OR/自会话回显)
+
 - **0.3.7** — README 环境变量重复节并入客户端配置;README 表链接修正
 - **0.3.6** — 收录 gh-mcp 官方 gh-research skill(逐字,SKILL.md + reference.md):十一工具先例研究工作流
 - **0.3.5** — openobserve 遥测查询 MCP 迁往 dev 插件(遥测面归 dev);context 专注 gh-mcp
@@ -43,6 +51,8 @@
 - **0.2.0** — herdr-core / herdr-app 官方 SKILL 收录 + views-dev
 
 ## share
+
+- **0.1.6** — ports spec 格式措辞统一
 
 - **0.1.5** — pipes/ports 边界重复行去重;四 skill 示例命令实弹校验过
 - **0.1.4** — 术语门修复(旧词面→规范文件清单)
@@ -95,5 +105,7 @@
 - 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"
 
 ## evo
+
+- **0.2.3** — gov/README 文风清理(出处后缀禁令落地)
 
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级

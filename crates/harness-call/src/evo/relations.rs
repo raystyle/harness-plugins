@@ -210,6 +210,69 @@ pub(super) fn secret_untracked(rel: &Value, out: &mut Vec<String>) {
     }
 }
 
+// README 插件清单行的 MCP 归属对账(MCP 迁移后文档漂移判例):
+// {"kind":"plugin_mcp_parity","plugins_root":"plugins","doc":"README.md"}
+// 事实源 = plugins/*/.mcp.json 的 mcpServers 键(谁拥有哪个 MCP)。
+// ① 清单表行含其他插件拥有的 MCP 名 → 归属漂移(openobserve 迁 dev 后 context 行残留判例)
+// ② 清单表行缺自有 MCP 名 → 登记不全
+pub(super) fn plugin_mcp_parity(rel: &Value, out: &mut Vec<String>) {
+    let root = rel.get("plugins_root").and_then(|p| p.as_str()).unwrap_or("plugins");
+    let doc = rel.get("doc").and_then(|d| d.as_str()).unwrap_or("README.md");
+    // 1. 收集各插件 MCP server 名(事实源)
+    let mut owners: Vec<(String, Vec<String>)> = Vec::new();
+    let Ok(es) = std::fs::read_dir(root) else { return };
+    for e in es.flatten() {
+        if !e.file_type().map(|t| t.is_dir()).unwrap_or(false) {
+            continue;
+        }
+        let pname = e.file_name().to_string_lossy().to_string();
+        let Ok(body) = std::fs::read_to_string(e.path().join(".mcp.json")) else { continue };
+        let Ok(v) = serde_json::from_str::<Value>(&body) else { continue };
+        let mut names: Vec<String> = Vec::new();
+        if let Some(servers) = v.get("mcpServers").and_then(|s| s.as_object()) {
+            for k in servers.keys() {
+                names.push(k.clone());
+            }
+        }
+        if !names.is_empty() {
+            owners.push((pname, names));
+        }
+    }
+    if owners.is_empty() {
+        return;
+    }
+    let Ok(doc_body) = std::fs::read_to_string(doc) else { return };
+    // 2. 逐插件清单表行对账(行锚 = [name](plugins/name/README.md) 且表行形)
+    for (pname, own) in &owners {
+        let anchor = format!("[{pname}](plugins/{pname}/README.md)");
+        let Some(row) = doc_body
+            .lines()
+            .find(|l| l.contains(&anchor) && l.trim_start().starts_with('|'))
+        else {
+            continue; // 行缺位由 version_documented/plugin_dir_complete 把门,不重复
+        };
+        for (other, oservers) in &owners {
+            if other == pname {
+                continue;
+            }
+            for s in oservers {
+                if row.contains(s.as_str()) {
+                    out.push(format!(
+                        "relations/plugin_mcp_parity: {doc} {pname} 清单行提及 {other} 插件的 MCP「{s}」(归属漂移)"
+                    ));
+                }
+            }
+        }
+        for s in own {
+            if !row.contains(s.as_str()) {
+                out.push(format!(
+                    "relations/plugin_mcp_parity: {doc} {pname} 清单行未提及自有 MCP「{s}」"
+                ));
+            }
+        }
+    }
+}
+
 // 治理完整性 + ADR 关联(mcp2cli 第三役判例):
 // {"kind":"adr_governance","retired":["tools/system-lint.mjs","tools/intent-trace.mjs"],
 //  "adr_keyword":"消融","must_reference":["tools/system-lint"]}

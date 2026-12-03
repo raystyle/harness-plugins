@@ -43,7 +43,7 @@ description: Govern a project by the current plugin shape — inventory the repo
 
 - **对拍是插件质量第二数据源**:首役(herdr-ccoe,42cb8f1)抓 memory CR 假阳性;二役(pve-mcp,5087697)抓非 assistant 行混入 18 条重复事件、INDEX 四列形、短 id 孤儿——每消融一个仓,插件被真实语料压一遍
 - **INDEX 双形**:两列(日期|session)与四列(短id|日期|原因|文件)都存在;短 id 是前 8 位,孤儿匹配须前缀
-- **旧仓可能没有 INDEX**(旧 hook 形):session-archive 接管后自动建,先手补
+- **旧仓可能没有 INDEX**(旧版 hook):session-archive 接管后自动建,先手补
 - **本机态 vs 克隆态**:凡依赖 gitignore 实体的对账,无实体环境(CI)只提示不阻门
 
 ## 三面治理(hook / 文档 / 结构)

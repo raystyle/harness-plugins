@@ -26,13 +26,13 @@
     "relations": [
       {
         "kind": "plugin_parity",
-        "why": "marketplace 条目与 plugin.json 版本+描述逐字一致(alint versioning/key_parity 形)",
+        "why": "marketplace 条目与 plugin.json 版本+描述逐字一致",
         "marketplace": ".claude-plugin/marketplace.json",
         "plugins_root": "plugins"
       },
       {
         "kind": "version_documented",
-        "why": "每插件当前版本必须出现在 CHANGELOG 与根 README 表(alint versioning 形)",
+        "why": "每插件当前版本必须出现在 CHANGELOG 与根 README 表",
         "manifests": "plugins/*/.claude-plugin/plugin.json",
         "docs": [
           "CHANGELOG.md",
@@ -41,12 +41,12 @@
       },
       {
         "kind": "plugin_dir_complete",
-        "why": "每插件目录齐三件:plugin.json(name==目录名)/README.md/skills/*/SKILL.md(frontmatter name==skill 目录名)(alint every_matching_has/pair 形)",
+        "why": "每插件目录齐三件:plugin.json(name==目录名)/README.md/skills/*/SKILL.md(frontmatter name==skill 目录名)",
         "plugins_root": "plugins"
       },
       {
         "kind": "markdown_links",
-        "why": "全仓 md 相对链接可解析(跳过 http/锚点/代码块)(alint markdown_links_resolve 形)",
+        "why": "全仓 md 相对链接可解析(跳过 http/锚点/代码块)",
         "include": [
           "README.md",
           "CHANGELOG.md",
@@ -55,34 +55,93 @@
       },
       {
         "kind": "agent_context",
-        "why": "Claude Code 开发体系文件存在且健康:CLAUDE.md 存在(≥10 行,≤300 行);若存在 .claude/rules/*.md 则 frontmatter paths 有效(alint agent-context 形)",
+        "why": "Claude Code 开发体系文件存在且健康:CLAUDE.md 存在(≥10 行,≤300 行);若存在 .claude/rules/*.md 则 frontmatter paths 有效",
         "context_files": [
           "CLAUDE.md"
         ]
       },
       {
         "kind": "adr_structure",
-        "why": "ADR 文档结构:编号唯一/状态行合法/三必备节/索引对账(先例 herdr-ccoe cosmos 铁律)",
+        "why": "ADR 文档结构:编号唯一/状态行合法/三必备节/索引对账",
         "dir": "docs/decisions"
       },
       {
         "kind": "rules_paths",
-        "why": "rules frontmatter 必带 paths 域(路径域载入契约,七仓先例)"
+        "why": "rules frontmatter 必带 paths 域(路径域载入契约)"
+      },
+      {
+        "kind": "plugin_mcp_parity",
+        "why": "README 清单行 MCP 归属对账:不得提及其他插件拥有的 MCP(归属漂移)、必提自有 MCP",
+        "plugins_root": "plugins",
+        "doc": "README.md"
       },
       {
         "kind": "term_rules",
-        "why": "受控术语表(vulnforge docs-style 形):禁用词扫描,例外上下文放行",
+        "why": "受控术语表:禁用词扫描,例外上下文放行",
         "include": [
           "README.md",
           "CLAUDE.md",
           "CHANGELOG.md",
-          "plugins/**/*.md"
+          "plugins/**/*.md",
+          ".claude/evo.json"
         ],
         "rules": [
           {
             "pattern": "骑",
             "term": "依赖/基于",
-            "exception": "distinct"
+            "exception": "distinct|pattern"
+          },
+          {
+            "pattern": "他插件",
+            "term": "其他插件",
+            "exception": "其他插件|pattern"
+          },
+          {
+            "pattern": "动词面",
+            "term": "命令面/操作面",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "判读",
+            "term": "结果解读/解读",
+            "exception": "判读规则|pattern"
+          },
+          {
+            "pattern": "搬运面",
+            "term": "文件域",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "值得注意的是",
+            "term": "直接陈述",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "简单来说",
+            "term": "直接陈述",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "众所周知",
+            "term": "直接陈述或删",
+            "exception": "pattern"
+          }
+        ]
+      },
+      {
+        "kind": "term_rules",
+        "why": "出处后缀禁入文档正文(出处住代码注释与 git);CHANGELOG 历史记录面豁免",
+        "include": [
+          "README.md",
+          "CLAUDE.md",
+          "plugins/**/*.md",
+          ".claude/evo.json"
+        ],
+        "rules": [
+          {
+            "pattern": "形)",
+            "term": "删出处后缀,出处住代码注释",
+            "exception": "pattern"
           }
         ]
       }

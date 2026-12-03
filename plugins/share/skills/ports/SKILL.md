@@ -11,13 +11,13 @@ description: Manage tailcat serve panel port mappings and service forwards. List
 
 ```bash
 ports ls [host]                          # 映射面清单
-ports start <spec>                       # 起映射(见 spec 形)
+ports start <spec>                       # 起映射(写法见下)
 ports close <地址或pid>                   # 停映射
 ports fwd <addr> <local>:<remote-port>   # 本地起听转发(0 = 空口)
 ports send <id> <spec>                   # 留痕知会(入流 + hc send 一发)
 ```
 
-spec 形:纯端口 `8080` = serve 面板端口;`端口:IP:端口` = 服务侧映射(被服务端口);`all` = 全量;`exit-node` = 出口节点。
+spec 格式:纯端口 `8080` = serve 面板端口;`端口:IP:端口` = 服务侧映射(被服务端口);`all` = 全量;`exit-node` = 出口节点。
 
 ## 示例
 

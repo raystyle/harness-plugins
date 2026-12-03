@@ -1,14 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
-  "name": "context",
-  "version": "0.3.7",
-  "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
   "author": {
     "name": "raystyle"
   },
-  "license": "MIT",
+  "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/context",
-  "repository": "https://github.com/raystyle/harness-plugins",
   "keywords": [
     "agent",
     "context",
@@ -16,5 +12,9 @@
     "search",
     "github",
     "mcp"
-  ]
+  ],
+  "license": "MIT",
+  "name": "context",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.3.8"
 }

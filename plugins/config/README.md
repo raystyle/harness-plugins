@@ -39,11 +39,17 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 ### evo 工具子命令
 
-`harness-call evo <子命令>`,三平台:
+命令摊平形(0.3.14 起,无大命令前缀),三平台:
 
-- `trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件意图时间线)——evo 循环②自省的数据面
-- `graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`,进 git),STALE=0 才许验收——⑤-⑧ 四相图依赖咬合的把门器
-- `lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康,范式吸收自 asamarts/alint)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
+- `harness-call trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件意图时间线)——evo 循环②自省的数据面
+- `harness-call graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`,进 git),STALE=0 才许验收——四相图依赖咬合的把门器
+- `harness-call lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康、MCP 归属、术语文风)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
+- `harness-call adr <init|new|list|show|edit|status|link|search|export>`:决策库(sqlite 本地自持)
+- `harness-call release <plugin> <ver> [note]`:版本 bump 四面同步(plugin.json / marketplace / README 表 / CHANGELOG)
+
+### 遥测(OTLP)
+
+手写 OTLP(零 OTel SDK,短命 CLI 一条一发),openobserve 收。开关 `HC_TELEMETRY`(off/on/auto,缺省 auto=有端点即开);端点与认证走 OTel 标准名:`OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`(客户端 settings.json env 配,不进本仓)。hook span 带 `ok` / `err` / `ms` 属性——错误分析:openobserve 按 `service_name = 'harness-call' AND ok = '0'` 过滤。statusline.render 每会话 10 分钟一发(降采样防淹)。
 
 ## LSP(六)
 
@@ -61,3 +67,4 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 - **状态栏不显示 / HOOK 行全灰**:setup 未跑或二进制缺失,重跑 setup
 - **会话不归档**:确认插件版本 ≥0.3.4(SessionEnd 由 plugin.json 注册);`HC_SESSION_ARCHIVE=0` 为显式关闭
 - **runtime-detect 版本过期**:6h 缓存,删 `~/.config/harness-plugins/state/version-<cmd>.json` 强制重探
+- **状态栏 HOOK 行 ✗(如 runtime-detect 5s)**:功能大概率已成功(上下文已注入),✗ 只表示耗时破 5s 记账线——典型为 29 个版本缓存同时过期的冷启动(每 spawn 100-250ms);预热即消:手动跑一轮各命令 `--version` 后缓存再续 6h

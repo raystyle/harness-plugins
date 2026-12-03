@@ -180,6 +180,7 @@ fn run_relations() -> Vec<String> {
             "project_skills_shape" => super::relations::project_skills_shape(rel, &mut out),
             "secret_untracked" => super::relations::secret_untracked(rel, &mut out),
             "adr_governance" => super::relations::adr_governance(rel, &mut out),
+            "plugin_mcp_parity" => super::relations::plugin_mcp_parity(rel, &mut out),
             other => out.push(format!("relations: 未知 kind {other}(检查 evo.json 拼写)")),
         }
     }
@@ -517,13 +518,12 @@ fn term_rules(rel: &Value, out: &mut Vec<String>) {
             let mut hits = 0usize;
             while let Some(rel_i) = rest.find(pat) {
                 let i = consumed + rel_i;
-                // 例外上下文:命中点前后 24 字节内含 exception 任一 '|' 分支
-                // (字节窗按 ASCII 安全缩到 char 边界)
+                // 例外上下文:命中点前后 24 字节内含 exception 任一 '|' 分支;
+                // exception 为空 = 无例外,必违例
                 let ctx_start = floor_char_boundary(&body, i.saturating_sub(24));
                 let ctx_end = ceil_char_boundary(&body, (i + pat.len() + 24).min(body.len()));
                 let ctx = &body[ctx_start..ctx_end];
-                let exc_hit = exc.is_empty()
-                    || exc.split('|').any(|e| !e.is_empty() && ctx.contains(e.trim()));
+                let exc_hit = !exc.is_empty() && exc.split('|').any(|e| !e.is_empty() && ctx.contains(e.trim()));
                 if !exc_hit {
                     hits += 1;
                     if hits <= 3 {
@@ -582,7 +582,7 @@ fn walk_plugins() -> std::io::Result<Vec<(String, PathBuf)>> {
     Ok(out)
 }
 
-// 极简 glob:**/*.md 与 dir/**/*.md(本项目用例足够,不引 glob 依赖)
+// 极简 glob:**/*.md、dir/**/*.md 与字面文件路径(本项目用例足够,不引 glob 依赖)
 fn collect_globs(pat: &str, out: &mut Vec<String>) {
     let walk = |root: &Path, out: &mut Vec<String>| {
         fn rec(dir: &Path, out: &mut Vec<String>) {
@@ -609,7 +609,7 @@ fn collect_globs(pat: &str, out: &mut Vec<String>) {
         } else {
             walk(Path::new(dir), out);
         }
-    } else if pat.ends_with(".md") && Path::new(pat).is_file() {
+    } else if Path::new(pat).is_file() {
         out.push(pat.to_string());
     }
 }
