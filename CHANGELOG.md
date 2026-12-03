@@ -5,7 +5,6 @@
 ## config
 
 - **0.3.17** — runtime-detect 补 alint/gh-mcp 探测与健康指导;setup 第7节附属工具检测指导;修 target-dir 与产物路径两 bug;release 重发部署位
-
 - **0.3.16** — release 子命令:版本 bump 四面同步(plugin.json/marketplace/README 表/CHANGELOG),吸收 alirezarezvani/claude-skills bump_plugin_versions 范式;自省轮产出(手工搬运 24 次×3 面的最大重复劳动面)
 - **0.3.15** — lint 治理面:adr_governance(消融物残留扫描 + 治理 ADR 关联检查,mcp2cli 先红后绿三发现全真);doc_gates_echo 词面 OR 形;adr_structure 声明式状态集/节集(中文四态开箱);project_skills_shape 增强(触发语/500 行帽/孤儿 references)
 - **0.3.14** — 遥测面 + 命令摊平:OTLP json 手写最小实现(span 一条一发,零 opentelemetry 依赖——先例:短命 CLI 批处理器 5s 超时丢 span,nbari/cron-when 实证);HC_TELEMETRY 三态开关(off/on/auto);fail-open 遥测失败不挂(实测不可达端点 125ms);evo 大命令剔除,trace/graph/lint 直达子命令
