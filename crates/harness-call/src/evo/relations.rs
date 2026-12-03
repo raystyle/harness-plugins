@@ -167,10 +167,14 @@ pub(super) fn project_skills_shape(_rel: &Value, out: &mut Vec<String>) {
         if !has_name {
             out.push(format!("relations/project_skills_shape: {name}/SKILL.md frontmatter 缺 name"));
         }
-        let desc = body.lines().find(|l| l.starts_with("description:")).map(|l| l.to_string()).unwrap_or_default();
-        if desc.is_empty() {
+        // description 可能是 >- 折叠形(触发语在后续缩进行):取 frontmatter 块整体判断
+        let fm_end = body[3..].find("
+---").map(|i| i + 3).unwrap_or(body.len().min(600));
+        let fm = &body[..fm_end.min(body.len())];
+        let desc_block: String = fm.lines().skip_while(|l| !l.starts_with("description:")).take(8).collect::<Vec<_>>().join(" ");
+        if desc_block.is_empty() {
             out.push(format!("relations/project_skills_shape: {name}/SKILL.md frontmatter 缺 description"));
-        } else if !desc.contains("Use when") && !desc.contains("当用户") && !desc.contains("时使用") && !desc.contains("Use this skill") && !desc.contains("or when") {
+        } else if !desc_block.contains("Use when") && !desc_block.contains("当用户") && !desc_block.contains("时使用") && !desc_block.contains("Use this skill") && !desc_block.contains("or when") && !desc_block.contains("should be used when") {
             out.push(format!("relations/project_skills_shape: {name}/SKILL.md description 无触发场景(需 'Use when…/当用户…')"));
         }
         let lines = body.lines().count();
@@ -242,8 +246,16 @@ pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
     if !retired.is_empty() {
         let mut files: Vec<String> = Vec::new();
         collect_all(&[".md", ".json", ".toml", ".yaml", ".yml", "justfile", "Justfile"], &mut files);
+        let excludes: Vec<String> = rel
+            .get("scan_exclude")
+            .and_then(|x| x.as_array())
+            .map(|a| a.iter().filter_map(|s| s.as_str()).map(String::from).collect())
+            .unwrap_or_default();
         for f in &files {
             if f.contains("sessions") || f.contains("memory") || f.contains("migrated-archive") {
+                continue;
+            }
+            if excludes.iter().any(|x| f.contains(x.as_str())) {
                 continue;
             }
             let Ok(body) = std::fs::read_to_string(f) else { continue };

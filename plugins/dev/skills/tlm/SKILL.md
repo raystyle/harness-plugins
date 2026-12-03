@@ -44,15 +44,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 查询工具来自本插件(dev)自持的 openobserve 远程 MCP。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
 
-**工具优先级**(实测:当前 server 版 SearchSQL 对 traces 流报 "stream not found",type 参数透传缺失;GetLatestTraces/StreamSchema 正常):
-
-| 查什么 | 首选 | 备注 |
-|---|---|---|
-| 最近 span 列表 | `GetLatestTraces`(filter `service_name='...'`) | 窗口 µs |
-| 字段/类型 | `StreamSchema`(type: traces) | schema-first 第一步 |
-| SQL 聚合(logs 流) | `SearchSQL` | logs 正常;traces 有上述 bug,降级用 GetLatestTraces + 直查 |
-
-降级道(curl REST 直查)与判据见「验证已发上去」节——降级要写明正道与原因。
+工具选择与 SearchSQL traces 已知坑见 [references/query-tools.md](references/query-tools.md)。
 
 验证式写作:写完先小窗口小 `size` 跑一遍(`start_time`/`end_time` 微秒时间戳,不在 SQL 里写时间谓词),报错读信息修,同错两现或三试不过就停下带错误给用户。
 
@@ -73,15 +65,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 - 修复进 evo 循环(evo ① 需求入口收遥测告警与数据分析结论);修完靠同一查询验证指标回落——**用上线后的同形查询对比修复前曲线**,不是只跑一次本地测试就宣称修好
 - 告警(openobserve alert)可自动化入口:错误率/延迟阈值触发即成新需求
 
-## 验证已发上去(ingest 校验)
-
-OTLP 发送返回 200 不等于可查(retention 会拒过期时间戳)。查证形:
-
-```bash
-curl -s "$OPENOBSERVE_URL/api/$OPENOBSERVE_ORG/_search?type=traces"   -H "Authorization: $OPENOBSERVE_AUTH_TOKEN" -H "Content-Type: application/json"   -d '{"query":{"sql":"SELECT service_name, operation_name, duration FROM \"default\" LIMIT 5","start_time":<µs 1h 前>,"end_time":<µs now>,"from":0,"size":5}}'
-```
-
-窗口单位**微秒**(MCP 的 GetLatestTraces 也用 µs);命中 `service_name=harness-call-*` 即端到端通。
+ingest 校验(200 ≠ 可查;µs 窗口)见 [references/query-tools.md](references/query-tools.md)。
 
 ## 边界
 

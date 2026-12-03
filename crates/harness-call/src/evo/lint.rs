@@ -282,6 +282,32 @@ fn plugin_dir_complete(_rel: &Value, out: &mut Vec<String>) {
                             "relations/plugin_dir_complete: {name}/skills/{skn} frontmatter name={fm_name} != 目录名"
                         ));
                     }
+                    // 触发语(>- 折叠形兼容)
+                    let fm_end = body[3..].find("
+---").map(|i| i + 3).unwrap_or(body.len().min(800));
+                    let desc_block: String = body[..fm_end.min(body.len())]
+                        .lines()
+                        .skip_while(|l| !l.starts_with("description:"))
+                        .take(8)
+                        .collect::<Vec<_>>()
+                        .join(" ");
+                    if !desc_block.contains("Use when") && !desc_block.contains("当用户") && !desc_block.contains("时使用") && !desc_block.contains("Use this skill") && !desc_block.contains("or when") && !desc_block.contains("should be used when") && !desc_block.contains("whenever") {
+                        out.push(format!(
+                            "relations/plugin_dir_complete: {name}/skills/{skn} description 无触发场景"
+                        ));
+                    }
+                    let lines = body.lines().count();
+                    if lines > 500 {
+                        out.push(format!("relations/plugin_dir_complete: {name}/skills/{skn} {lines} 行超 500 帽"));
+                    }
+                    if let Ok(refs) = std::fs::read_dir(sk.path().join("references")) {
+                        for rf in refs.flatten() {
+                            let rn = rf.file_name().to_string_lossy().to_string();
+                            if !body.contains(&rn) {
+                                out.push(format!("relations/plugin_dir_complete: {name}/skills/{skn}/references/{rn} 未被 SKILL.md 引用"));
+                            }
+                        }
+                    }
                 }
             }
         }

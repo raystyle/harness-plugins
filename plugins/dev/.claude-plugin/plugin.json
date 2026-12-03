@@ -1,19 +1,19 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
-  "name": "dev",
-  "version": "0.4.1",
-  "description": "开发体系七 skill:adr、reflect、evo、lint、clean(按插件形态治理项目)、tlm(生产遥测)、mcp2cli(MCP 服务器原生化 CLI 使用指导)。工具在 config 插件 harness-call。",
   "author": {
     "name": "raystyle"
   },
-  "license": "MIT",
+  "description": "开发体系七 skill:adr、reflect、evo、lint、clean(按插件形态治理项目)、tlm(生产遥测)、mcp2cli(MCP 服务器原生化 CLI 使用指导)。工具在 config 插件 harness-call。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/dev",
-  "repository": "https://github.com/raystyle/harness-plugins",
   "keywords": [
     "telemetry",
     "telemetry",
     "opentelemetry",
     "openobserve",
     "observability"
-  ]
+  ],
+  "license": "MIT",
+  "name": "dev",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.4.2"
 }

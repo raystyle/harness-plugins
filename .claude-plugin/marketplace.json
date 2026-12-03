@@ -42,7 +42,7 @@
       "description": "开发体系七 skill:adr、reflect、evo、lint、clean(按插件形态治理项目)、tlm(生产遥测)、mcp2cli(MCP 服务器原生化 CLI 使用指导)。工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.4.1"
+      "version": "0.4.2"
     }
   ]
 }
