@@ -105,6 +105,8 @@
 
 ## dev
 
+- **0.9.0** — runtime skill 补遮蔽判例:~/.local/bin 旧副本遮新装位(mac codex/kimi/pi、linux grok)修法与版本验证铁律
+
 - **0.8.9** — uv-tool skill 术语门违例两处修正(出处后缀禁令)
 
 - **0.8.8** — uv-tool skill 新增:uv 单文件脚本工具(PEP 723)——三步快捷道 + 功能域顶库配伍表 + 七条坑门(镜像烤入/无锁漂移/脚本环境缓存) + evals×5
