@@ -14,21 +14,21 @@
       "description": "多机协作四域原语(files/streams/pipes/ports):文件交付、持久流消息、实时字节管道、端口映射。skill 为薄壳,命令来自 agent-primitives 五入口 CLI。",
       "name": "share",
       "source": "./plugins/share",
-      "version": "0.1.6"
+      "version": "0.1.7"
     },
     {
       "category": "productivity",
       "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
       "name": "context",
       "source": "./plugins/context",
-      "version": "0.4.0"
+      "version": "0.4.2"
     },
     {
       "category": "productivity",
       "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本);本仓自写 herdr-ops(工作台布局)/herdr-chat(agent 跨工作台交流)/herdr-dev(mods 与 layout 开发)。",
       "name": "herdr",
       "source": "./plugins/herdr",
-      "version": "0.2.9"
+      "version": "0.3.0"
     },
     {
       "category": "productivity",
@@ -42,7 +42,7 @@
       "description": "开发运维五 skill:lint(项目合规扫描四道门)、ship(封版检测五门+gitleaks 全历史密钥扫+报告卡)、tlm(生产遥测:OTel SDK + 自持 openobserve MCP)、mcp2cli(MCP 服务器原生化 CLI)、runtime(本机运行时审计:winget 前置+五面)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.8.4"
+      "version": "0.8.5"
     },
     {
       "category": "productivity",
@@ -55,7 +55,7 @@
       "description": "officecli 官方 SKILL 收录(iOfficeAI/OfficeCLI):docx/xlsx/pptx 三面的创建/检查/修改,三层策略(读→DOM→XML),help 系统优先,驻留模式。",
       "name": "office",
       "source": "./plugins/office",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "description": "MCP 注册中心:gh-mcp(GitHub 检索 + graph 知识图)与 openobserve(遥测查询)两个远程 MCP 的安装配置归口。SKILL 与 MCP 分离——使用流程归宿主插件(context 的 gh-research、dev 的 tlm/openobserve 查询、mcp2cli)。",

@@ -45,6 +45,8 @@
 
 ## context
 
+- **0.4.2** — ctxs/gh-research 补 evals + SKILL 全 md LF 化
+
 - **0.3.9** — ctxs 超时排障判例(直连 1.5s 实测/9443 mTLS 常态告警/schannel 假 000)
 
 - **0.3.8** — ctxs 补 ClickHouse 全文检索实测判例(大小写敏感/子串匹配/多词 OR/自会话回显)
@@ -58,6 +60,8 @@
 - **0.3.0** — 双远程 MCP:gh-mcp + openobserve
 
 ## herdr
+
+- **0.3.0** — 官方收录件补 evals(路由语义)+ md LF 化
 
 - **0.2.9** — herdr-chat 先看后起铁律:hc ls 复用在线 agent 优先(判例:五台远程一次性全清+已有工作台被闲置)
 
@@ -76,6 +80,8 @@
 
 ## share
 
+- **0.1.7** — 四 skill 补 evals
+
 - **0.1.6** — ports spec 格式措辞统一
 
 - **0.1.5** — pipes/ports 边界重复行去重;四 skill 示例命令实弹校验过
@@ -90,6 +96,8 @@
 - **0.1.0** — 进化循环插件:adr/spec/refine 三 skill 自 dev 迁入(递归自进化三步骤)
 
 ## dev
+
+- **0.8.5** — SKILL LF 化
 
 - **0.8.3** — mcp2cli skill 归位修复(误删恢复;SKILL 宿主=dev)
 
@@ -159,3 +167,7 @@
 ## dev
 
 - **0.8.4** — runtime skill:脚本体系三件(doctor audit / bootstrap 安装 / 升级策略);LAN 三端差异化实测
+
+## office
+
+- **0.1.1** — SKILL LF 化
