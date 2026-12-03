@@ -23,9 +23,21 @@ function NewChain($name) {
     return ($src -notmatch 'ohmyenv' -and $src -notmatch 'fnm_multishells')
 }
 function WInstall($id, $name) {
-    if (NewChain $name) { Write-Host "  ✓ $name 已装(新链)"; return }
-    winget install $id --accept-package-agreements --accept-source-agreements --silent --scope user | Out-Null
-    Write-Host "  ✓ $id($name)装毕"
+    # 幂等判据 = winget 清单(不是 PATH:装完当前进程 PATH 不刷新,Get-Command 会假红)
+    if (winget list --id $id --exact 2>$null | Select-String -SimpleMatch $id) {
+        Write-Host "  ✓ $name 已装(winget 清单)"; return
+    }
+    # 官方域序:user 优先、无则 machine(Settings.md preferences);不钉 --scope(实抓:node
+    # 只有 machine MSI,钉 user = "找不到适用的安装程序")。silent 必须:MSI 向导卡死无头跑。
+    winget install $id --accept-package-agreements --accept-source-agreements --silent | Out-Null
+    if ($LASTEXITCODE -eq 0) {
+        Write-Host "  ✓ $id($name)装毕"
+    } else {
+        # 失败二档:单包 gsudo 提权重试(admin 全局跑会丢 per-user 源,所以只在包级用,不全局提权)
+        gsudo winget install $id --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { Write-Host "  ✓ $id($name)装毕(gsudo)" }
+        else { Write-Host "  ✗ $id($name)失败(重跑续装)" -ForegroundColor Yellow }
+    }
 }
 
 # ── 0. 根目录 + winget portable 装位 ──
@@ -71,6 +83,7 @@ WInstall 'Python.Python.3.12'    'python'
 WInstall 'astral-sh.uv'          'uv'
 WInstall 'GoLang.Go'             'go'
 WInstall 'zig.zig'               'zig'
+WInstall 'Microsoft.DotNet.SDK.8' 'dotnet'
 WInstall '7zip.7zip'             '7z'
 
 # ── 3. Scoop 补充批量(winget 无此包)──
@@ -87,7 +100,7 @@ Step "Rust(rustup,rsproxy.cn 镜像)"
 [Environment]::SetEnvironmentVariable('RUSTUP_UPDATE_ROOT', 'https://rsproxy.cn/rustup', 'User')
 $env:RUSTUP_DIST_SERVER = 'https://rsproxy.cn'; $env:RUSTUP_UPDATE_ROOT = 'https://rsproxy.cn/rustup'
 if (-not (Get-Command rustup -ErrorAction SilentlyContinue)) {
-    winget install Rustlang.Rustup --accept-package-agreements --accept-source-agreements --silent --scope user | Out-Null
+    winget install Rustlang.Rustup --accept-package-agreements --accept-source-agreements --silent | Out-Null
 }
 # crates.io 镜像(sparse 协议,>=1.68)
 $cargoDir = "$env:USERPROFILE\.cargo"
@@ -128,11 +141,14 @@ Step "uv/pip 镜像(tuna)"
 [Environment]::SetEnvironmentVariable('UV_DEFAULT_INDEX', 'https://pypi.tuna.tsinghua.edu.cn/simple', 'User')
 Write-Host "  ✓ UV_DEFAULT_INDEX=tuna"
 
-# ── 8. VS Build Tools + vcpkg(大件,可跳)──
+# ── 8. VS Build Tools + vcpkg(大件,可跳;MSVC workload = Rust MSVC 链必需)──
 if (-not $SkipVS) {
-    Step "VS Build Tools + vcpkg"
-    WInstall 'Microsoft.VisualStudio.2022.BuildTools' 'vsbuild'
-    winget install Microsoft.VCRedist.2015+.x64 --accept-package-agreements --accept-source-agreements --silent --scope user 2>$null | Out-Null
+    Step "VS Build Tools(MSVC workload)+ vcpkg"
+    if (-not (Test-Path "$env:ProgramFiles(x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\MSVC")) {
+        winget install Microsoft.VisualStudio.2022.BuildTools --override "--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended" --accept-package-agreements --accept-source-agreements
+        Write-Host "  ✓ Build Tools + VCTools workload 装毕"
+    } else { Write-Host "  ✓ Build Tools MSVC 已在" }
+    winget install Microsoft.VCRedist.2015+.x64 --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
     if (-not (Test-Path "$ROOT\vcpkg")) {
         git clone https://github.com/microsoft/vcpkg "$ROOT\vcpkg" 2>$null
         & "$ROOT\vcpkg\bootstrap-vcpkg.bat" 2>$null | Out-Null

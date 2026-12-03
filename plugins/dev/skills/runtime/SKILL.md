@@ -26,7 +26,12 @@ config 插件 runtime-detect hook 管"开工即知有什么"(SessionStart 快探
 winget --version   # 缺位 = 先补:App Installer(Microsoft Store / https://aka.ms/getwinget)
 ```
 
-winget 是 Windows 装/修**主道**;Scoop 是补充道(winget 无此包/要单文件绿色版时,装位 `~/scoop`,shims 自动进 PATH)。装/修查询顺序:`winget search` → 无果才 `scoop search`(双包管理器并存是 PATH 负担,本机以 winget 优先收敛)。缺 winget 时:报告置顶红项,修复它之前其他缺装项只报不装。
+winget 是 Windows 装/修**主道**;Scoop 是补充道(winget 无此包/要单文件绿色版时,装位 `-ScoopDir` 指定根,本机 D:\agent-runtime\scoop)。winget 实操判例(三修沉淀):
+- **不钉 `--scope user`**:域序默认 user 优先、无则 machine 回退(官方 Settings.md);node/gsudo 等只有 machine MSI,钉 user = "找不到适用的安装程序"
+- **silent 必须**:MSI 向导弹窗会卡死无头跑(后台假活)
+- **不全局提权跑 winget**:admin 会丢 per-user 源(#3303/#1452);失败包用 gsudo 单包重试
+- **幂等判据用 `winget list --id`**:装完当前进程 PATH 不刷新,Get-Command 判"未装"假红
+- 缺 winget 时:报告置顶红项,修复它之前其他缺装项只报不装
 
 ### ① 环境变量(注册表双面)
 
