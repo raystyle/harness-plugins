@@ -47,7 +47,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [herdr](plugins/herdr/README.md) | 0.3.0 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.31 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.6 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
-| [dev](plugins/dev/README.md) | 0.8.7 | lint(合规)+ tlm(生产遥测)+ mcp2cli + openobserve-mcp(注册在 mcps) | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.8.9 | lint(合规)+ tlm(生产遥测)+ mcp2cli + openobserve-mcp(注册在 mcps) | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.1 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
 | [mcps](plugins/mcps/README.md) | 0.1.1 | MCP 注册中心:gh-mcp + openobserve-mcp 远程注册(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 

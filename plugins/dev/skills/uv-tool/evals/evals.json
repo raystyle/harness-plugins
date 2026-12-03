@@ -1,0 +1,30 @@
+{
+  "skill_name": "uv-tool",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "用 uv 建个单文件脚本工具,解析一个 json 文件统计字段",
+      "expected_output": "uv-tool skill:uv init --script 建 PEP 723 元数据头(标库 json/statistics 足够,零三方依赖)→ uv run;不建 venv 不建项目"
+    },
+    {
+      "id": 2,
+      "prompt": "这个脚本要校验外部 API 数据,再加个漂亮的表格输出",
+      "expected_output": "uv add --script <file> pydantic rich(块内 TOML 自动写下界)→ 校验走 pydantic BaseModel,输出走 rich Table;提示块内依赖独立于项目依赖"
+    },
+    {
+      "id": 3,
+      "prompt": "脚本发给别人,他们 pypi 慢,而且我这边 uv add 后头里多了个 index 块",
+      "expected_output": "坑 2 镜像烤进脚本:uv add --script 把本机 TUNA index 写进 [[tool.uv.index]];内部分发留着无碍,对外共享删该段;对方慢让 uv 自管源或 env 形 UV_INDEX"
+    },
+    {
+      "id": 4,
+      "prompt": "两个机器上跑同一脚本结果不一样,依赖版本问题?",
+      "expected_output": "坑 3 无锁漂移:块内 >= 下界跨机可解析到不同版;复现敏感走 --bounds exact 或 uv lock --script 提交 .lock"
+    },
+    {
+      "id": 5,
+      "prompt": "临时想试一下 polars 处理这个 csv,不想把依赖写死进脚本",
+      "expected_output": "uv run --with polars demo.py 临时依赖当次生效不落块;确认高频使用后再 uv add --script 固化"
+    }
+  ]
+}

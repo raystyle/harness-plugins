@@ -101,6 +101,10 @@
 
 ## dev
 
+- **0.8.9** — uv-tool skill 术语门违例两处修正(出处后缀禁令)
+
+- **0.8.8** — uv-tool skill 新增:uv 单文件脚本工具(PEP 723)——三步快捷道 + 功能域顶库配伍表 + 七条坑门(镜像烤入/无锁漂移/脚本环境缓存) + evals×5
+
 - **0.8.7** — 文档命令形修正:README 与 lint SKILL 内 evo 前缀旧形改摊平形
 
 - **0.8.6** — runtime skill:LAN 四端实装判例(grok 双壳/dotnet install.sh/npm 权限/bun 慢链)
