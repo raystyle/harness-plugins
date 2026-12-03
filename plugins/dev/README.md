@@ -14,9 +14,9 @@
 
 进化循环与治理(adr/spec/refine/gov)在 [evo 插件](../evo/README.md);本插件专注运维三件。
 
-## 自持远程 MCP(openobserve)
+## 远程 MCP(openobserve)
 
-`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(`.mcp.json` 注册,私有网络部署,连接变量见 tlm skill)。
+`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(注册面在 [mcps](../mcps/README.md) 插件,私有网络部署,连接变量见 tlm skill)。
 
 ## 边界
 

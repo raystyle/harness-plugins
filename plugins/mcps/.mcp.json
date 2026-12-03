@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "gh-mcp": {
+      "type": "http",
+      "url": "http://${GH_MCP_HOST:-100.64.0.4}:8080/mcp",
+      "headers": {
+        "Authorization": "Bearer ${GH_MCP_BEARER_TOKEN:-}"
+      }
+    },
     "openobserve": {
       "type": "http",
       "url": "${OPENOBSERVE_URL:-http://100.64.0.4:5080}/api/${OPENOBSERVE_ORG:-default}/mcp",

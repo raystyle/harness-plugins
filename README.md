@@ -1,6 +1,6 @@
 # harness-plugins — 私有 Claude Code 插件市场
 
-harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:七个插件覆盖多机协作、上下文检索、终端编排、开发环境、进化循环、运维治理与 Office 文档,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
+harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:八个插件覆盖多机协作、上下文检索、终端编排、开发环境、进化循环、运维治理、Office 文档与 MCP 注册,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
 
 | 插件 | 能力 |
 |------|------|
@@ -24,6 +24,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 /plugin install dev@harness-plugins
 /plugin install evo@harness-plugins
 /plugin install office@harness-plugins
+/plugin install mcps@harness-plugins
 ```
 
 升级 = 刷新市场快照再逐插件 update(重启会话生效):
@@ -37,7 +38,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 
 ## 插件清单
 
-七插件,能力面(skill / MCP / LSP / hook / 命令工具)分列,明细见各插件 README:
+八插件,能力面(skill / MCP / LSP / hook / 命令工具)分列,明细见各插件 README:
 
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
@@ -48,13 +49,14 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [evo](plugins/evo/README.md) | 0.2.4 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.8.2 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.0 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
+| [mcps](plugins/mcps/README.md) | 0.1.0 | MCP 注册中心:gh-mcp + openobserve 远程注册(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 
 ## 能力面汇总
 
 | 面 | 清单 |
 |------|------|
 | skill(19)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli · office:officecli |
-| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询),均 [ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署 |
+| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询)——注册面归 [mcps](plugins/mcps/README.md) 插件,均 [ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署 |
 | LSP(6)| Python(ty)· TypeScript · rust-analyzer · gopls · PowerShell(PSES)· markdown(rumdl) |
 | hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
 | 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|

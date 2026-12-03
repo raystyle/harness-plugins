@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "name": "mcps",
+  "version": "0.1.0",
+  "description": "MCP 注册中心:gh-mcp(GitHub 检索 + graph 知识图)与 openobserve(遥测查询)两个远程 MCP 的安装配置归口。SKILL 与 MCP 分离——使用流程归宿主插件(context 的 gh-research、dev 的 tlm/openobserve 查询、mcp2cli)。",
+  "author": {
+    "name": "raystyle"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/mcps",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "keywords": [
+    "agent",
+    "mcp",
+    "github",
+    "openobserve"
+  ]
+}
