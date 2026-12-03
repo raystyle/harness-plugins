@@ -39,3 +39,7 @@ description: Requirement-driven implementation process with precedent research. 
 ## ⑤ 决策留档
 
 方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call evo lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
+
+## 三 skill 循环(adr → evo → reflect → adr)
+
+adr 落的新代码产生新规则需求(evo 查漏补全);evo 养的规则约束后续实现;代码长成后 reflect 对照先例改进——改进又开新 adr。循环体,不是三个孤岛。

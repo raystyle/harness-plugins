@@ -15,6 +15,11 @@
       "id": 3,
       "prompt": "规则体系怎么持续改进",
       "expected_output": "④:git log fix/revert 线(反复修=规则没拦住,回炉)+ trace 对话纠正线;数字化晋级 ≥3 分才动规则"
+    },
+    {
+      "id": 4,
+      "prompt": "给这块代码写规则",
+      "expected_output": "③ 先例对照先行:gh-mcp search_code 搜同域规则纪律 + search_issues 踩坑线 → 先例有的抄(注明 repo),先例没的才自创;规则改进 = 搜先例演化,不凭记忆重写"
     }
   ]
 }

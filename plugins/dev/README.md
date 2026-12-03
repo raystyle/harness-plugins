@@ -12,6 +12,17 @@
 | mcp2cli | MCP 服务器原生化 CLI 使用指导:YAML 绑定→类型化命令→--json 信封/CI 模式→profile 覆盖 |
 | tlm | 生产环境遥测接入与分析(telemetry 缩写):OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 
+## 三 skill 循环(adr → evo → reflect → adr)
+
+```text
+adr(新需求,先例实现)──产新代码──▶ evo(规则查漏补全)
+   ▲                                   │
+   │                                   ▼ 约束实现
+   └── 方向性决定留档 ◀── reflect(存量改进,先例对照)
+```
+
+代码长成后 reflect 对照先例改进;改进产出由 evo 补规则、方向决定回 adr 留档;规则约束下一轮 adr 实现。循环体,不是三个孤岛。
+
 ## 自持远程 MCP(openobserve)
 
 `SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(`.mcp.json` 注册,私有网络部署,连接变量见 telemetry skill)。

@@ -55,3 +55,7 @@ description: Self-review and renewal of existing project code. Surveys what the 
 - 新功能走 adr skill(从需求出发);reflect 只碰已有代码
 - 病灶没有先例可对照时,自创方案记 ADR,不留"待定"
 - 大改拆轮:一轮一个主题(如"遥测面"/"工具面"分轮),不混锅
+
+## 三 skill 循环(adr → evo → reflect → adr)
+
+reflect 改进产出的新形态代码由 evo 补规则;改进中的方向性决定回 adr 留档;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。
