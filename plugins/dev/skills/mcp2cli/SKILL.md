@@ -58,4 +58,4 @@ server:
 
 - mcp2cli 是 Windows 支持 fork(上游 mcp2cli/source-code 不支持 Windows daemon);部署与 fork 改动清单见 [raystyle/mcp2cli](https://github.com/raystyle/mcp2cli) README
 - 遥测默认关(ADR-001);legacy-sse 已实现(ADR-002)
-- 体系治理与全量验证走 `harness-call lint / graph`(clean skill)
+- 体系治理与全量验证走 `harness-call lint / graph`(gov skill)

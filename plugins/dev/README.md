@@ -8,7 +8,7 @@
 | reflect | 存量代码自省:意图线 + 事实线盘点病灶 → gh-mcp 找业界领先先例,分析长处与不足 → 差距三档(吸收/改进/自创)→ 换新落地 + 基线对比验证 |
 | evo | 意图轨迹分析:每个代码文件为什么改、错在哪(harness-call evo trace + git 事实线)→ 规则覆盖扫描 → 缺规则告警 → 规则按固定格式(祈使句一行一纪律,正文 ≤60 行)渐进养成;rule 即路径域 skill |
 | lint | 项目合规扫描:目录结构/文件/文档内容三层,harness-call evo lint + alint + rumdl 四道门,逐发现裁定(修/立规/基线)+ 红绿纪律 |
-| clean | 按插件形态治理项目:盘点→基线→接线→对拍→消融,三役判例内置 |
+| gov | 治理项目(governance):按插件形态盘点→基线→接线→对拍→消融;hook/文档/结构三面;五役判例内置 |
 | mcp2cli | MCP 服务器原生化 CLI 使用指导:YAML 绑定→类型化命令→--json 信封/CI 模式→profile 覆盖 |
 | tlm | 生产环境遥测接入与分析(telemetry 缩写):OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 

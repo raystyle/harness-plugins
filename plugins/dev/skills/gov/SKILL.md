@@ -1,9 +1,9 @@
 ---
-name: clean
-description: Govern a project by the current plugin shape — inventory the repo's local hooks, tools, skills, and rules that overlap with the harness-plugins surface (session archive, intent trace, graph/lint, ADR, telemetry), migrate them to the plugin implementations (harness-call commands + plugin-registered hooks), verify parity with baseline runs, ablate the superseded local code, and rewrite docs to point at plugin commands. Use when the user says 消融、去重、统一插件体系、治理这个项目、按插件形态整改、clean the repo's tooling, or when a repo still runs its own intent-trace / system-lint / system-graph / archive-session / guard scripts the plugins already provide. Do not use for repo-specific gates with no plugin equivalent (those stay) or new-feature work (adr skill).
+name: gov
+description: Govern a project by the current plugin shape — inventory the repo's local hooks, tools, skills, and rules that overlap with the harness-plugins surface (session archive, intent trace, graph/lint, ADR, telemetry), migrate them to the plugin implementations (harness-call commands + plugin-registered hooks), verify parity with baseline runs, ablate the superseded local code, and rewrite docs to point at plugin commands. Use when the user says 消融、去重、统一插件体系、治理这个项目、按插件形态整改、治理 hook/文档/结构、gov、govern、clean the repo's tooling, or when a repo still runs its own intent-trace / system-lint / system-graph / archive-session / guard scripts the plugins already provide. Do not use for repo-specific gates with no plugin equivalent (those stay) or new-feature work (adr skill).
 ---
 
-# clean — 按插件形态治理项目
+# gov — 按插件形态治理项目(governance 缩写)
 
 目标仓自建的 Claude Code 体系工具与 harness-plugins 插件面重合的部分,消融迁移到插件实现——单一实现多仓复用;仓专属门保留,只去重不拆功能。
 
@@ -40,6 +40,12 @@ description: Govern a project by the current plugin shape — inventory the repo
 - **INDEX 双形**:两列(日期|session)与四列(短id|日期|原因|文件)都存在;短 id 是前 8 位,孤儿匹配须前缀
 - **旧仓可能没有 INDEX**(旧 hook 形):session-archive 接管后自动建,先手补
 - **本机态 vs 克隆态**:凡依赖 gitignore 实体的对账,无实体环境(CI)只提示不阻门
+
+## 三面治理(hook / 文档 / 结构)
+
+- **hook**:注册面查 plugin.json hooks(四形齐全);危险命令防线 = settings.json permissions.deny;`hooksline.rs` 渲染面有 lint 门。发现新 hook 需求先问:能否用原生 permissions/skill 触发面替代
+- **文档**:README ≤ 官方形(≈105 行,入口导航);CHANGELOG 由 `harness-call release` 统一插行;导航词面(doc_gates_echo)与实现同步;md 链接/黑话/版本记载由 relations 门把守
+- **结构**:`.rumdl_cache/` 等缓存目录进 gitignore;杂文件(无归属根文件)零容忍;`.claude/rules/` paths 域 rule 治理散纪律
 
 ## 边界
 
