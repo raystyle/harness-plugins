@@ -58,6 +58,18 @@ Every tool error states the cause and the next step:
 - "No graph is registered under handle" — the handle is unknown; call `graph_list` or rebuild.
 - Rate-limit errors state how long to wait; retry after the wait, narrow the query, or continue on another tool.
 
+## Precedent scope: three research lanes
+
+先例研究不只有 GitHub 一条道。按先例所在处选道,可并行:
+
+| 道 | 适用先例 | 工具 |
+|---|---|---|
+| **GitHub 道**(本 skill) | 代码实现、架构组织、踩坑史、演进线 | gh-mcp 十一工具(上面全套) |
+| **Web 道**(search-fetch skill,本插件) | 文档站、行业文章、博客实践、非代码方案讨论、产品行为判例 | servo-fetch:Bing 搜索(JS ETL 提链接)→ 网页正文(Readability Markdown) |
+| **本机实证道** | 上游安装包行为、CLI 输出格式、真实版本号(先例研究要"实测的负先例"时) | hc exec --on <machine> 实跑上游命令 |
+
+选道判据:先例是**代码**走 GitHub 道;是**文档/讨论/行业实践**走 Web 道;是**运行行为/版本事实**走本机实证道。深度分析(adr skill 的②B 三线:坑史/演进/图分析)以 GitHub 道为主干,Web 道补文档面,实证道补行为面。
+
 ## Reference
 
 Parameter tables, qualifier cheat-sheet, worked research patterns: `reference.md` in this skill folder.

@@ -27,7 +27,7 @@ description: Requirement-driven implementation process with precedent research. 
 
 ## ②B 深度分析(选定头部 1-2 个后,三线齐走)
 
-浅搜只定**谁最好**;深度分析定**好在哪、坑在哪**——没走这三线不算完成②:
+浅搜只定**谁最好**;深度分析定**好在哪、坑在哪**——没走这三线不算完成②。三线以 GitHub 道为主干,文档面证据(官方文档/benchmark 文章)补 Web 道(search-fetch skill:Bing 搜索+网页抓取),运行行为补本机实证道(hc exec 实跑上游):
 
 **坑史线(bug 面)**:`search_issues` 按需求域 + bug/crash/regression/leak 检索(闭坑为主,开坑看活跃);命中后 `get_issue` 读全文——复现条件、根因、修复 PR 链接、维护者裁定。提炼:**用户常踩的用法**与**设计者承认的缺陷**。
 

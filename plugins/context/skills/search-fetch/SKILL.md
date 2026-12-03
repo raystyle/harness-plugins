@@ -56,6 +56,10 @@ servo-fetch "<选中URL>" --format markdown
 - 需登录:--cookies netscape 格式
 - 单 URL 才能用 --js / png;多 URL 只做 fetch
 
+## 先例研究协作(gh-research 的 Web 道)
+
+先例研究三道分工:代码先例走 GitHub 道(gh-research/gh-mcp);**文档站/行业文章/产品行为判例走本 skill**(Bing 搜索 → 正文抓取,Readability Markdown 直接喂模型);运行行为/版本事实走本机实证道(hc exec 实跑)。研究类任务的 Web 面证据(官方文档、benchmark 文章、发布说明)一律经此道采集。
+
 ## 边界
 
 - GitHub 仓/代码检索 → gh-research skill(gh-mcp)
