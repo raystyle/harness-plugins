@@ -54,14 +54,14 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 ## LSP(六)
 
-| 语言 | server | 形态 |
+| server | 命令 | 形态 |
 |------|--------|------|
-| TypeScript | typescript-language-server | `--stdio`,等同 anthropics/claude-plugins-official 挂载 |
-| Python | ty | `server` 子命令 |
-| Rust | rust-analyzer | 官方形 |
-| Go | gopls | 官方形 |
-| PowerShell | PSES | GitHub release 包,`PSES_HOME` 定位,stdio |
-| markdown | rumdl | `server` 子命令,stdio |
+| typescript-language-server | typescript-language-server | `--stdio`,等同 anthropics/claude-plugins-official 挂载 |
+| ty | ty | `server` 子命令 |
+| rust-analyzer | rust-analyzer | 官方形 |
+| gopls | gopls | 官方形 |
+| pwsh | pwsh | PowerShell 7 内建 LSP 面 |
+| rumdl | rumdl | `server` 子命令,stdio |
 
 ## 故障排查
 

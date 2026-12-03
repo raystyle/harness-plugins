@@ -70,17 +70,7 @@
         ".go": "go"
       }
     },
-    "markdown-lsp": {
-      "args": [
-        "server"
-      ],
-      "command": "rumdl",
-      "extensionToLanguage": {
-        ".markdown": "markdown",
-        ".md": "markdown"
-      }
-    },
-    "powershell-lsp": {
+    "pwsh": {
       "args": [
         "-NoLogo",
         "-NoProfile",
@@ -107,7 +97,23 @@
       "startupTimeout": 30000,
       "transport": "stdio"
     },
-    "python-lsp": {
+    "rumdl": {
+      "args": [
+        "server"
+      ],
+      "command": "rumdl",
+      "extensionToLanguage": {
+        ".markdown": "markdown",
+        ".md": "markdown"
+      }
+    },
+    "rust-analyzer": {
+      "command": "rust-analyzer",
+      "extensionToLanguage": {
+        ".rs": "rust"
+      }
+    },
+    "ty": {
       "args": [
         "server"
       ],
@@ -122,13 +128,7 @@
       "settings": {},
       "transport": "stdio"
     },
-    "rust-analyzer": {
-      "command": "rust-analyzer",
-      "extensionToLanguage": {
-        ".rs": "rust"
-      }
-    },
-    "typescript-lsp": {
+    "typescript-language-server": {
       "args": [
         "--stdio"
       ],
@@ -147,5 +147,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.3.26"
+  "version": "0.3.27"
 }
