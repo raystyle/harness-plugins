@@ -155,3 +155,7 @@
 ## context
 
 - **0.4.0** — search-fetch skill:bing 搜索(JS ETL 提链接)+ 网页抓取(servo-fetch 本地引擎)
+
+## dev
+
+- **0.8.4** — runtime skill:脚本体系三件(doctor audit / bootstrap 安装 / 升级策略);LAN 三端差异化实测
