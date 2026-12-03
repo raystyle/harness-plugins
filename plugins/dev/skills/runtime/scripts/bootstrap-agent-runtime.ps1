@@ -119,10 +119,24 @@ git-fetch-with-cli = true
 "@ | Set-Content "$cargoDir\config.toml" -Encoding UTF8
 Write-Host "  ✓ rustup(rsproxy)+ ~/.cargo/config.toml 镜像"
 
-# ── 5. Go 镜像(goproxy.cn)──
-Step "Go 镜像(goproxy.cn)"
-go env -w GOPROXY=https://goproxy.cn,direct
-Write-Host "  ✓ GOPROXY=goproxy.cn"
+# ── 5. Go 镜像 + 数据面进装位根(goproxy.cn;GOPATH/GOCACHE → $ROOT)──
+Step "Go 镜像 + 数据面"
+# 程序本体装 C:\Program Files\Go(winget 只认系统位);数据面显式进根
+$env:GOPATH = "$ROOT\go-path"; $env:GOCACHE = "$ROOT\go-build"
+[Environment]::SetEnvironmentVariable('GOPATH', "$ROOT\go-path", 'User')
+[Environment]::SetEnvironmentVariable('GOCACHE', "$ROOT\go-build", 'User')
+# 清旧残留 GOROOT(判例:钉旧版工具链致 go install 版本错配)
+if ([Environment]::GetEnvironmentVariable('GOROOT','User')) {
+    [Environment]::SetEnvironmentVariable('GOROOT', $null, 'User')
+    Write-Host "  ✓ 旧 GOROOT 残留已清"
+}
+# User PATH 的旧 go\bin 换新位
+$u = [Environment]::GetEnvironmentVariable('Path','User') -split ';' | Where-Object {$_}
+$u2 = $u | ForEach-Object { if ($_ -eq "$env:USERPROFILE\go\bin") { "$ROOT\go-path\bin" } else { $_ } } | Select-Object -Unique
+[Environment]::SetEnvironmentVariable('Path', ($u2 -join ';'), 'User')
+go env -w GOPROXY=https://goproxy.cn,direct GOMODCACHE="$ROOT\go-path\pkg\mod"
+go install golang.org/x/tools/gopls@latest 2>$null
+Write-Host "  ✓ GOPROXY=goproxy.cn;GOPATH/GOCACHE → $ROOT;gopls → $ROOT\go-path\bin"
 
 # ── 6. npm 镜像(npmmirror)──
 Step "npm 镜像(npmmirror)"
@@ -136,10 +150,15 @@ foreach ($p in '@openai/codex', '@moonshot-ai/kimi-code', '@earendil-works/pi-co
     Write-Host "  ✓ npm -g $p"
 }
 
-# ── 7. uv/pip 镜像(tuna)──
-Step "uv/pip 镜像(tuna)"
+# ── 7. uv/python 面(tuna 镜像 + 数据面进装位根)──
+Step "uv/python"
+[Environment]::SetEnvironmentVariable('UV_CACHE_DIR', "$ROOT\uv-cache", 'User')
+[Environment]::SetEnvironmentVariable('UV_PYTHON_INSTALL_DIR', "$ROOT\uv\python", 'User')
+[Environment]::SetEnvironmentVariable('UV_PYTHON_BIN_DIR', "$ROOT\uv\python", 'User')
 [Environment]::SetEnvironmentVariable('UV_DEFAULT_INDEX', 'https://pypi.tuna.tsinghua.edu.cn/simple', 'User')
-Write-Host "  ✓ UV_DEFAULT_INDEX=tuna"
+$env:UV_CACHE_DIR = "$ROOT\uv-cache"; $env:UV_PYTHON_INSTALL_DIR = "$ROOT\uv\python"; $env:UV_PYTHON_BIN_DIR = "$ROOT\uv\python"
+uv python install 3.12 2>$null
+Write-Host "  ✓ uv 数据面 → $ROOT(uv-cache / uv\python 3.12 / tuna 镜像)"
 
 # ── 8. VS Build Tools + vcpkg(大件,可跳;MSVC workload = Rust MSVC 链必需)──
 if (-not $SkipVS) {
