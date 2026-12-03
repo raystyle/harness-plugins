@@ -31,11 +31,11 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 | hook | 事件 | 行为 | 平台 |
 |-----|------|------|------|
 | bash-fix | PreToolUse(Bash) | chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活 | Windows(`cfg!(windows)` 守卫,他台零开销放行) |
-| bash-hint | PostToolUseFailure(Bash) | 反斜杠路径 / PowerShell 语法失败提示 | 同上 |
+| bash-hint | PostToolUseFailure(Bash) | 反斜杠路径 / PowerShell 语法失败 / powershell(5.1 legacy)换 pwsh 提示 | 同上 |
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警 | 三平台 |
 | session-archive | SessionEnd | transcript 增量镜像到 `<项目>/.claude/sessions/` + INDEX.md(字节游标 + 前缀校验);`HC_SESSION_ARCHIVE=0` 可关 | 三平台 |
 
-退出纪律(fail-open,吸收自 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) 的 exit discipline):内部错误/panic/未知载荷一律 exit 0 空输出,绝不挡工具调用。每次运行落会话 jsonl(`<项目根>/.claude/state/`,0.3.24 起操作数据项目自持;项目根定位失败 = 原子暴露:stderr 一行 + 零写入,绝不落全局),即状态栏 HOOK 行的数据源。
+退出纪律(fail-open,吸收自 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) 的 exit discipline):内部错误/panic/未知载荷一律 exit 0 空输出,绝不挡工具调用。每次运行落会话 jsonl(`<项目根>/.claude/state/`,0.3.24 起操作数据项目自持(0.3.26:bash-hint pwsh 优先 + herdr 两件进 setup 附属检测与 runtimes 清单);项目根定位失败 = 原子暴露:stderr 一行 + 零写入,绝不落全局),即状态栏 HOOK 行的数据源。
 
 ### evo 工具子命令
 
