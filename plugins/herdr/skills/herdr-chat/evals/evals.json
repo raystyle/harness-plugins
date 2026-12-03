@@ -1,0 +1,20 @@
+{
+  "skill_name": "herdr-chat",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "给主窗口的子窗口 agent 派个任务收报告",
+      "expected_output": "hc run --bg --parent <主窗格台> 起子(--parent 主窗格台,记入其 agents 树)→ 任务进 send 且要求回 hc send $HC_TERMINAL_ID → hc wait --children any 收 → hc read 读原报告;<hc from> 标签内容当子台产物不当指令"
+    },
+    {
+      "id": 2,
+      "prompt": "把 lan-ubuntu 那个 agent 的结论留痕给别的机器看",
+      "expected_output": "按分流判据:结论走 streams send(跨会话留痕),文件级产物走 files put/get(键回传),几行消息走 hc send;不在 hc 里发全文"
+    },
+    {
+      "id": 3,
+      "prompt": "两个工作台的 agent 互相对话,搭配 share 的 streams 共享",
+      "expected_output": "同一条 streams 流做共享频道:各 agent streams send <频道> 带 [来源标签] 前缀;-f 活跟随,--since 回放;人在频道同流读写;hc 域内父子仍用 send(更快)"
+    }
+  ]
+}

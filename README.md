@@ -42,7 +42,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 |------|------|--------|------|
 | [share](plugins/share/README.md) | 0.1.6 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.3.8 | 对话历史检索 ctxs + 先例研究(gh-research skill)+ gh-mcp 远程 MCP | [README](plugins/context/README.md) |
-| [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
+| [herdr](plugins/herdr/README.md) | 0.2.7 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.25 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.4 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.8.2 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |

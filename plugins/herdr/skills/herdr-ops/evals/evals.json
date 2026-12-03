@@ -1,0 +1,20 @@
+{
+  "skill_name": "herdr-ops",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "在本窗口开一个子窗口浮层",
+      "expected_output": "hc run --bg 起台(无显示面)→ herdr-app do terminal.peek --terminal <地址> 浮层(✕收/↗升tab/可拖);不误开 tab.new 分页或 pane.split 分屏"
+    },
+    {
+      "id": 2,
+      "prompt": "主窗口名下开个树状子窗口",
+      "expected_output": "先定位主窗格台址(herdr-app ls)→ hc run --bg --name X --parent <主窗格台> claude(显式挂链,不带 --parent 会挂瞬时 bash 断链)→ 左栏 sub_agents 树成;可再 peek 浮层显示"
+    },
+    {
+      "id": 3,
+      "prompt": "把 lan-ubuntu 的 claude 嵌到 harness-plugins 工作台",
+      "expected_output": "两条道按需选:远程空间(space.new --machine)整树落远端;或本空间 tab.new --argv hc attach 桥(远程空间判例 + attach 桥判例);远程挂树 --parent 用远程局部址"
+    }
+  ]
+}

@@ -49,6 +49,10 @@
 
 ## herdr
 
+- **0.2.7** — 三 skill 重组:herdr-ops(工作台布局)/herdr-chat(agent 交流+streams 群聊频道)/herdr-dev(mods+layout);views-dev 并入 herdr-dev
+
+- **0.2.6** — window-ops skill:窗口原语(空间/tab/窗格/子窗口浮层/窗口树)命令与成树条件沉淀
+
 - **0.2.5** — herdr-app/herdr-core 刷新到官方最新手册逐字(旧摘缺 agent.select/worktrees/checking 守卫等 12+ 行);
 - **0.2.4** — 同轮 bump
 - **0.2.3** — 描述同步
