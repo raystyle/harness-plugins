@@ -21,7 +21,7 @@
       "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
       "name": "context",
       "source": "./plugins/context",
-      "version": "0.4.2"
+      "version": "0.4.3"
     },
     {
       "category": "productivity",
@@ -49,7 +49,7 @@
       "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
       "name": "evo",
       "source": "./plugins/evo",
-      "version": "0.2.4"
+      "version": "0.2.5"
     },
     {
       "description": "officecli 官方 SKILL 收录(iOfficeAI/OfficeCLI):docx/xlsx/pptx 三面的创建/检查/修改,三层策略(读→DOM→XML),help 系统优先,驻留模式。",

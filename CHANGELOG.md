@@ -45,6 +45,8 @@
 
 ## context
 
+- **0.4.3** — 先例研究三道分工:gh-research(GitHub 主干)+ search-fetch(Web 道)+ 本机实证道;双 skill 互指
+
 - **0.4.2** — ctxs/gh-research 补 evals + SKILL 全 md LF 化
 
 - **0.3.9** — ctxs 超时排障判例(直连 1.5s 实测/9443 mTLS 常态告警/schannel 假 000)
@@ -147,6 +149,8 @@
 - 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"
 
 ## evo
+
+- **0.2.5** — adr ②B 深度分析补 Web 道/实证道引用(三道分工)
 
 - **0.2.4** — adr 深度分析步(坑史/演进/graph 三线)+ 四 skill flow 接线
 
