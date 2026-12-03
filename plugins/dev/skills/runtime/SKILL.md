@@ -27,6 +27,7 @@ winget --version   # 缺位 = 先补:App Installer(Microsoft Store / https://aka
 ```
 
 winget 是 Windows 装/修**主道**;Scoop 是补充道(winget 无此包/要单文件绿色版时,装位 `-ScoopDir` 指定根,本机 D:\agent-runtime\scoop)。winget 实操判例(三修沉淀):
+
 - **不钉 `--scope user`**:域序默认 user 优先、无则 machine 回退(官方 Settings.md);node/gsudo 等只有 machine MSI,钉 user = "找不到适用的安装程序"
 - **silent 必须**:MSI 向导弹窗会卡死无头跑(后台假活)
 - **不全局提权跑 winget**:admin 会丢 per-user 源(#3303/#1452);失败包用 gsudo 单包重试
