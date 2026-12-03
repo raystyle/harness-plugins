@@ -74,7 +74,7 @@ plugins/context/skills/           ctxs + gh-research(gh-mcp 官方原文)
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)
 plugins/dev/.mcp.json            远程 MCP:openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
-plugins/dev/skills/           adr + spec + audit + lint + gov + tlm + mcp2cli
+plugins/dev/skills/           adr + spec + refine + lint + gov + tlm + mcp2cli
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)
