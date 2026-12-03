@@ -58,26 +58,22 @@ pub fn run(args: &[String]) -> i32 {
         let mut out = String::new();
         for line in body.lines() {
             if line.contains(&pat) {
-                // 单元格第 2 列版本:| ... | X.Y.Z | 形
-                let re_cells: Vec<&str> = line.split('|').collect();
-                if re_cells.len() > 2 {
-                    let mut nl = String::new();
-                    for (i, cell) in re_cells.iter().enumerate() {
-                        if i > 0 {
-                            nl.push('|');
-                        }
-                        let t = cell.trim();
-                        if i >= 2 && t.chars().all(|c| c.is_ascii_digit() || c == '.') && t.contains('.') {
-                            nl.push(' ');
-                            nl.push_str(ver);
-                            nl.push(' ');
-                        } else {
-                            nl.push_str(cell);
-                        }
+                // 内容锚点:仅替换含旧版本号的格(列序无关;bump 脚本族按内容锚定先例)
+                let mut replaced = false;
+                let mut nl = String::new();
+                for cell in line.split('|') {
+                    if !replaced && cell.trim() == old {
+                        nl.push_str(" ");
+                        nl.push_str(ver);
+                        nl.push(' ');
+                        replaced = true;
+                    } else {
+                        nl.push_str(cell);
                     }
-                    out.push_str(&nl);
-                } else {
-                    out.push_str(line);
+                }
+                out.push_str(&nl);
+                if !replaced {
+                    eprintln!("release: README 行含锚点但无旧版本格 {old}(表过时?)");
                 }
             } else {
                 out.push_str(line);
