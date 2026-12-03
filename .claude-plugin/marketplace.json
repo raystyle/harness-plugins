@@ -50,6 +50,12 @@
       "name": "evo",
       "source": "./plugins/evo",
       "version": "0.2.4"
+    },
+    {
+      "name": "office",
+      "source": "./plugins/office",
+      "description": "officecli 官方 SKILL 收录(iOfficeAI/OfficeCLI):docx/xlsx/pptx 三面的创建/检查/修改,三层策略(读→DOM→XML),help 系统优先,驻留模式。",
+      "version": "0.1.0"
     }
   ]
 }

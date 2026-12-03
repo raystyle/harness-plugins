@@ -1,0 +1,20 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "name": "office",
+  "version": "0.1.0",
+  "description": "officecli 官方 SKILL 收录(iOfficeAI/OfficeCLI):docx/xlsx/pptx 三面的创建/检查/修改,三层策略(读→DOM→XML),help 系统优先,驻留模式。",
+  "author": {
+    "name": "raystyle"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/office",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "keywords": [
+    "agent",
+    "office",
+    "docx",
+    "xlsx",
+    "pptx",
+    "cli"
+  ]
+}

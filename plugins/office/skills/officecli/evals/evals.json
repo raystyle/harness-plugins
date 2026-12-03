@@ -1,0 +1,15 @@
+{
+  "skill_name": "officecli",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我检查这个 docx 有没有排版问题",
+      "expected_output": "officecli 检查道:query/check 面按 L1 读优先;不确定属性名先 help docx paragraph(不猜);结构化 --json"
+    },
+    {
+      "id": 2,
+      "prompt": "给这个 pptx 加一页图表",
+      "expected_output": "三层策略 L2 DOM 修改(officecli set/add);驻留模式 open→操作→close;help 系统查 pptx 元素 schema"
+    }
+  ]
+}
