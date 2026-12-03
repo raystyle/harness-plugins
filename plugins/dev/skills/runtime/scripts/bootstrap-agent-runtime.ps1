@@ -29,12 +29,12 @@ function WInstall($id, $name) {
     }
     # 官方域序:user 优先、无则 machine(Settings.md preferences);不钉 --scope(实抓:node
     # 只有 machine MSI,钉 user = "找不到适用的安装程序")。silent 必须:MSI 向导卡死无头跑。
-    winget install $id --accept-package-agreements --accept-source-agreements --silent | Out-Null
+    winget install $id --accept-package-agreements --accept-source-agreements --silent --disable-interactivity | Out-Null
     if ($LASTEXITCODE -eq 0) {
         Write-Host "  ✓ $id($name)装毕"
     } else {
         # 失败二档:单包 gsudo 提权重试(admin 全局跑会丢 per-user 源,所以只在包级用,不全局提权)
-        gsudo winget install $id --accept-package-agreements --accept-source-agreements --silent 2>$null | Out-Null
+        gsudo winget install $id --accept-package-agreements --accept-source-agreements --silent --disable-interactivity 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) { Write-Host "  ✓ $id($name)装毕(gsudo)" }
         else { Write-Host "  ✗ $id($name)失败(重跑续装)" -ForegroundColor Yellow }
     }
