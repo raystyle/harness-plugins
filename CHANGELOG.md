@@ -4,7 +4,7 @@
 
 ## config
 
-- **0.3.29** — tool-fix 更名(bash-hint→通用工具面;WebFetch/WebSearch 失败提示改走 search-fetch)+ CARGO_HOME/RUSTUP_HOME 进用户 env
+- **0.3.29** — tool-hint 更名(bash-hint→通用工具面;WebFetch/WebSearch 失败提示改走 search-fetch)+ CARGO_HOME/RUSTUP_HOME 进用户 env
 
 - **0.3.28** — LSP 键名修正:PSES 用本名(PowerShellEditorServices,非宿主壳 pwsh);PSES_HOME 装位变量补
 
@@ -147,3 +147,7 @@
 ## mcps
 
 - **0.1.1** — openobserve MCP server 改名 openobserve-mcp(工具名与 server 名一致)
+
+## config
+
+- **0.3.30** — hook 定名 tool-hint(用户裁定;原 tool-fix/bash-hint 兼容);uv\python PATH 段补注册
