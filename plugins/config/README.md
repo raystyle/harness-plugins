@@ -22,7 +22,7 @@ crate 在仓级 `crates/harness-call/`(0.3.10 起迁出 plugins/config/statuslin
 
 HOOK 行合并态:静态三源清单(全局/项目级 settings + 已启用插件 manifest)为底,本会话跑过的叠 `✓/✗ 名 耗时`(绿/红),未触发的 `◌ 名` 灰显——全貌恒在。
 
-三平台(Windows/macOS/Linux)由 CI 矩阵把门(`.github/workflows/build.yml`)。无 Rust 的机器可投放预构建二进制到 `scripts/bin/harness-call`(CI artifact 即产物)。
+三平台(Windows/macOS/Linux)由 CI 矩阵把门(`.github/workflows/build.yml`)。无 Rust 的机器走**预投放二进制**:仓内 `bash plugins/config/scripts/drop-binary.sh` 投本平台产物到 `scripts/bin/<triple>/`(随插件包分发,插件缓存无源码时 setup 直接用);多平台产物 = CI artifact 按 triple 名拷入同目录。setup 解析序:cargo 构建(有源码有 cargo)→ `<triple>/` 预投放 → 旧平铺形(兼容)。
 
 ### hook 派发
 

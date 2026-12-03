@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.25** — 预投放二进制发布链:drop-binary.sh(本平台投放进插件包)+ setup 按 triple 探测(缓存形免 cargo 走通,crate 缺位降级非致命)
+
 - **0.3.24** — 操作数据项目化(ADR-0006):runlog/版本缓存/哨兵/gitinfo 缓存迁 <项目根>/.claude/state;project_root 原子定位(定位失败零写入+stderr,HOME 误判修)
 
 - **0.3.23** — flow 子命令:DAG 状态任务控制(sqlite 状态 + evo.json 模板 + deps 强制门)+ adr edit --body 修复

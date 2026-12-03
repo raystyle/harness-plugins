@@ -22,23 +22,38 @@ mkdir -p "$bin_dir"
 
 # ── 1. 构建 ──
 crate_dir="$plugin_root/../../crates/harness-call"
-# 0.3.10 起 crate 迁仓级 crates/harness-call(原 plugins/config/statusline)
-if [ ! -f "$crate_dir/Cargo.toml" ]; then
-  echo "setup: 缺 Rust crate($crate_dir/Cargo.toml,需 config ≥0.3.0)" >&2
-  exit 1
-fi
+# 0.3.10 起 crate 迁仓级 crates/harness-call(原 plugins/config/statusline)。
+# 源码缺位(插件缓存形)不致命——预投放二进制可兜;两者皆无才红。
 exe=""
-if command -v cargo >/dev/null 2>&1; then
+# 平台 triple(预投放二进制按 triple 分目录;rustc 缺席时 uname 推)
+triple="$(rustc -vV 2>/dev/null | awk '/^host:/ {print $2}')"
+if [ -z "$triple" ]; then
+  case "$(uname -s)/$(uname -m)" in
+    MINGW*|MSYS*|CYGWIN*/*) triple="x86_64-pc-windows-msvc" ;;
+    Linux/x86_64)           triple="x86_64-unknown-linux-gnu" ;;
+    Linux/aarch64)          triple="aarch64-unknown-linux-gnu" ;;
+    Darwin/arm64)           triple="aarch64-apple-darwin" ;;
+    Darwin/*)               triple="x86_64-apple-darwin" ;;
+    *) triple="unknown" ;;
+  esac
+fi
+if [ -f "$crate_dir/Cargo.toml" ] && command -v cargo >/dev/null 2>&1; then
+  # 有源码有 cargo:本地构建(开发态/主仓机,升级即得最新)
   (cd "$crate_dir" && cargo build --release --quiet)
   exe="$(cd "$crate_dir/../.." && pwd)/target/release/harness-call"
   if [ ! -f "$exe" ]; then
     exe="$exe.exe"
   fi
+elif [ -n "$triple" ] && { [ -f "$plugin_root/scripts/bin/$triple/harness-call" ] || [ -f "$plugin_root/scripts/bin/$triple/harness-call.exe" ]; }; then
+  # 预投放二进制(drop-binary.sh 投的,随插件包分发;插件缓存无源码时走它)
+  exe="$plugin_root/scripts/bin/$triple/harness-call"
+  [ -f "$exe" ] || exe="$exe.exe"
 elif [ -f "$plugin_root/scripts/bin/harness-call" ]; then
-  # 预投放二进制(CI 构建产物,免 Rust 环境的机器用)
+  # 旧平铺形(兼容;0.3.25 前的投放)
   exe="$plugin_root/scripts/bin/harness-call"
 else
-  echo "setup: 无 cargo 且无预构建二进制(装 Rust:https://rustup.rs,或投放 $plugin_root/scripts/bin/harness-call)" >&2
+  echo "setup: 无源码(插件缓存形)且无本平台($triple)预投放二进制" >&2
+  echo "  三选一:装 Rust(rustup.rs)本地构建 / 仓内跑 drop-binary.sh 投放 / CI artifact 拷 plugins/config/scripts/bin/$triple/" >&2
   exit 1
 fi
 [ -f "$exe" ] || { echo "setup: 构建产物缺失:$exe" >&2; exit 1; }
