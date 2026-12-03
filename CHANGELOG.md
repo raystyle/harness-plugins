@@ -51,7 +51,6 @@
 
 - **0.5.0** — 定名:reflect→refine(改进英文缩写),evo→spec(RFC 形);循环 adr→spec→refine→adr;描述按新定位重写
 - **0.4.6** — 三 skill 循环成形:adr→evo→reflect→adr 互指与 README 循环图;evo 补先例对照相(写规则前 gh-mcp 搜同域纪律与踩坑线)
-
 - **0.4.5** — evo 补先例对照相:写规则前 gh-mcp 搜同域纪律(search_code 实现线 + search_issues 踩坑线),先例抄注明出处、无先例才自创;持续改进增第三线(先例演化跟)
 - **0.4.4** — evo skill 重定义:错误信号养成 → 规则查漏补全(每代码文件对齐 rule;渐进 skill 格式省上下文;历史提交+对话持续改进)
 - **0.4.3** — gov 更名(clean→gov,governance 缩写);治理面扩展三节(hook/文档/结构)
