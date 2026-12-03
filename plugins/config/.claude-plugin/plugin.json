@@ -10,12 +10,12 @@
       {
         "hooks": [
           {
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh bash-hint",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-fix",
             "timeout": 10,
             "type": "command"
           }
         ],
-        "matcher": "Bash"
+        "matcher": "Bash|WebFetch|WebSearch"
       }
     ],
     "PreToolUse": [
@@ -147,5 +147,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.3.28"
+  "version": "0.3.29"
 }

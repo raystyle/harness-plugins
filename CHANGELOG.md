@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.29** — tool-fix 更名(bash-hint→通用工具面;WebFetch/WebSearch 失败提示改走 search-fetch)+ CARGO_HOME/RUSTUP_HOME 进用户 env
+
 - **0.3.28** — LSP 键名修正:PSES 用本名(PowerShellEditorServices,非宿主壳 pwsh);PSES_HOME 装位变量补
 
 - **0.3.27** — LSP 键名改命令原始名(rumdl/pwsh/ty/typescript-language-server;markdown-lsp 等别名退役)
