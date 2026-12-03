@@ -1,6 +1,6 @@
 ---
 name: adr
-description: Requirement-driven implementation process with precedent research. Restates the requirement with acceptance form, uses gh-mcp to find the industry-leading projects, code, and libraries for the need, deep-analyzes them including their bugs, test cases, and commit history to mine pitfalls, then implements the requirement against the best precedent and records the decision. Use when the user says 实现需求、新功能、先例研究、对照先例、开个需求、how does the industry do X, or when starting any non-trivial feature. Do not use for compliance scanning (lint skill), rule formation from session history (evo skill), or telemetry (tlm skill).
+description: Requirement-driven implementation process with precedent research. Restates the requirement with acceptance form, uses gh-mcp to find the industry-leading projects, code, and libraries for the need, deep-analyzes them including their bugs, test cases, and commit history to mine pitfalls, then implements the requirement against the best precedent and records the decision. Use when the user says 实现需求、新功能、先例研究、对照先例、开个需求、how does the industry do X, or when starting any non-trivial feature. Do not use for compliance scanning (lint skill), rule drafting (spec skill), or telemetry (tlm skill).
 ---
 
 # adr — 需求驱动先例实现流程
@@ -40,6 +40,6 @@ description: Requirement-driven implementation process with precedent research. 
 
 方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call evo lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
 
-## 三 skill 循环(adr → evo → reflect → adr)
+## 三 skill 循环(adr → spec → review → adr)
 
-adr 落的新代码产生新规则需求(evo 查漏补全);evo 养的规则约束后续实现;代码长成后 reflect 对照先例改进——改进又开新 adr。循环体,不是三个孤岛。
+adr 落的新代码产生新规则需求(spec 查漏补全);spec 养的规则约束后续实现;代码长成后 refine 对照先例改进——改进又开新 adr。循环体,不是三个孤岛。

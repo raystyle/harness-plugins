@@ -1,6 +1,6 @@
 ---
 name: tlm
-description: Production telemetry for improving a running project — instrument it with the OTel SDK, ship logs/metrics/traces to OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes. Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule formation (evo skill).
+description: Production telemetry for improving a running project — instrument it with the OTel SDK, ship logs/metrics/traces to OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes. Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule drafting (spec skill).
 ---
 
 # tlm — 生产环境遥测接入与分析(telemetry)

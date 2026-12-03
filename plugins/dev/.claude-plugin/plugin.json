@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "开发体系七 skill:adr、reflect、evo(规则查漏补全:每代码文件对齐 rule,渐进 skill 格式,历史提交+对话持续改进)、lint、gov(治理:按插件形态消融;hook/文档/结构三面)、tlm、mcp2cli。工具在 config 插件 harness-call。",
+  "description": "开发体系七 skill:adr(先例实现)、spec(规则规范 RFC 形:每代码文件对齐 rule,先例对照起草,三线持续改进)、refine(存量改进:现状盘点,先例差距三档,基线对比)、lint(合规四道门)、gov(治理:消融+hook/文档/结构)、tlm(遥测)、mcp2cli。工具在 config 插件 harness-call。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/dev",
   "keywords": [
     "telemetry",
@@ -15,5 +15,5 @@
   "license": "MIT",
   "name": "dev",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.6"
+  "version": "0.5.0"
 }

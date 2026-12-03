@@ -16,16 +16,16 @@ description: Govern a project by the current plugin shape — inventory the repo
 | `tools/system-lint.*` 体系检查 | `harness-call lint`(六面:内置 relations 十五类 + alint 外部门) | **按查拆分**:插件已覆盖的消融;仓专属检查平移为声明式 relations,不养本地 mjs |
 | `hooks/archive-session` + 补漏脚本 | config 插件 session-archive hook(plugin.json 注册)+ `harness-call hook session-archive` 手动补漏 | 消融:settings 删本地注册 |
 | `hooks/guard-dangerous` 危险命令拦截 | Claude Code 原生 `permissions.deny`(settings.json) | 消融:模式转 deny 列表,零 hook 零 node |
-| `hooks/verify-evidence` / `adr-trigger` 提醒类 | 插件 skill 的 description 触发面(adr/evo/lint) | 消融:提醒语义弱,触发面已覆盖 |
+| `hooks/verify-evidence` / `adr-trigger` 提醒类 | 插件 skill 的 description 触发面(adr/spec/lint) | 消融:提醒语义弱,触发面已覆盖 |
 | 本地 statusline 脚本 | config 插件 harness-call 渲染(setup 接线) | 消融 |
-| 术语/受控词表(mjs 内硬编码) | evo.json `term_rules`(声明式,规则即数据) | 平移 |
+| 术语/受控词表(mjs 内硬编码) | .claude/evo.json `term_rules`(声明式,规则即数据) | 平移 |
 
 ## 流程(五步,每步有证据)
 
 1. **盘点**:`ls tools/ .claude/hooks/` + settings.json hooks/permissions 段 + skills 目录,逐个对照上表;输出保留/迁移/存疑三档清单,存疑问用户
 2. **基线**:迁移前本地实现真跑留证(各 lint 退出码、graph STALE 数、trace 四组数)——对拍依据
 3. **接线**:确认 `harness-call` 在 PATH(config 插件 ≥0.3.10,过期先 `cargo build --release` 重部署);种 `.claude/evo.json`——边表从本地 system-graph 平移、relations 对照 harness-plugins 仓形;`lint` 红属预期(规则未种全)
-4. **对拍**:插件跑同输入与第 2 步基线比对——**结构性指标为准**(文件数/事件数必一致);prompt 口径差异记判例不阻迁移(各实现噪声过滤器不同);不一致 = 插件 bug 优先修插件(evo 流程),不回退
+4. **对拍**:插件跑同输入与第 2 步基线比对——**结构性指标为准**(文件数/事件数必一致);prompt 口径差异记判例不阻迁移(各实现噪声过滤器不同);不一致 = 插件 bug 优先修插件(spec 流程),不回退
 5. **消融**:删本地重合实现(代码+测试+hooks 注册);git 一次提交记迁移;`CLAUDE.md`/`.claude/README.md`/skills 同轮改指插件命令;justfile/makefile 的 lint/graph recipe 改指 `harness-call lint`/`graph`
 
 ## 对拍基准指标(结构对拍)

@@ -1,9 +1,9 @@
 ---
-name: reflect
-description: Self-review and renewal of existing project code. Surveys what the project already has (intent history + current implementation), searches the industry-leading precedents for each discovered weakness, analyzes their strengths and our gaps, then improves the code against them. Use when the user says 自省、复盘现有代码、对照先例改进、体系升级、看看业界怎么做、reflect, or for periodic system upgrades after major requirements land. Do not use for new-feature precedent research (adr skill — that starts from a requirement, this starts from existing code), rule formation (evo skill), compliance scanning (lint), or telemetry (tlm).
+name: refine
+description: Review existing project code against industry precedents. Surveys what the project has (git history + current implementation), searches the industry-leading precedents for each weakness, analyzes their strengths and our gaps, then improves the code — every finding is a review verdict with data fingerprints. Use when the user says 审查、review 一下、复盘存量、对照先例改进、看看业界怎么做、code review、自省改进, for periodic system reviews after major changes land. Do not use for new-feature work (adr skill), rule drafting (spec skill), or compliance scanning (lint).
 ---
 
-# reflect — 存量代码自省与先例改进
+# review — 存量代码审查与先例改进
 
 与 adr 同一流程骨架,起点相反:adr 从**需求**出发找先例实现,reflect 从**已有代码**出发找差距。不新增功能,专做"现状盘点 → 业界对照 → 改进落地"。
 
@@ -56,6 +56,6 @@ description: Self-review and renewal of existing project code. Surveys what the 
 - 病灶没有先例可对照时,自创方案记 ADR,不留"待定"
 - 大改拆轮:一轮一个主题(如"遥测面"/"工具面"分轮),不混锅
 
-## 三 skill 循环(adr → evo → reflect → adr)
+## 三 skill 循环(adr → spec → review → adr)
 
-reflect 改进产出的新形态代码由 evo 补规则;改进中的方向性决定回 adr 留档;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。
+refine 改进产出的新形态代码由 spec 补规则;改进中的方向性决定回 adr 留档;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。

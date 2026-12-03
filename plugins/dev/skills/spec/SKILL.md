@@ -1,9 +1,9 @@
 ---
-name: evo
-description: Rule gap-filling for a project — every code file must be covered by a Claude Code rule. Scans each file's paths domain against .claude/rules/ to find uncovered files or stale rules, writes rules in the progressive skill format (paths frontmatter + lean imperative lines, context loads on touch), and continuously improves the rule set from git history and past conversations. Use when the user says 查漏补全、规则查漏、每个文件都要有规则、补规则、规则体系、rule coverage、规则扫描, after a governance round, or periodically to keep rule coverage at 100%. Do not use for production telemetry (tlm), project ablation (gov skill), or precedent research (adr skill).
+name: spec
+description: Spec/rule gap-filling for a project (RFC behavior) — every code file must be covered by a Claude Code rule (the spec). Scans each file's paths domain against .claude/rules/ for uncovered files or stale specs, drafts rules like RFCs (search precedents first, cite sources, progressive skill format), and continuously revises the spec set from git history and conversations. Use when the user says 查漏补全、规则查漏、每个文件都要有规则、补规则、写规范、spec、RFC、rule coverage, after an adr implementation lands, or periodically for 100% spec coverage. Do not use for production telemetry (tlm), project ablation (gov), or new-feature precedent research (adr skill).
 ---
 
-# evo — 规则查漏补全与持续改进
+# spec — 规则规范查漏补全与持续改进(spec/RFC 行为)
 
 **每个代码文件都必须对齐 Claude Code 规则**:文件被触碰时规则自动载入(paths 域),模型不用重新学习。规则不齐 = 文件裸奔。上下文贵,所以 rule 用 skill 的渐进方式写(正文薄,细节外移),持续从历史提交与对话中补全。
 
@@ -80,6 +80,6 @@ paths:
 - 规则密度以覆盖为度:100% 文件有域,不为凑数写空规则
 - 可机械判定的错误优先进 relations/lint 门(rules 只收非机械纪律)
 
-## 三 skill 循环(adr → evo → reflect → adr)
+## 三 skill 循环(adr → spec → review → adr)
 
-evo 养的规则约束 adr 实现;reflect 发现的先例差距回灌规则改进;规则的 paths 域随 reflect 的重构调整。规则体系是循环的燃料与产物。
+spec 养的规则约束 adr 实现;reflect 发现的先例差距回灌规则改进;规则的 paths 域随 reflect 的重构调整。规则体系是循环的燃料与产物。
