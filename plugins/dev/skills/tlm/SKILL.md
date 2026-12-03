@@ -42,7 +42,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 ## ② 分析(线上真实流量查询)
 
-查询工具来自本插件(dev)自持的 openobserve 远程 MCP。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
+查询工具来自 openobserve-mcp 远程 MCP(注册面在 mcps 插件)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
 
 工具选择与 SearchSQL traces 已知坑见 [references/query-tools.md](references/query-tools.md)。
 

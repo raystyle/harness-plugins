@@ -7,7 +7,7 @@
 | server | 端点 | 认证变量 |
 |--------|------|----------|
 | gh-mcp | `http://<GH_MCP_HOST>:8080/mcp` | `GH_MCP_BEARER_TOKEN` |
-| openobserve | `<OPENOBSERVE_URL>/api/<OPENOBSERVE_ORG>/mcp` | `OPENOBSERVE_AUTH_TOKEN` |
+| openobserve-mcp | `<OPENOBSERVE_URL>/api/<OPENOBSERVE_ORG>/mcp` | `OPENOBSERVE_AUTH_TOKEN` |
 
 连接变量放用户 settings.json env,不进本仓。gh-mcp 与 openobserve 服务端走 LAN 部署([ohmymcp](https://github.com/raystyle/ohmymcp) fleet)。
 
@@ -16,5 +16,5 @@
 | MCP | 使用 skill | 宿主插件 |
 |-----|-----------|---------|
 | gh-mcp | gh-research(官方流程:检索七工具 + graph 知识图三件套) | context |
-| openobserve | tlm(schema-first 查询道 + 埋点部署) | dev |
+| openobserve-mcp | tlm(schema-first 查询道 + 埋点部署) | dev |
 | mcp2cli | mcp2cli(YAML 绑定 → 类型化命令 → --json 信封) | dev |

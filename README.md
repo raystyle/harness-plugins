@@ -1,6 +1,6 @@
 # harness-plugins — 私有 Claude Code 插件市场
 
-harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:八个插件覆盖多机协作、上下文检索、终端编排、开发环境、进化循环、运维治理、Office 文档与 MCP 注册,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve)驱动。
+harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:八个插件覆盖多机协作、上下文检索、终端编排、开发环境、进化循环、运维治理、Office 文档与 MCP 注册,由一个 Rust 单二进制(harness-call)、一个上游 CLI(agent-primitives)和两个远程 MCP 服务(gh-mcp、openobserve-mcp)驱动。
 
 | 插件 | 能力 |
 |------|------|
@@ -9,9 +9,9 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
 | config | statusline 状态栏 + 四 hook + 六 LSP + harness-call 工具箱(lint/graph/trace/adr/release/遥测)|
 | evo | 进化循环:adr(先例实现)→ spec(规则规范)→ refine(存量改进)+ gov(治理消融驱动)|
-| dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用)+ 自持 openobserve MCP |
+| dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用)+ openobserve-mcp(注册在 mcps) |
 
-上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署)、openobserve(遥测查询,OTel)。
+上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署)、openobserve-mcp(遥测查询,OTel)。
 
 ## 安装
 
@@ -47,16 +47,16 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [herdr](plugins/herdr/README.md) | 0.2.9 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.26 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.4 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
-| [dev](plugins/dev/README.md) | 0.8.3 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.8.3 | lint(合规)+ tlm(生产遥测)+ mcp2cli + openobserve-mcp(注册在 mcps) | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.0 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
-| [mcps](plugins/mcps/README.md) | 0.1.0 | MCP 注册中心:gh-mcp + openobserve 远程注册(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
+| [mcps](plugins/mcps/README.md) | 0.1.1 | MCP 注册中心:gh-mcp + openobserve-mcp 远程注册(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 
 ## 能力面汇总
 
 | 面 | 清单 |
 |------|------|
 | skill(19)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli · office:officecli |
-| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询)——注册面归 [mcps](plugins/mcps/README.md) 插件,均 [ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署 |
+| MCP(2)| 0.1.1 |
 | LSP(6)| Python(ty)· TypeScript · rust-analyzer · gopls · PowerShell(PSES)· markdown(rumdl) |
 | hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
 | 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|

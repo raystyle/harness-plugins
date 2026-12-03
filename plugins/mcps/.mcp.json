@@ -7,7 +7,7 @@
         "Authorization": "Bearer ${GH_MCP_BEARER_TOKEN:-}"
       }
     },
-    "openobserve": {
+    "openobserve-mcp": {
       "type": "http",
       "url": "${OPENOBSERVE_URL:-http://100.64.0.4:5080}/api/${OPENOBSERVE_ORG:-default}/mcp",
       "headers": {

@@ -137,3 +137,7 @@
 - **0.2.3** — gov/README 文风清理(出处后缀禁令落地)
 
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
+
+## mcps
+
+- **0.1.1** — openobserve MCP server 改名 openobserve-mcp(工具名与 server 名一致)
