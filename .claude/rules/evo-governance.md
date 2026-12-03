@@ -8,6 +8,8 @@ paths:
 
 # 治理工具面纪律(自省轮 2026-12-03)
 
+## 纪律
+
 - **改 relations 引擎(lint.rs/relations.rs)后**:新门先造违例确认能红再绿;`harness-call lint` 六面 + `cargo test` 连跑
 - **skill 变更走 harness-call release**:版本 bump 四面同步(plugin.json/marketplace/README/CHANGELOG)一条命令,不手工
 - **SKILL.md 正文 ≤90 行**:细节外移 references/(官方渐进三层);references/ 文件必须被正文引用(孤儿门把守)

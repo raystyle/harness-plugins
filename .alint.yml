@@ -13,7 +13,7 @@ rules:
   - id: claude-rules-paths
     kind: file_content_matches
     paths: [".claude/rules/*.md"]
-    pattern: '^paths:'
+    pattern: '(?m)^paths:'
     message: >-
       rules 文件必须带 frontmatter paths 域(只在对应对径文件被触及时才载入,
       省上下文);先例:pve-mcp/vulnforge/herdr-ccoe 全部 rules 一致。

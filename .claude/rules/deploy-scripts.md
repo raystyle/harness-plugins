@@ -9,6 +9,8 @@ paths:
 
 # 部署与 skill 脚本面
 
+## 纪律
+
 - bash 幂等检查先 tr -d '
 ' 再 grep -qx(autocrlf 判例:本仓 .gitignore 曾重复 6 次)
 - Windows 路径传参用盘符形 D:/…(MSYS 形 /d/ 传 node 报 Cannot find module)

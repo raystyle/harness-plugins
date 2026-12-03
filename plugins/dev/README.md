@@ -6,7 +6,7 @@
 |---|---|
 | lint | 项目合规扫描:目录结构/文件/文档内容三层,harness-call evo lint + alint + rumdl 四道门,逐发现裁定(修/立规/基线)+ 红绿纪律 |
 | mcp2cli | MCP 服务器原生化 CLI 使用指导:YAML 绑定→类型化命令→--json 信封/CI 模式→profile 覆盖 |
-| tlm | 生产环境遥测接入与分析(telemetry 缩写):OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
+| tlm | 生产环境遥测接入与分析:OTel SDK 埋点部署 → openobserve MCP 查询(schema-first SQL)→ 线上真实流量定位慢路径/错误热点/性能回退 → 修复清单进开发流程 |
 
 ## 归属说明
 
@@ -14,7 +14,7 @@
 
 ## 自持远程 MCP(openobserve)
 
-`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(`.mcp.json` 注册,私有网络部署,连接变量见 telemetry skill)。
+`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(`.mcp.json` 注册,私有网络部署,连接变量见 tlm skill)。
 
 ## 边界
 

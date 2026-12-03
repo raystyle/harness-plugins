@@ -45,14 +45,17 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.17 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.0 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
-| [dev](plugins/dev/README.md) | 0.7.0 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [dev](plugins/dev/README.md) | 0.7.0 | lint(合规)+ tlm(生产遥测)+ mcp2cli + 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
-能力面汇总:
+## 能力面汇总
 
-- **skill(18)**:share 四域 + ctxs + gh-research + herdr 双官方 + views-dev + evo 循环四件(adr/spec/refine/gov)+ dev 运维三件(lint/tlm/mcp2cli)
-- **MCP(2 远程)**:gh-mcp(Bearer 预共享 token,context 插件)+ openobserve(遥测查询,dev 插件),均 ohmymcp fleet 部署
-- **LSP(6)**:Python(ty)/ TypeScript / rust-analyzer / gopls / PowerShell / markdown(rumdl)
-- **hook(4)**:bash-fix(PreToolUse Windows 编码前缀)、bash-hint(PostToolUseFailure 纠偏)、runtime-detect(SessionStart 环境探测 + 健康告警)、session-archive(SessionEnd 归档)
+| 面 | 清单 |
+|------|------|
+| skill(18)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli |
+| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询),均 ohmymcp fleet 部署 |
+| LSP(6)| Python(ty)· TypeScript · rust-analyzer · gopls · PowerShell(PSES)· markdown(rumdl) |
+| hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
+| 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|
 
 ## 环境前提
 
