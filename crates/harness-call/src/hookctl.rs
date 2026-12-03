@@ -397,6 +397,8 @@ const HEALTH_PROBES: &[(&str, &str, &str)] = &[
     ("ports", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
     ("pipes", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;tailcat 引擎缺位时查 tailcat 服务"),
     ("hc", "--help", "herdr-core 未正常响应——查 ~/.herdr/ 配置与 herder 服务状态"),
+    ("alint", "--version", "cargo install alint 或 curl -fsSL https://alint.org/install.sh | bash(harness-call lint 的外部门;缺位时 relations 面照常把门"),
+    ("gh-mcp", "--version", "uv tool install git+https://github.com/raystyle/gh-mcp(context 插件本地 stdio 形;远程 HTTP 形走 GH_MCP_HOST 环境变量,无需本地装"),
 ];
 
 // 探测一次轻量子命令:非零退出或输出含 structured error 指路 → Some(异常说明)

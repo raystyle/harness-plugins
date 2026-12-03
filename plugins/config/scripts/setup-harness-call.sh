@@ -28,8 +28,8 @@ if [ ! -f "$crate_dir/Cargo.toml" ]; then
 fi
 exe=""
 if command -v cargo >/dev/null 2>&1; then
-  (cd "$crate_dir" && cargo build --release --quiet --target-dir "$crate_dir/target")
-  exe="$crate_dir/target/release/harness-call"
+  (cd "$crate_dir" && cargo build --release --quiet)
+  exe="$(cd "$crate_dir/../.." && pwd)/target/release/harness-call"
   if [ ! -f "$exe" ]; then
     exe="$exe.exe"
   fi
@@ -116,3 +116,19 @@ if [ -d .git ] && [ -f .gitignore ]; then
     echo "已加 .gitignore:.claude/sessions/*.jsonl"
   fi
 fi
+
+# ── 7. 插件附属工具检测与安装指导(检测必装,指导给命令不自动装)──
+echo ""
+echo "── 插件附属工具检测 ──"
+check_tool() {
+  if command -v "$1" >/dev/null 2>&1; then
+    echo "  ✓ $1 已装($(command -v "$1"))"
+  else
+    echo "  ✗ $1 未装 — $2"
+  fi
+}
+check_tool files "uv tool install git+https://github.com/raystyle/agent-primitives.git(五原语命令)"
+check_tool alint "cargo install alint(或 curl -fsSL https://alint.org/install.sh | bash;evo lint 外部门)"
+check_tool rumdl "cargo install rumdl --locked(markdown 结构门)"
+check_tool jq "winget install jqlang.jq(setup 自身依赖)"
+echo "  (未装的按命令装;装完重跑本脚本刷新检测)"

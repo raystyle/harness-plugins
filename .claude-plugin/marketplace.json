@@ -35,7 +35,7 @@
       "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
       "name": "config",
       "source": "./plugins/config",
-      "version": "0.3.16"
+      "version": "0.3.17"
     },
     {
       "category": "productivity",
@@ -45,11 +45,11 @@
       "version": "0.7.0"
     },
     {
+      "category": "productivity",
+      "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
       "name": "evo",
       "source": "./plugins/evo",
-      "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
-      "version": "0.2.0",
-      "category": "productivity"
+      "version": "0.2.0"
     }
   ]
 }

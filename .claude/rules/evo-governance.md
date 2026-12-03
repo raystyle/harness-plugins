@@ -1,8 +1,9 @@
 ---
 paths:
   - "crates/harness-call/src/**"
-  - "plugins/dev/skills/**"
+  - "plugins/*/skills/**"
   - ".claude/evo.json"
+  - ".adrs/**"
 ---
 
 # 治理工具面纪律(自省轮 2026-12-03)

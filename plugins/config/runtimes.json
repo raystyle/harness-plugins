@@ -190,7 +190,7 @@
      "gh"
     ],
     [
-     "rg (ripgrep)",
+     "rg",
      "rg"
     ],
     [
@@ -198,7 +198,7 @@
      "fd"
     ],
     [
-     "ast-grep (sg)",
+     "ast-grep",
      "ast-grep"
     ],
     [
@@ -218,32 +218,40 @@
      "ffmpeg"
     ],
     [
-     "files (agent-primitives)",
+     "files",
      "files"
     ],
     [
-     "streams (agent-primitives)",
+     "streams",
      "streams"
     ],
     [
-     "ctxs (agent-primitives)",
+     "ctxs",
      "ctxs"
     ],
     [
-     "ports (agent-primitives)",
+     "ports",
      "ports"
     ],
     [
-     "pipes (agent-primitives)",
+     "pipes",
      "pipes"
     ],
     [
-     "hc (herdr-core)",
+     "hc",
      "hc"
     ],
     [
      "herdr-app",
      "herdr-app"
+    ],
+    [
+     "alint",
+     "alint"
+    ],
+    [
+     "gh-mcp",
+     "gh-mcp"
     ]
    ]
   },
