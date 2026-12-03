@@ -16,17 +16,15 @@ description: Herdr window primitives and their exact commands — space(工作�
 | 主窗格(主窗口) | tab 的首 pane | tab.new 自带;`agent.focus --terminal <t>` 聚焦 | 当前 tab 的主显示位 |
 | 分屏窗格(分屏窗口) | pane | `herdr-app do pane.split --direction right --argv '[…]'` | 同 tab 内左右/上下分格;`pane.close --pane P` 关 |
 | 子窗口(浮层) | overlay(peek) | `herdr-app do terminal.peek --terminal <t>` | 浮在当前 tab 上:✕ 收回 / ↗ 升格 tab / 可拖动 |
-| 窗口树 | sub_agents | 见下"窗口树的形成条件" | 左栏 agents 列表的 └├ 嵌套 |
+| 窗口树 | sub_agents | 见下"窗口树的形成条件" | 左栏 agents 列表嵌套 |
 
 ## 布局层级
 
-```text
-space(空间)── 绑机器(machine)与 folder
-  └─ tab(分页)──── 顶栏切换
-      └─ pane(窗格)── 主窗格 + 分屏窗格
-          └─ terminal(台,herdr-core 管)── 生命面与显示面分离
-浮层(peek)── 不占 tab/pane,叠在当前视图上
-```
+- space(空间):绑机器(machine)与 folder
+  - tab(分页):顶栏切换
+    - pane(窗格):主窗格 + 分屏窗格
+      - terminal(台,herdr-core 管):生命面与显示面分离
+- 浮层(peek):不占 tab/pane,叠在当前视图上
 
 ## 窗口树的形成条件
 

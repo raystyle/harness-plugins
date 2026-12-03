@@ -177,6 +177,7 @@ fn run_relations() -> Vec<String> {
             "code_symbol_documented" => super::relations::code_symbol_documented(rel, &mut out),
             "dir_index_parity" => super::relations::dir_index_parity(rel, &mut out),
             "hook_shape" => super::relations::hook_shape(rel, &mut out),
+            "hook_dispatch_parity" => super::relations::hook_dispatch_parity(rel, &mut out),
             "project_skills_shape" => super::relations::project_skills_shape(rel, &mut out),
             "secret_untracked" => super::relations::secret_untracked(rel, &mut out),
             "adr_governance" => super::relations::adr_governance(rel, &mut out),

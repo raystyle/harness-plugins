@@ -76,7 +76,7 @@ herdr-app shot /tmp/<mod>.png                            # 然后看图
 
 - 安装 = `uv run views_sync.py install`(项目仓是源,全局位是产物,热重载即时生效)
 - 同名冲突:全局位唯一——改自己名(加项目前缀),不覆盖别人的
-- **卸载的内存实例判例**:herdr-app 已加载的 mod 在目录被删后,内存实例仍在——status 报 `mod <名>: no mod folder …` 直到重启 herdr-app。正确卸载三步:①先关掉屏上的 pane(锚定 `pane.close --pane <id>`;禁关空间最后一个 pane)②`views_sync.py uninstall <名>` ③若 status 仍报 no mod folder,重启 herdr-app 清实例
+- **卸载的内存实例判例**:herdr-app 已加载的 mod 在目录被删后,内存实例仍在——status 报 `mod <名>: no mod folder …` 直到重启 herdr-app。正确卸载三步:1 先关掉屏上的 pane(锚定 `pane.close --pane <id>`;禁关空间最后一个 pane)2 `views_sync.py uninstall <名>` 3 若 status 仍报 no mod folder,重启 herdr-app 清实例
 - mod 想给命令:`<mod>.<命令>` 注册后在 herdr-app 命令面板可寻
 
 ## 挂载模型:可关闭的工作台 pane

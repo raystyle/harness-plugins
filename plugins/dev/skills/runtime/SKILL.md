@@ -39,7 +39,7 @@ LAN 实装判例(2026-12-03 四端):
 
 ## 五面审计
 
-### ⓪ winget 前置(Windows 面,最先确认)
+### 0. winget 前置(Windows 面,最先确认)
 
 ```powershell
 winget --version   # 缺位 = 先补:App Installer(Microsoft Store / https://aka.ms/getwinget)
@@ -53,7 +53,7 @@ winget 是 Windows 装/修**主道**;Scoop 是补充道(winget 无此包/要单�
 - **幂等判据用 `winget list --id`**:装完当前进程 PATH 不刷新,Get-Command 判"未装"假红
 - 缺 winget 时:报告置顶红项,修复它之前其他缺装项只报不装
 
-### ① 环境变量(注册表双面)
+### 1. 环境变量(注册表双面)
 
 ```powershell
 [Environment]::GetEnvironmentVariable('Path','Machine') -split ';'
@@ -62,7 +62,7 @@ winget 是 Windows 装/修**主道**;Scoop 是补充道(winget 无此包/要单�
 
 查:段数(双面各多少)、幽灵值(指向不存在目录)、双面重复。
 
-### ② PATH 段(bash 视角 + 注册表视角)
+### 2. PATH 段(bash 视角 + 注册表视角)
 
 ```bash
 echo "$PATH" | tr ':' '\n' | awk '!seen[$0]++'          # bash 活动面去重
@@ -72,13 +72,13 @@ echo "$PATH" | tr ':' '\n' | while read -r p; do [ -e "$p" ] || echo "DEAD: $p";
 
 查:**死段**(目录不存在)、**重复段**、**幽灵形**(Windows 反斜杠段混进 bash PATH——bashrc 用错引号形 export 的典型伤,一条 Windows 形路径会被切成两个死段)。
 
-### ③ shell profile(bash + PowerShell 双版)
+### 3. shell profile(bash + PowerShell 双版)
 
 - `~/.bashrc` / `~/.bash_profile`:逐行看 PATH export 形(MSYS 必须 `/d/...` 正斜杠)、eval 块的命令是否还存在(工具已卸但 eval 残留 = 每次开壳白 fork)
 - PS7 `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` + PS5 `Documents\WindowsPowerShell\...`:双版本一致性(版本管理器注入写法)、过期旗标清理
 - 验证:`pwsh -Command "exit 0"`(带 profile 全载)+ PSParser tokenize 0 错
 
-### ③b PowerShell 双壳策略(pwsh 优先)
+### 3-B. PowerShell 双壳策略(pwsh 优先)
 
 官方 side-by-side 设计(MicrosoftDocs/PowerShell-Docs 迁移指南):双壳独立路径/独立 PSModulePath/独立 profile 是设计内行为;**PS7 的 PSModulePath 含 5.1 路径(前向),5.1 不含 PS7 路径——5.1 看到 PS7 模块 = 会话环境污染**(子进程继承 PS7 的 PSModulePath 所致,spawn 面修)。
 
@@ -88,12 +88,12 @@ echo "$PATH" | tr ':' '\n' | while read -r p; do [ -e "$p" ] || echo "DEAD: $p";
 - **PSModulePath 健全**:双壳各查 `$env:PSModulePath -split ';'`——5.1 会话里出现 PS7 路径即污染,修 spawn 面(干净环境启动)而非改路径
 - 模块版本影子(PS7 看见同名多版)是路径链自然结果,PS7 取最高版正常;不动系统目录
 
-### ④ 工具缓存堆积
+### 4. 工具缓存堆积
 
 - `fnm_multishells`(会话 shim,数千个正常,清不清用户定)
 - pip/uv/npm cache 体积(`du -sh`)——只报体积不自动清
 
-### ⑤ runtimes.json 对账(与本仓 config 插件交叉)
+### 5. runtimes.json 对账(与本仓 config 插件交叉)
 
 插件自带清单 `plugins/config/runtimes.json`(部署位 `~/.config/harness-plugins/runtimes.json`)逐项 `command -v`:活/未装对账。**未装是合法态**(清单本就是全量探测表);异常 = 装了但探测不到(PATH 段缺失——修 PATH 而不是改清单)。
 

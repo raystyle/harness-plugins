@@ -8,21 +8,21 @@ description: Review existing project code against industry precedents. Surveys w
 与 adr 同一流程骨架,起点相反:adr 从**需求**出发找先例实现,reflect 从**已有代码**出发找差距。不新增功能,专做"现状盘点 → 业界对照 → 改进落地"。
 
 ```text
-①存量盘点(改过什么/现有结构)→ ②自省信号(错误与病灶)→ ③先例对照(业界领先的长处与我们的不足)
-→ ④差距清单(吸收/改进/自创)→ ⑤改进落地 + 验证
+1 存量盘点(改过什么/现有结构)→ 2 自省信号(错误与病灶)→ 3 先例对照(业界领先的长处与我们的不足)
+→ 4 差距清单(吸收/改进/自创)→ 5 改进落地 + 验证
 ```
 
-## ① 存量盘点
+## 1. 存量盘点
 
 - **意图线**:`harness-call trace .claude/sessions/<id>.jsonl`(每文件为什么改)
 - **事实线**:`git log --oneline --follow <热点文件>`(改了几轮、反复修补处 = 结构问题信号)
 - **结构面**:现有目录/模块/接口盘点,画出"现在是什么样"
 
-## ② 自省信号(只挑值得改的)
+## 2. 自省信号(只挑值得改的)
 
 同文件反复修补 ≥3 次 / 用户纠正原话 / 中断集群——这些是**病灶**,不是噪声;健康面不进改进清单。信号归纳为具体命题:"X 处的 Y 机制设计不好",而不是"代码很乱"。
 
-## ③ 先例对照(gh-mcp)
+## 3. 先例对照(gh-mcp)
 
 对每个命题找**业界领先的对应物**,长处与不足双向分析:
 
@@ -34,7 +34,7 @@ description: Review existing project code against industry precedents. Surveys w
 
 深度分析用 `graph_build` / `graph_query`。**长处要能落地为具体改法,不足要能说明为什么我们不该抄**——两头都说不清的先例是装饰品。
 
-## ④ 差距清单(三档裁定)
+## 4. 差距清单(三档裁定)
 
 | 差距 | 动作 |
 |---|---|
@@ -44,7 +44,7 @@ description: Review existing project code against industry precedents. Surveys w
 
 清单落 memory 或 issue;改进前用 `harness-call graph deps <路径>` 反查连带面(代码/测试/文档同轮对齐)。
 
-## ⑤ 改进落地 + 验证
+## 5. 改进落地 + 验证
 
 - 逐条实施:换新不护旧(旧兼容壳/死代码/过时注释同轮清除)
 - 验证四绿:`harness-call lint` / `alint check` / 测试(先红后绿)/ `evo graph` STALE=0

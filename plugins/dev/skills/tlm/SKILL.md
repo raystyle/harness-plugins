@@ -13,7 +13,7 @@ description: Production telemetry for improving a running project — instrument
 接入(埋点,一次性)→ 分析(线上真实流量查询)→ 改进(修复清单进开发流程)
 ```
 
-## ① 接入(项目埋点,一次性)
+## 1. 接入(项目埋点,一次性)
 
 各语言用 OTel 标准 SDK(OTLP http/protobuf),零私有依赖:
 
@@ -40,7 +40,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 埋点成本超过价值时不埋——遥测服务于改进,不是义务。
 
-## ② 分析(线上真实流量查询)
+## 2. 分析(线上真实流量查询)
 
 查询工具来自 openobserve-mcp 远程 MCP(注册面在 mcps 插件)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
 
@@ -57,12 +57,12 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 | 性能回退 | 基准操作 span 耗时随发版时间的分布 | 回退引入的版本定位 |
 | 用户行为 | 关键事件计数与漏斗 | 功能使用面证据(砍/留决策) |
 
-## ③ 改进(分析结果进开发流程)
+## 3. 改进(分析结果进开发流程)
 
 分析产出不是报告终点,是修复起点:
 
 - 每个定位到的问题带**数据指纹**(p99 数值、错误率、影响的 operation)落修复清单——memory 或 issue
-- 修复进 evo 循环(evo ① 需求入口收遥测告警与数据分析结论);修完靠同一查询验证指标回落——**用上线后的同形查询对比修复前曲线**,不是只跑一次本地测试就宣称修好
+- 修复进 evo 循环(evo 第 1 步需求入口收遥测告警与数据分析结论);修完靠同一查询验证指标回落——**用上线后的同形查询对比修复前曲线**,不是只跑一次本地测试就宣称修好
 - 告警(openobserve alert)可自动化入口:错误率/延迟阈值触发即成新需求
 
 ingest 校验(200 ≠ 可查;µs 窗口)见 [references/query-tools.md](references/query-tools.md)。
@@ -70,5 +70,5 @@ ingest 校验(200 ≠ 可查;µs 窗口)见 [references/query-tools.md](referenc
 ## 边界
 
 - 开发期基准测试(无生产流量)归项目验证步骤,不在此;规则养成走 evo skill
-- evo 循环流程见 evo skill;本 skill 产出可作其 ① 需求入口
+- evo 循环流程见 evo skill;本 skill 产出可作其第 1 步需求入口
 - 连接配置:`OPENOBSERVE_URL` / `OPENOBSERVE_ORG` / `OPENOBSERVE_AUTH_TOKEN`(`Basic <base64>`)放 `~/.claude/settings.json` 的 `env`;未配置时服务返回 unauthorized,插件面不炸

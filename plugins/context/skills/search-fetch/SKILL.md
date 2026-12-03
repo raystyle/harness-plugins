@@ -15,7 +15,7 @@ servo-fetch [URL...] [COMMAND]           # fetch(默认)/ mcp / serve / crawl / 
 #           --selector <CSS>(节选) · --js <expr>(JS ETL) · -o <file|-> · --cookies <file>
 ```
 
-## ① Bing 搜索(JS ETL 提链接)
+## 1. Bing 搜索(JS ETL 提链接)
 
 ```bash
 servo-fetch "https://www.bing.com/search?q=<URL编码词>&count=20" \
@@ -29,7 +29,7 @@ servo-fetch "https://www.bing.com/search?q=<URL编码词>&count=20" \
 - 提不到 b_algo 时(结构变更):`--format html` + grep `<h2><a href=` 兜底
 - 严格 JS 搜索引擎语义(组合词/引号/排除)在 q= 里按 Bing 语法
 
-## ② 抓取网页内容
+## 2. 抓取网页内容
 
 ```bash
 servo-fetch "<URL>" --format markdown           # Readability 正文(默认)

@@ -8,14 +8,14 @@ description: Requirement-driven implementation process with precedent research. 
 接到需求不直接写代码:先理解需求,再找业界领先实现做深度分析(含坑史),对照先例落地,决策留档。**先例优先于自创**——能引库不抄形,能抄标准形不自创。
 
 ```text
-①理解需求 → ②先例检索(项目/代码/坑三层)→ ③坑清单 → ④对照先例实现 → ⑤决策留档
+1 理解需求 → 2 先例检索(项目/代码/坑三层)→ 3 坑清单 → 4 对照先例实现 → 5 决策留档
 ```
 
-## ① 理解需求
+## 1. 理解需求
 
 复述需求 + 验收形态(用什么证明满足)+ 边界(什么不做)。需求措辞以用户原话为准,不自行引申;拆成可检索的关键词(技术名 + 场景)。
 
-## ② 先例检索(gh-mcp,广度三层)
+## 2. 先例检索(gh-mcp,广度三层)
 
 | 层 | 工具 | 回答什么 |
 |---|---|---|
@@ -25,36 +25,36 @@ description: Requirement-driven implementation process with precedent research. 
 
 本地先例(`.reference/`、既有研究结论)先查,防重复研究;gh-mcp 无果才 web 搜索。
 
-## ②B 深度分析(选定头部 1-2 个后,三线齐走)
+## 2-B. 深度分析(选定头部 1-2 个后,三线齐走)
 
-浅搜只定**谁最好**;深度分析定**好在哪、坑在哪**——没走这三线不算完成②。三线以 GitHub 道为主干,文档面证据(官方文档/benchmark 文章)补 Web 道(search-fetch skill:Bing 搜索+网页抓取),运行行为补本机实证道(hc exec 实跑上游):
+浅搜只定**谁最好**;深度分析定**好在哪、坑在哪**——没走这三线不算完成第 2 步。三线以 GitHub 道为主干,文档面证据(官方文档/benchmark 文章)补 Web 道(search-fetch skill:Bing 搜索+网页抓取),运行行为补本机实证道(hc exec 实跑上游):
 
 **坑史线(bug 面)**:`search_issues` 按需求域 + bug/crash/regression/leak 检索(闭坑为主,开坑看活跃);命中后 `get_issue` 读全文——复现条件、根因、修复 PR 链接、维护者裁定。提炼:**用户常踩的用法**与**设计者承认的缺陷**。
 
 **演进线(提交史)**:`search_commits` 按需求关键词 + repo: 限定,看核心文件怎么长出来的——首版形态、重构点(commit 形:refactor/rewrite/simplify)、性能与安全修复线。提炼:**反复重写处 = 该域真难点**;首版到当前的结构漂移 = 演进方向。
 
-**图分析线(单项目知识图)**:头部项目 `graph_build` 后 `graph_query` 三问——①调用链(核心 API 被谁调/调谁,找模块边界);②耦合面(哪两个模块互调最密,改哪断哪);③测试形(测试文件挂在哪个模块,防的是什么层)。比逐文件 `get_file_contents` 高效一个量级;已建的图 `graph_list` 可复用。
+**图分析线(单项目知识图)**:头部项目 `graph_build` 后 `graph_query` 三问——1 调用链(核心 API 被谁调/调谁,找模块边界);2 耦合面(哪两个模块互调最密,改哪断哪);3 测试形(测试文件挂在哪个模块,防的是什么层)。比逐文件 `get_file_contents` 高效一个量级;已建的图 `graph_list` 可复用。
 
-三线产出汇入③坑清单:每条坑标注来源线(坑史 issue 链接 / 演进 commit 链接 / 图分析结构结论)。
+三线产出汇入第 3 步坑清单:每条坑标注来源线(坑史 issue 链接 / 演进 commit 链接 / 图分析结构结论)。
 
-## ③ 坑清单
+## 3. 坑清单
 
 坑层产出独立成单:每条 = 坑(什么现象)/ 根因 / 先例怎么修的(commit 链接)/ 我们怎么避。实现时逐条对照,踩过的坑一票否决"看起来能跑"。
 
-## ④ 对照先例实现
+## 4. 对照先例实现
 
 - 选型次序:官方/第一方 > 同域高星活跃 > 标准实现;**库优先于自研代码,代码片段优先于文字描述**
 - 关键结构对照先例标准形落(注明出处 repo:owner/name);偏离先例处必须能说出理由,说不出 = 跟先例
 - 先例的测试用例转译为本项目的测试(先红后绿);坑清单逐条有测试或规则把门
 - 验收:跑通需求原话场景 + 坑清单全绿
 
-## ⑤ 决策留档
+## 5. 决策留档
 
 方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
 
 ## 流程控制(harness-call flow)
 
-非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 ②B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并记 ADR)。
+非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并记 ADR)。
 
 ## 循环启动器(adr 是入口)
 

@@ -150,6 +150,69 @@ pub(super) fn hook_shape(_rel: &Value, out: &mut Vec<String>) {
     }
 }
 
+// hook 注册面 × dispatch 实现面双向对账(死代码门):
+// 注册未实现 = 运行时无效注册;实现未注册 = 死处理器(判例:bash-hint/tool-fix
+// 改名 tool-hint 后 dispatch 死别名残留三轮)。声明:
+// {"kind":"hook_dispatch_parity","plugins_root":"plugins","dispatch_src":"crates/.../hookctl.rs"}
+pub(super) fn hook_dispatch_parity(rel: &Value, out: &mut Vec<String>) {
+    let plugins_root = rel.get("plugins_root").and_then(|x| x.as_str()).unwrap_or("plugins");
+    let dispatch_src = rel
+        .get("dispatch_src")
+        .and_then(|x| x.as_str())
+        .unwrap_or("crates/harness-call/src/hookctl.rs");
+    let mut registered: Vec<String> = Vec::new();
+    let Ok(es) = std::fs::read_dir(plugins_root) else { return };
+    for e in es.flatten() {
+        let pj = e.path().join(".claude-plugin").join("plugin.json");
+        let Ok(body) = std::fs::read_to_string(&pj) else { continue };
+        let mut rest = body.as_str();
+        while let Some(i) = rest.find("hook.sh ") {
+            let tail = &rest[i + "hook.sh ".len()..];
+            let name: String = tail
+                .chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_')
+                .collect();
+            if !name.is_empty() && !registered.contains(&name) {
+                registered.push(name);
+            }
+            rest = tail;
+        }
+    }
+    let mut dispatched: Vec<String> = Vec::new();
+    if let Ok(src) = std::fs::read_to_string(dispatch_src) {
+        // dispatch match 体:从 "fn dispatch" 起到首个顶格 "}" 止
+        if let Some(s) = src.find("fn dispatch") {
+            let body = &src[s..];
+            let end = body.find("\n}").unwrap_or(body.len());
+            for l in body[..end].lines() {
+                let t = l.trim_start();
+                let Some(rest) = t.strip_prefix('"') else { continue };
+                if let Some(name) = rest.split('"').next() {
+                    if !name.is_empty()
+                        && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+                        && !dispatched.contains(&name.to_string())
+                    {
+                        dispatched.push(name.to_string());
+                    }
+                }
+            }
+        }
+    } else {
+        out.push(format!("relations/hook_dispatch_parity: {dispatch_src} 不可读"));
+        return;
+    }
+    for r in &registered {
+        if !dispatched.contains(r) {
+            out.push(format!("relations/hook_dispatch_parity: 注册面 hook.sh {r} 在 dispatch 无实现(无效注册)"));
+        }
+    }
+    for d in &dispatched {
+        if !registered.contains(d) {
+            out.push(format!("relations/hook_dispatch_parity: dispatch 「{d}」 无任何 plugin.json 注册(死处理器)"));
+        }
+    }
+}
+
 // 项目 .claude/skills/*/SKILL.md frontmatter name/description(skill-shape 形)
 pub(super) fn project_skills_shape(_rel: &Value, out: &mut Vec<String>) {
     let dir = Path::new(".claude/skills");

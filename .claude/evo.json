@@ -25,30 +25,59 @@
   "flows": {
     "adr": {
       "research": [],
-      "pitfalls": ["research"],
-      "implement": ["pitfalls"],
-      "record": ["implement"]
+      "pitfalls": [
+        "research"
+      ],
+      "implement": [
+        "pitfalls"
+      ],
+      "record": [
+        "implement"
+      ]
     },
     "spec": {
       "verify-last": [],
       "inventory": [],
-      "gaplist": ["inventory"],
-      "draft": ["gaplist", "verify-last"],
-      "verify": ["draft"]
+      "gaplist": [
+        "inventory"
+      ],
+      "draft": [
+        "gaplist",
+        "verify-last"
+      ],
+      "verify": [
+        "draft"
+      ]
     },
     "refine": {
       "survey": [],
-      "precedent": ["survey"],
-      "gaps": ["precedent"],
-      "rework": ["gaps"],
-      "baseline": ["rework"]
+      "precedent": [
+        "survey"
+      ],
+      "gaps": [
+        "precedent"
+      ],
+      "rework": [
+        "gaps"
+      ],
+      "baseline": [
+        "rework"
+      ]
     },
     "gov": {
       "inventory": [],
-      "baseline": ["inventory"],
-      "wire": ["baseline"],
-      "parity": ["wire"],
-      "ablate": ["parity"]
+      "baseline": [
+        "inventory"
+      ],
+      "wire": [
+        "baseline"
+      ],
+      "parity": [
+        "wire"
+      ],
+      "ablate": [
+        "parity"
+      ]
     },
     "ship": {
       "tests": [],
@@ -56,14 +85,28 @@
       "graph": [],
       "validate": [],
       "gitleaks": [],
-      "report": ["tests", "lint", "graph", "validate", "gitleaks"]
+      "report": [
+        "tests",
+        "lint",
+        "graph",
+        "validate",
+        "gitleaks"
+      ]
     },
     "runtime": {
       "survey": [],
-      "paths": ["survey"],
-      "profiles": ["paths"],
-      "caches": ["profiles"],
-      "report": ["caches"]
+      "paths": [
+        "survey"
+      ],
+      "profiles": [
+        "paths"
+      ],
+      "caches": [
+        "profiles"
+      ],
+      "report": [
+        "caches"
+      ]
     }
   },
   "lint": {
@@ -188,6 +231,108 @@
             "exception": "pattern"
           }
         ]
+      },
+      {
+        "kind": "term_rules",
+        "why": "禁圈数字(①②…)与 ASCII 框线图字符(└┌├◀▶▲▼):文档用编号列表与文字流程,不用伪图字符(用户裁定 2026-12-03)",
+        "include": [
+          "README.md",
+          "CLAUDE.md",
+          "plugins/**/*.md"
+        ],
+        "rules": [
+          {
+            "pattern": "①",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "②",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "③",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "④",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⑤",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⑥",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⑦",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⑧",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⑨",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "⓪",
+            "term": "编号列表或步骤名",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "└",
+            "term": "缩进列表",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "┌",
+            "term": "缩进列表",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "├",
+            "term": "缩进列表",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "◀",
+            "term": "文字描述方向",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "▶",
+            "term": "文字描述方向",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "▲",
+            "term": "文字描述方向",
+            "exception": "pattern"
+          },
+          {
+            "pattern": "▼",
+            "term": "文字描述方向",
+            "exception": "pattern"
+          }
+        ]
+      },
+      {
+        "kind": "hook_dispatch_parity",
+        "why": "hook 注册面(plugin.json hook.sh <name>)× dispatch 实现面双向对账:注册未实现=无效注册,实现未注册=死处理器(判例:bash-hint/tool-fix 死别名残留)",
+        "plugins_root": "plugins",
+        "dispatch_src": "crates/harness-call/src/hookctl.rs"
       }
     ],
     "alint": {

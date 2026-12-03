@@ -21,7 +21,7 @@ pub fn run(name: &str) -> i32 {
     //     静默放行零开销;
     //   - runtime-detect(SessionStart 环境探测):三平台通用,agent 开工前
     //     知道本机装了什么。
-    let windows_only = matches!(name, "bash-fix" | "bash-hint" | "tool-fix" | "tool-hint");
+    let windows_only = matches!(name, "bash-fix" | "tool-hint");
     if windows_only && !cfg!(windows) {
         return 0;
     }
@@ -69,7 +69,8 @@ pub fn run(name: &str) -> i32 {
 fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
     let r = match name {
         "bash-fix" => bash_fix(v),
-        "bash-hint" | "tool-fix" | "tool-hint" => error_fix_hint(v),
+        "tool-hint" => error_fix_hint(v),
+        "tool-hint-post" => python_uv_hint(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
@@ -301,6 +302,35 @@ fn detect_venv(cmd: &str) -> Option<String> {
         }
     }
     None
+}
+
+// ── tool-hint-post:PostToolUse(含成功)python 面提示 ──
+// Bash 命令一开始用 python/pip 系且无 uv,就提示 uv-tool skill(不只失败后;
+// 用户裁定 2026-12-03)。成功面轻提示,不构成错误修复语气。
+fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if tool != "Bash" {
+        return Ok((None, None));
+    }
+    let cmd = v
+        .get("tool_input")
+        .and_then(|t| t.get("command"))
+        .and_then(|c| c.as_str())
+        .unwrap_or("");
+    let py = [
+        "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
+        "pylint",
+    ];
+    let alt = ["uv", "conda", "pipx", "poetry"];
+    if !(has_word(cmd, &py) && !has_word(cmd, &alt)) {
+        return Ok((None, None));
+    }
+    Ok((Some(json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": "python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill."
+        }
+    }).to_string() + "\n"), None))
 }
 
 // ── bash-hint:Bash 失败命令的路径/PowerShell 语法提示 ──

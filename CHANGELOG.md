@@ -3,6 +3,8 @@
 
 ## config
 
+- **0.3.34** — tool-hint-post 新 hook:PostToolUse python 面成功即提示(不只失败);死别名清理(bash-hint/tool-fix);hook_dispatch_parity 门(注册×实现双向对账,死代码门)
+
 - **0.3.33** — statusline LSP 显示语言名(pwsh/golang/markdown/rust/python/typescript),键名保持原命令名
 
 - **0.3.32** — tool-hint 新面:python/pip 失败且无 uv 时提示 uv-tool skill(单文件 PEP 723 道);词边界判定抽 has_word 复用
@@ -69,6 +71,8 @@
 
 ## context
 
+- **0.4.4** — search-fetch/gh-research 圈数字清理
+
 - **0.4.3** — 先例研究三道分工:gh-research(GitHub 主干)+ search-fetch(Web 道)+ 本机实证道;双 skill 互指
 
 - **0.4.2** — ctxs/gh-research 补 evals + SKILL 全 md LF 化
@@ -94,6 +98,10 @@
 - **0.3.0** — 双远程 MCP:gh-mcp + openobserve
 
 ## herdr
+
+- **0.3.2** — herdr-ops 布局层级 ASCII 框线换缩进列表
+
+- **0.3.1** — herdr-ops 布局层级 ASCII 框线图换缩进列表
 
 - **0.3.0** — 官方收录件补 evals(路由语义)+ md LF 化
 
@@ -135,6 +143,10 @@
 
 ## evo
 
+- **0.2.8** — 全 skill 圈数字清理(①→编号列表),spec 流程图换单行
+
+- **0.2.7** — spec SKILL ASCII 框图换单行流程(判例 evo 0.1.2 补漏)
+
 - **0.2.6** — 文档命令形修正:SKILL 内 harness-call evo lint/graph/trace 旧形改摊平形
 
 - **0.2.5** — adr ②B 深度分析补 Web 道/实证道引用(三道分工)
@@ -146,6 +158,8 @@
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
 
 ## dev
+
+- **0.9.2** — runtime/tlm 圈数字清理(标题改数字编号)
 
 - **0.9.1** — 描述去 openobserve-mcp 重复注册表述(注册归 mcps 插件单处);README 布局节对齐实际目录
 
