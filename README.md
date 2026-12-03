@@ -11,7 +11,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | evo | 进化循环:adr(先例实现)→ spec(规则规范)→ refine(存量改进)+ gov(治理消融驱动)|
 | dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用)+ 自持 openobserve MCP |
 
-上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,ohmymcp fleet 部署)、openobserve(遥测查询,OTel)。
+上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署)、openobserve(遥测查询,OTel)。
 
 ## 安装
 
@@ -52,7 +52,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | 面 | 清单 |
 |------|------|
 | skill(18)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli |
-| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询),均 ohmymcp fleet 部署 |
+| MCP(2)| gh-mcp(GitHub 检索 + graph 知识图)· openobserve(遥测查询),均 [ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署 |
 | LSP(6)| Python(ty)· TypeScript · rust-analyzer · gopls · PowerShell(PSES)· markdown(rumdl) |
 | hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
 | 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|

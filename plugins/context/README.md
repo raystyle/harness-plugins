@@ -13,7 +13,7 @@
 
 查已结束的请求与历史对话:`ls [agent]` 看请求头行,`ls <request_id>` 看单请求全链,`search` 跨请求全文检索。命令来自 agent-primitives(`uv tool install`,见 [share README](../share/README.md)),底层引擎为 ClickHouse chdb llm 库。
 
-## 远程 MCP(私有网络部署,ohmymcp fleet)
+## 远程 MCP(私有网络部署,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet)
 
 gh-mcp 以 Docker 容器跑在 fleet 主机上(Streamable HTTP);客户端零安装,装本插件即用,只需配环境变量。
 
