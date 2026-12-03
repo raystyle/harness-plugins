@@ -2,3 +2,4 @@
 # *.sh 推成 CRLF,marketplace 分发到 Linux 机后 bash 读到 pipefail\r 报
 # "set: pipefail: invalid option name"(lan-ubuntu 实抓)。sh 一律 LF。
 *.sh text eol=lf
+

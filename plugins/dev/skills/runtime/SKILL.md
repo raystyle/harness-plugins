@@ -14,6 +14,16 @@ config 插件 runtime-detect hook 管"开工即知有什么"(SessionStart 快探
 - 注册表用 `[Environment]::SetEnvironmentVariable('Path', …, 'User')` 注册表法,**不用 setx(1024 截断)**
 - Machine 面不动(系统级,需管理员,风险高收益低)
 
+## 脚本体系(三件,各司其职)
+
+| 脚本 | 职责 | 用法 |
+|---|---|---|
+| `runtime-audit.sh` | **doctor/审计**:五面探测 → FAIL 清单 → `--fix` 幂等治理 → 终验 PASS/FAIL(先例 mise doctor:check+fix 分离) | `bash runtime-audit.sh [--fix]` |
+| `bootstrap-agent-runtime.sh` | **安装部署**:全量装(rust/go/uv/node/五原语/镜像);三平台分支(apt/brew/Windows);镜像自适应(官方可达不切) | `bash bootstrap-agent-runtime.sh [--SkipVS]` |
+| 升级道(内置于各运行时) | rust=`rustup update` · uv=`uv self update`+`uv python install` · node=`brew upgrade`/Nodesource 重跑 · 五原语=`uv tool upgrade` | 按运行时 |
+
+升级/版本切换策略(用户裁定):node 单版本直装(fnm 全平台退役);python 多版本走 uv(uv python pin);rust 多版本走 rustup toolchain。**rc/环境变量/双头冲突(fnm vs 系统node)由 doctor 面检测裁定**,不硬装。
+
 ## 流程控制(harness-call flow)
 
 `harness-call flow start runtime` → 五面各 done(survey/paths/profiles/caches/report)→ 全绿收轮。模板在 `.claude/evo.json` flows.runtime。
