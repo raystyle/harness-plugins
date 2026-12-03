@@ -20,6 +20,11 @@ description: Govern a project by the current plugin shape — inventory the repo
 | 本地 statusline 脚本 | config 插件 harness-call 渲染(setup 接线) | 消融 |
 | 术语/受控词表(mjs 内硬编码) | .claude/evo.json `term_rules`(声明式,规则即数据) | 平移 |
 
+## 循环启动(两级发令)
+
+- **adr 启动**(内圈):需求落地即转——新代码触发 spec 查漏,常态运转
+- **gov 启动**(外圈):治理消融铺路后,目标项目首次接入循环——`gov` 消融统一插件体系,落地后的第一轮 spec 覆盖盘点 = 循环点火;此后由 adr 常态驱动
+
 ## 流程(五步,每步有证据)
 
 1. **盘点**:`ls tools/ .claude/hooks/` + settings.json hooks/permissions 段 + skills 目录,逐个对照上表;输出保留/迁移/存疑三档清单,存疑问用户

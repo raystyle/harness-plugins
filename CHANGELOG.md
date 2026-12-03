@@ -58,7 +58,6 @@
 ## dev
 
 - **0.7.1** — evo 循环件(loop×graph)重写:spec loop 闭环节拍/graph 规则即边;adr/refine 补验证锚
-
 - **0.7.0** — gov 迁往 evo 插件;收缩为运维三件(lint/tlm/mcp2cli)
 - **0.6.0** — 三循环 skill 迁往 evo 插件
 - **0.5.0** — 定名:reflect→refine(改进英文缩写),evo→spec(RFC 形);循环 adr→spec→refine→adr;描述按新定位重写
@@ -94,3 +93,7 @@
 
 - CI `validate` job:插件面把门(claude plugin validate + marketplace 版本同步 + SKILL frontmatter + rumdl + 语法检查),对齐 anthropics/claude-plugins-official 的 validate-plugins 形
 - 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"
+
+## evo
+
+- **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
