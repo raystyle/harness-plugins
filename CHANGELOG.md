@@ -97,6 +97,8 @@
 
 ## dev
 
+- **0.8.6** — runtime skill:LAN 四端实装判例(grok 双壳/dotnet install.sh/npm 权限/bun 慢链)
+
 - **0.8.5** — SKILL LF 化
 
 - **0.8.3** — mcp2cli skill 归位修复(误删恢复;SKILL 宿主=dev)

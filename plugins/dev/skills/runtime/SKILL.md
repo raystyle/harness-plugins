@@ -22,7 +22,13 @@ config 插件 runtime-detect hook 管"开工即知有什么"(SessionStart 快探
 | `bootstrap-agent-runtime.sh` | **安装部署**:全量装(rust/go/uv/node/五原语/镜像);三平台分支(apt/brew/Windows);镜像自适应(官方可达不切) | `bash bootstrap-agent-runtime.sh [--SkipVS]` |
 | 升级道(内置于各运行时) | rust=`rustup update` · uv=`uv self update`+`uv python install` · node=`brew upgrade`/Nodesource 重跑 · 五原语=`uv tool upgrade` | 按运行时 |
 
-升级/版本切换策略(用户裁定):node 单版本直装(fnm 全平台退役);python 多版本走 uv(uv python pin);rust 多版本走 rustup toolchain。**rc/环境变量/双头冲突(fnm vs 系统node)由 doctor 面检测裁定**,不硬装。
+升级/版本切换策略(用户裁定):node 单版本直装(fnm 全平台退役);python 多版本走 uv(uv python pin);rust 多版本走 rustup toolchain。**rc/环境变量/双头冲突(fnm vs 系统node、~/.local/bin 旧 agent vs /usr 新装)由 doctor 面检测裁定**,不硬装。
+
+LAN 实装判例(2026-12-03 四端):
+- grok update 装新后旧壳仍报旧版:直接 ~/.grok/bin/grok --version 验( shell hash 缓存)
+- dotnet:官方 dot.net/v1/dotnet-install.sh --channel 8.0(Windows winget SDK10 与 LAN SDK8 并存合法);装完 rc 补 ~/.dotnet PATH
+- npm -g 权限:Linux prefix=/usr 需 sudo env PATH=$PATH npm(sudo 直接丢 PATH);mac EACCES = ~/.npm 深层 root 件,sudo find chown 归主
+- bun 慢链:npmmirror 二进制 registry.npmmirror.com/-/binary/bun/bun-v<ver>/bun-linux-x64.zip(带版形,latest 形 404)
 
 ## 流程控制(harness-call flow)
 
