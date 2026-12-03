@@ -1,81 +1,72 @@
 ---
 name: evo
-description: Intent-trace driven rule formation for a project. Analyzes each code file's modification intent and errors from session history (harness-call evo trace), cross-checks every recurring pattern against the project's .claude/rules/ to find uncovered ones, alerts on missing rules, and writes new rules in the fixed progressive format so they load as path-scoped skills. Use when the user says 意图分析、自省、规则扫描、缺规则、补规则、rule 养成、intent trace, after a work session wraps up, or when the same mistake appears twice. Do not use for production telemetry analysis (tlm skill) or for writing project code itself.
+description: Rule gap-filling for a project — every code file must be covered by a Claude Code rule. Scans each file's paths domain against .claude/rules/ to find uncovered files or stale rules, writes rules in the progressive skill format (paths frontmatter + lean imperative lines, context loads on touch), and continuously improves the rule set from git history and past conversations. Use when the user says 查漏补全、规则查漏、每个文件都要有规则、补规则、规则体系、rule coverage、规则扫描, after a governance round, or periodically to keep rule coverage at 100%. Do not use for production telemetry (tlm), project ablation (gov skill), or precedent research (adr skill).
 ---
 
-# evo — 意图轨迹分析与规则养成
+# evo — 规则查漏补全与持续改进
 
-会话数据是规则的原料:每个代码文件**为什么改、改错了什么**,沉淀成一条规则,下次同类文件自动载入(rule 即路径域 skill:frontmatter `paths` 命中即加载,零调用成本)。
+**每个代码文件都必须对齐 Claude Code 规则**:文件被触碰时规则自动载入(paths 域),模型不用重新学习。规则不齐 = 文件裸奔。上下文贵,所以 rule 用 skill 的渐进方式写(正文薄,细节外移),持续从历史提交与对话中补全。
 
 ```text
-①意图轨迹(改了什么、为何改、错在哪)→ ②规则覆盖扫描(有无对应 rule)
-→ ③缺规则告警 → ④规则养成(固定格式)
+①覆盖盘点(每文件×每规则 paths 匹配)→ ②缺口与过时清单
+→ ③补全(渐进格式)→ ④持续改进(历史提交 + 对话轨迹驱动)
 ```
 
-## ① 意图轨迹(intent trace)
+## ① 覆盖盘点
 
 ```bash
-harness-call evo trace .claude/sessions/<id>.jsonl --limit 10   # 四组数 + 每文件意图时间线
-git log --oneline --follow <热点文件>                            # 事实线:改了几轮、每轮解决什么
+ls .claude/rules/ && grep -A5 'paths:' .claude/rules/*.md   # 现有规则面
+fd -e rs -e ts -e py -e mjs -e sh . src/ crates/            # 全部源文件
 ```
 
-对轨迹中每个文件提取两类信号:
+逐文件问:**这个文件的路径,落在哪条 rule 的 `paths` 域里?**
 
-| 信号 | 数据特征 | 含义 |
-|---|---|---|
-| 意图 | 驱动 prompt + thinking | 这个文件为什么改 |
-| 错误 | 同文件同意图编辑 ≥3 次 / 用户纠正("不要 X 应该 Y")/ 中断集群 | 第一次(或第二次)没做对 |
-
-## ② 规则覆盖扫描
-
-对每个**错误信号**(意图信号不改代码,只有错误信号养规则)问一句:
-
-> `.claude/rules/` 里有没有一条 rule,其 `paths` 覆盖这个文件、正文恰好拦住这个错?
-
-扫描法:列 `ls .claude/rules/` → 逐条看 frontmatter `paths` 是否命中热点文件路径 → 命中的看正文是否覆盖该错误模式。`harness-call evo lint` 的 `rules_paths` 检查 frontmatter 完整性,覆盖匹配靠本步判断。
-
-## ③ 缺规则告警
-
-无对应 rule 的错误信号 → 告警清单(文件 / 错误模式 / 建议 rule 的 paths 域)。
-
-**数字化晋级判据**(防即兴;clean-chrome self-reflection 先例):
-
-| 证据 | 权重 |
+| 匹配结果 | 判定 |
 |---|---|
-| 用户明示确认(纠正原话/裁定) | +5 |
-| 同型信号 ≥3 次 | +3 |
-| 30 天内再次出现 | +2 |
-| 30 天无新证据 | 软忘候选 -2 |
+| 命中 ≥1 条 | 已覆盖(多命中 = 规则重叠,查分域是否清晰) |
+| 零命中 | **缺口**——裸奔文件,进补全清单 |
+| rule 的 paths 全部落空(域内无文件) | **过时**——文件被删/迁移,rule 该跟着改域或退役 |
 
-≥3 分晋级告警;软忘(30 天无新证据且未晋级)从候选表移除并记一行去向。
+工具把门:`harness-call lint` 的 `rules_paths` 查 frontmatter 形;覆盖匹配靠本步路径对照。
 
-**裁定优先级**:可静态判定的错误优先进 lint/hook(`harness-call evo lint` relations / alint `.alint.yml`),rules 只收无法机械化的纪律——机械门永不疲倦,规则靠模型自觉。
+## ② 缺口与过时清单
 
-## ④ 规则养成(固定格式)
+产出三档:
 
-新 rule 按固定字数与渐进风格落盘——三段加载:frontmatter 常驻上下文 → 正文 paths 命中时载 → 细节进 references:
+- **缺口**:文件 + 建议归属(并入既有 rule 还是新开)——同域规则优先并入新行,不新开文件
+- **过时**:rule + 死域证据 → 改 paths 或退役(退役记一行去向,不留孤儿 rule)
+- **重叠**:两条 rule 命中同一文件且内容交叉 → 合并或分清子域
+
+## ③ 补全(渐进 skill 格式)
+
+上下文预算决定格式——**薄正文,细节外移**:
 
 ```markdown
 ---
 paths:
-  - "<路径域 glob>"
+  - "<路径域 glob,对准缺口文件>"
 ---
 
 # <规则名>(一句能力面)
 
-- **祈使句动作纪律**,一条一行,每行 ≤80 字(判例压一行:"做 X 前先 Y(判例:Z)")
-- 完整事故叙事不进正文,落 memory 判例或 references/cases.md
-- 引用别的 rules 用路径,不复述其内容
+- 祈使句一行一纪律,每行 ≤80 字(判例压一行:"做 X 前先 Y(判例:Z)")
+- 正文 ≤60 行;细节进 references/(必须被正文引用)
 ```
 
-硬性字数:正文 ≤60 行、每条纪律一行;超出 = 该拆分或外移 references。写完跑 `harness-call evo lint`(rules_paths 面把门 frontmatter)。
+写完跑 `harness-call lint`(rules_paths 面把门 frontmatter;paths 域命中由下轮①验证)。
 
-## 验证(下次 evo 第 0 步)
+## ④ 持续改进(历史提交 + 对话驱动)
 
-对照上次新落的 rule 逐条验证:对应错误信号是否不再现。仍再现 = 规则没写对或 paths 没盖住,回炉;确认兑现的 rule 不再动。工具面 backlog:`evo trace --file <路径>` 文件级反查、PreCompact 补抓(session-archive hook)。
+规则不是一次写全——**从轨迹里长出来**:
+
+- **git 提交线**:`git log --follow <文件> | grep -iE 'fix|revert|hack'` ——反复修同一类问题 = 该文件的 rule 没拦住,回炉(改正文或改 paths)
+- **对话轨迹线**:`harness-call trace .claude/sessions/<id>.jsonl` ——用户纠正("不要 X 应该 Y")= 规则内容更新信号;同文件同意图编辑 ≥3 次 = 规则缺失或写得不够拦
+- **晋级判据**(数字化防即兴):用户明示 +5 / 同型 ≥3 次 +3 / 30 天内 +2 / 30 天无证据软忘 -2;≥3 分才动规则,单次噪声不碰
+
+改规则的纪律:改前 `ls .claude/rules/` 看是否该并入;改后 lint;下轮自省对照"信号不再现"。
 
 ## 边界
 
-- 意图信号只进自省结论,不直接养规则——只有**错误**值得一条纪律
-- 用户明确裁定"不改"的信号,记 memory 判例说明为什么,不落 rule
-- 规则数量以覆盖为度:同 paths 域的新错误优先并入既有 rule 的新行,不新开文件
+- 用户明确裁定"不改"的信号,记 memory 判例,不落 rule
+- 规则密度以覆盖为度:100% 文件有域,不为凑数写空规则
+- 可机械判定的错误优先进 relations/lint 门(rules 只收非机械纪律)

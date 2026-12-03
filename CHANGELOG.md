@@ -49,6 +49,7 @@
 
 ## dev
 
+- **0.4.4** — evo skill 重定义:错误信号养成 → 规则查漏补全(每代码文件对齐 rule;渐进 skill 格式省上下文;历史提交+对话持续改进)
 - **0.4.3** — gov 更名(clean→gov,governance 缩写);治理面扩展三节(hook/文档/结构)
 - **0.4.2** — 自省轮:tlm references 外移(90→75 行);治理工具面纪律落 .claude/rules/evo-governance.md;plugin_dir_complete 增强(触发语/行帽/孤儿 references,whenever 形)
 - **0.4.1** — mcp2cli skill:MCP 服务器原生化 CLI 使用指导(绑定/类型化命令/JSON 信封/CI 模式/profile 覆盖;命令面对拍本机 mcp2cli --help 实抓)

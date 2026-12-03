@@ -39,10 +39,10 @@
     },
     {
       "category": "productivity",
-      "description": "开发体系七 skill:adr、reflect、evo、lint、gov(治理:按插件形态盘点/消融,hook·文档·结构三面)、tlm(生产遥测)、mcp2cli。工具在 config 插件 harness-call。",
+      "description": "开发体系七 skill:adr、reflect、evo(规则查漏补全:每代码文件对齐 rule,渐进 skill 格式,历史提交+对话持续改进)、lint、gov(治理:按插件形态消融;hook/文档/结构三面)、tlm、mcp2cli。工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.4.3"
+      "version": "0.4.4"
     }
   ]
 }

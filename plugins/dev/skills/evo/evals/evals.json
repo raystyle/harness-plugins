@@ -3,18 +3,18 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "自省一次,看看有没有缺规则",
-      "expected_output": "evo skill:intent trace 每文件意图与错误→规则覆盖扫描(.claude/rules paths 命中?)→数字化计分(≥3 晋级)→固定格式规则养成"
+      "prompt": "规则查漏,每个文件都要对齐",
+      "expected_output": "evo skill:①ls rules + fd 源文件逐文件 paths 匹配 → ②缺口(零命中)/过时(死域)/重叠三档 → ③渐进格式补全(paths frontmatter + ≤60 行正文)→ lint 把门"
     },
     {
       "id": 2,
-      "prompt": "这个 bug 我提过两次了",
-      "expected_output": "同型≥2 是模式:evo 扫描有无对应 rule,没有则告警并按祈使句一行一纪律格式补 rule,paths 域对准出错文件"
+      "prompt": "这个教训写成规则",
+      "expected_output": "先查归属:同域 rule 并入新行,不新开;祈使句一行 ≤80 字判例压行;references 外移细节"
     },
     {
       "id": 3,
-      "prompt": "把这个教训写成规则",
-      "expected_output": "固定格式:frontmatter paths+祈使句一行≤80字+判例压一行+正文≤60行;可静态判定的优先进 lint 不落 rule"
+      "prompt": "规则体系怎么持续改进",
+      "expected_output": "④:git log fix/revert 线(反复修=规则没拦住,回炉)+ trace 对话纠正线;数字化晋级 ≥3 分才动规则"
     }
   ]
 }
