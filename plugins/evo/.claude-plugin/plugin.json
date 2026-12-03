@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "name": "evo",
+  "version": "0.2.0",
+  "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
+  "author": {
+    "name": "raystyle"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/evo",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "keywords": [
+    "evo",
+    "adr",
+    "spec",
+    "rule",
+    "rfc",
+    "refine",
+    "improve",
+    "gov",
+    "governance",
+    "ablation"
+  ]
+}

@@ -21,6 +21,7 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 /plugin install herdr@harness-plugins
 /plugin install config@harness-plugins
 /plugin install dev@harness-plugins
+/plugin install evo@harness-plugins
 ```
 
 升级 = 刷新市场快照再逐插件 update(重启会话生效):
@@ -42,7 +43,8 @@ harness-plugins 是一个 [Claude Code](https://code.claude.com/docs/en/plugins)
 | [context](plugins/context/README.md) | 0.3.7 | 对话历史检索 ctxs + gh-mcp / openobserve 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.2.5 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.16 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + evo 工具 | [README](plugins/config/README.md) |
-| [dev](plugins/dev/README.md) | 0.5.0 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
+| [evo](plugins/evo/README.md) | 0.2.0 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
+| [dev](plugins/dev/README.md) | 0.7.0 | telemetry skill(OTel SDK 部署 + openobserve MCP 使用)+ 自持 openobserve MCP | [README](plugins/dev/README.md) |
 
 能力面汇总:
 
@@ -74,7 +76,8 @@ plugins/context/skills/           ctxs + gh-research(gh-mcp 官方原文)
 plugins/context/.mcp.json         远程 MCP:gh-mcp(Bearer)
 plugins/dev/.mcp.json            远程 MCP:openobserve(OTel)
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ views-dev(自写)
-plugins/dev/skills/           adr + spec + refine + lint + gov + tlm + mcp2cli
+plugins/evo/skills/             adr + spec + refine(自进化三步)+ gov(治理驱动)
+plugins/dev/skills/           lint + tlm + mcp2cli(运维三件)
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)

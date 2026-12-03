@@ -47,8 +47,15 @@
 - **0.1.1** — 描述规范化
 - **0.1.0** — 四域原语首发
 
+## evo(新插件)
+
+- **0.2.0** — gov 迁入:治理消融驱动三流程(盘点→基线→对拍→消融铺路,循环自转)
+- **0.1.0** — 进化循环插件:adr/spec/refine 三 skill 自 dev 迁入(递归自进化三步骤)
+
 ## dev
 
+- **0.7.0** — gov 迁往 evo 插件;收缩为运维三件(lint/tlm/mcp2cli)
+- **0.6.0** — 三循环 skill 迁往 evo 插件
 - **0.5.0** — 定名:reflect→refine(改进英文缩写),evo→spec(RFC 形);循环 adr→spec→refine→adr;描述按新定位重写
 - **0.4.6** — 三 skill 循环成形:adr→evo→reflect→adr 互指与 README 循环图;evo 补先例对照相(写规则前 gh-mcp 搜同域纪律与踩坑线)
 - **0.4.5** — evo 补先例对照相:写规则前 gh-mcp 搜同域纪律(search_code 实现线 + search_issues 踩坑线),先例抄注明出处、无先例才自创;持续改进增第三线(先例演化跟)
