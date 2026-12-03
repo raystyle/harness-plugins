@@ -35,21 +35,21 @@
       "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
       "name": "config",
       "source": "./plugins/config",
-      "version": "0.3.22"
+      "version": "0.3.23"
     },
     {
       "category": "productivity",
-      "description": "开发运维三 skill:lint(项目合规扫描四道门)、tlm(生产遥测:OTel SDK + 自持 openobserve MCP)、mcp2cli(MCP 服务器原生化 CLI)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
+      "description": "开发运维四 skill:lint(项目合规扫描四道门)、ship(封版检测五门+gitleaks 全历史密钥扫+报告卡)、tlm(生产遥测:OTel SDK + 自持 openobserve MCP)、mcp2cli(MCP 服务器原生化 CLI)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.7.1"
+      "version": "0.8.0"
     },
     {
       "category": "productivity",
       "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
       "name": "evo",
       "source": "./plugins/evo",
-      "version": "0.2.3"
+      "version": "0.2.4"
     }
   ]
 }

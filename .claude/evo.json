@@ -1,5 +1,5 @@
 {
-  "$comment": "evo 体系配置(进 git):edges = mtime 图(事实源→派生物,STALE 即未闭环账);lint.relations = 内容级关系检查(alint 范式:跨文件一致性/版本对齐/链接解析);lint.alint = 外部 alint 规则集(装位 /d/ohmyenv/alint 或 PATH,缺位时 evo lint 警告不阻门)。",
+  "$comment": "evo 体系配置(进 git):edges = mtime 图(事实源→派生物,STALE 即未闭环账);lint.relations = 内容级关系检查(跨文件一致性/版本对齐/链接解析);lint.alint = 外部 alint 规则集(装位 /d/ohmyenv/alint 或 PATH,缺位时 evo lint 警告不阻门);flows = DAG 任务流程模板(harness-call flow 载入,loop 型 skill 开工即 start,deps 未齐不许 done)。",
   "edges": [
     {
       "src": "plugins/config/.claude-plugin/plugin.json",
@@ -22,6 +22,43 @@
       "why": "evo 工具面(关系规则/边表)变,文档同步"
     }
   ],
+  "flows": {
+    "adr": {
+      "research": [],
+      "pitfalls": ["research"],
+      "implement": ["pitfalls"],
+      "record": ["implement"]
+    },
+    "spec": {
+      "verify-last": [],
+      "inventory": [],
+      "gaplist": ["inventory"],
+      "draft": ["gaplist", "verify-last"],
+      "verify": ["draft"]
+    },
+    "refine": {
+      "survey": [],
+      "precedent": ["survey"],
+      "gaps": ["precedent"],
+      "rework": ["gaps"],
+      "baseline": ["rework"]
+    },
+    "gov": {
+      "inventory": [],
+      "baseline": ["inventory"],
+      "wire": ["baseline"],
+      "parity": ["wire"],
+      "ablate": ["parity"]
+    },
+    "ship": {
+      "tests": [],
+      "lint": [],
+      "graph": [],
+      "validate": [],
+      "gitleaks": [],
+      "report": ["tests", "lint", "graph", "validate", "gitleaks"]
+    }
+  },
   "lint": {
     "relations": [
       {

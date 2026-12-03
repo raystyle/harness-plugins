@@ -15,15 +15,27 @@ description: Requirement-driven implementation process with precedent research. 
 
 复述需求 + 验收形态(用什么证明满足)+ 边界(什么不做)。需求措辞以用户原话为准,不自行引申;拆成可检索的关键词(技术名 + 场景)。
 
-## ② 先例检索(gh-mcp,三层齐抓)
+## ② 先例检索(gh-mcp,广度三层)
 
 | 层 | 工具 | 回答什么 |
 |---|---|---|
 | 项目层 | `search_repositories` | 这个需求业界做得最好的是谁(stars/活跃度/官方出品优先) |
 | 代码层 | `search_code` + `get_file_contents` | 它怎么实现的(架构、关键文件、API 用法、测试怎么写) |
-| 坑层 | `search_issues` + `get_issue` / `search_commits` / 测试用例 | 它踩过什么 bug、修过什么、测试防的是什么(负先例 = 别走这条路) |
+| 坑层 | `search_issues` + `get_issue` | 它踩过什么 bug、测试防的是什么(负先例 = 别走这条路) |
 
-大仓深度分析用 `graph_build` / `graph_query`(调用链级,比逐文件读高效)。本地先例(`.reference/`、既有研究结论)先查,防重复研究;gh-mcp 无果才 web 搜索。
+本地先例(`.reference/`、既有研究结论)先查,防重复研究;gh-mcp 无果才 web 搜索。
+
+## ②B 深度分析(选定头部 1-2 个后,三线齐走)
+
+浅搜只定**谁最好**;深度分析定**好在哪、坑在哪**——没走这三线不算完成②:
+
+**坑史线(bug 面)**:`search_issues` 按需求域 + bug/crash/regression/leak 检索(闭坑为主,开坑看活跃);命中后 `get_issue` 读全文——复现条件、根因、修复 PR 链接、维护者裁定。提炼:**用户常踩的用法**与**设计者承认的缺陷**。
+
+**演进线(提交史)**:`search_commits` 按需求关键词 + repo: 限定,看核心文件怎么长出来的——首版形态、重构点(commit 形:refactor/rewrite/simplify)、性能与安全修复线。提炼:**反复重写处 = 该域真难点**;首版到当前的结构漂移 = 演进方向。
+
+**图分析线(单项目知识图)**:头部项目 `graph_build` 后 `graph_query` 三问——①调用链(核心 API 被谁调/调谁,找模块边界);②耦合面(哪两个模块互调最密,改哪断哪);③测试形(测试文件挂在哪个模块,防的是什么层)。比逐文件 `get_file_contents` 高效一个量级;已建的图 `graph_list` 可复用。
+
+三线产出汇入③坑清单:每条坑标注来源线(坑史 issue 链接 / 演进 commit 链接 / 图分析结构结论)。
 
 ## ③ 坑清单
 
@@ -40,6 +52,10 @@ description: Requirement-driven implementation process with precedent research. 
 
 方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call evo lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
 
+## 流程控制(harness-call flow)
+
+非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 ②B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并记 ADR)。
+
 ## 循环启动器(adr 是入口)
 
 需求落地(ADR 留档)即**启动一轮循环**:新代码 → spec 查漏(下轮覆盖盘点必须含新文件)→ refine 改进 → 回验 ADR 后果。循环不是等谁召唤——每个 ADR 完成就是下一圈的发令枪。
@@ -48,6 +64,6 @@ description: Requirement-driven implementation process with precedent research. 
 
 ADR 的"后果"节就是验证锚:实现落地后,下轮 refine 第 0 步对照后果承诺逐条验证(positives 兑现?negatives 可控?)——ADR 不只是记录,是下一轮循环的输入。
 
-## 三 skill 循环(adr → spec → review → adr)
+## 三 skill 循环(adr → spec → refine → adr)
 
 adr 落的新代码产生新规则需求(spec 查漏补全);spec 养的规则约束后续实现;代码长成后 refine 对照先例改进——改进又开新 adr。循环体,不是三个孤岛。

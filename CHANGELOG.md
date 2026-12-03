@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.23** — flow 子命令:DAG 状态任务控制(sqlite 状态 + evo.json 模板 + deps 强制门)+ adr edit --body 修复
+
 - **0.3.22** — hook 遥测 span 带 ok/err 属性 + statusline.render 降采样(10min/会话)
 
 - **0.3.21** — term_rules 例外语义修复(空例外=必违例)+ 文风门扩容(黑话/清嗓/出处后缀)+ collect_globs 字面文件支持
@@ -67,6 +69,8 @@
 
 ## dev
 
+- **0.8.0** — ship skill:封版检测五门聚合 + flow DAG 接线(ADR-0004/0005)
+
 - **0.7.1** — evo 循环件(loop×graph)重写:spec loop 闭环节拍/graph 规则即边;adr/refine 补验证锚
 - **0.7.0** — gov 迁往 evo 插件;收缩为运维三件(lint/tlm/mcp2cli)
 - **0.6.0** — 三循环 skill 迁往 evo 插件
@@ -105,6 +109,8 @@
 - 文档结构:根 README 收敛入口导航;五插件各配 README;LICENSE 落盘;市场定位为"私有 Claude Code 插件市场"
 
 ## evo
+
+- **0.2.4** — adr 深度分析步(坑史/演进/graph 三线)+ 四 skill flow 接线
 
 - **0.2.3** — gov/README 文风清理(出处后缀禁令落地)
 

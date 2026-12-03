@@ -2,6 +2,7 @@
 // describe 解析 / 版本号语义排序 / branch 头解析 三个纯函数把门。
 pub mod adr;
 pub mod evo;
+pub mod flow;
 pub mod gitinfo;
 pub mod hookctl;
 pub mod hooksline;

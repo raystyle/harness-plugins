@@ -79,6 +79,10 @@ paths:
 
 晋级判据(数字化):用户明示 +5 / 同型 ≥3 次 +3 / 30 天内 +2 / 30 天无证据软忘 -2;≥3 分才动规则。
 
+## 流程控制(harness-call flow)
+
+本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start spec` → 每步完成 `flow done <run> <步名>`(deps 未齐会被拒,防跳步/乱序)→ 全绿收轮。步名映射:第 0 步=verify-last / ①=inventory / ②=gaplist / ③=draft / ④=verify。跨会话续轮:`flow next` 看可跑集。模板在 `.claude/evo.json` flows.spec(项目自持,可按项目裁)。
+
 ## 边界
 
 - 用户裁定"不改"的信号记 memory 判例,不落 rule

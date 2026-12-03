@@ -52,6 +52,10 @@ description: Govern a project by the current plugin shape — inventory the repo
 - **文档**:README ≤ 官方形(≈105 行,入口导航);CHANGELOG 由 `harness-call release` 统一插行;导航词面(doc_gates_echo)与实现同步;md 链接/黑话/版本记载由 relations 门把守
 - **结构**:`.rumdl_cache/` 等缓存目录进 gitignore;杂文件(无归属根文件)零容忍;`.claude/rules/` paths 域 rule 治理散纪律
 
+## 流程控制(harness-call flow)
+
+本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start gov` → 五步各 `flow done <run> <步名>`(inventory/baseline/wire/parity/ablate)→ 全绿收轮。消融未过 parity 不许进 ablate(deps 门),治理再大也不跳步。模板在 `.claude/evo.json` flows.gov。
+
 ## 边界
 
 - 仓专属门(无插件等价物)保留——这是设计不是遗漏;值得声明化的转 relations,不值的不动

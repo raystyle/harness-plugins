@@ -1,0 +1,20 @@
+{
+  "skill_name": "ship",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "版本固定了,可以部署了",
+      "expected_output": "ship skill:flow start ship 开轮,五道门节点按 DAG 逐个 done(每门带证据一句话),report 收口出报告卡(表+verdict)+LAN 接管命令块;缺 gitleaks 时声明并指安装道"
+    },
+    {
+      "id": 2,
+      "prompt": "发版前检查一下",
+      "expected_output": "同轮五门聚合,红项具体到门与证据行;gitleaks 红时停发(泄漏处置红线),历史泄漏告知用户裁定,不自动改史"
+    },
+    {
+      "id": 3,
+      "prompt": "能发了吗",
+      "expected_output": "先 flow next 看是否有未收口的 ship run(续轮),无则新开轮;verdict SHIP 才给出接管命令,HOLD 则列红项"
+    }
+  ]
+}

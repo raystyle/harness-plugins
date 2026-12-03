@@ -56,10 +56,14 @@ description: Review existing project code against industry precedents. Surveys w
 
 ## 边界
 
-- 新功能走 adr skill(从需求出发);reflect 只碰已有代码
+- 新功能走 adr skill(从需求出发);refine 只碰已有代码
 - 病灶没有先例可对照时,自创方案记 ADR,不留"待定"
 - 大改拆轮:一轮一个主题(如"遥测面"/"工具面"分轮),不混锅
 
-## 三 skill 循环(adr → spec → review → adr)
+## 流程控制(harness-call flow)
+
+本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start refine` → 五步各 `flow done <run> <步名>`(survey/precedent/gaps/rework/baseline)→ 全绿收轮。第 0 步基线回验并入 survey(盘点同时取旧基线对照)。模板在 `.claude/evo.json` flows.refine。
+
+## 三 skill 循环(adr → spec → refine → adr)
 
 refine 改进产出的新形态代码由 spec 补规则;改进中的方向性决定回 adr 留档;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。

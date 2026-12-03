@@ -28,7 +28,25 @@ pub fn run(args: &[String]) -> i32 {
             cmd_list(st.as_deref())
         }
         Some("show") => args.get(1).map(|n| cmd_show(n)).unwrap_or_else(usage),
-        Some("edit") => args.get(1).map(|n| cmd_edit(n)).unwrap_or_else(usage),
+        Some("edit") => match (args.get(1), args.get(2)) {
+            (Some(n), Some(flag)) if flag == "--body" || flag == "--body-file" => {
+                let src = args.get(3).map(String::as_str).unwrap_or("");
+                let payload = if flag == "--body-file" {
+                    std::fs::read_to_string(src).ok()
+                } else {
+                    Some(src.to_string())
+                };
+                match payload {
+                    Some(body) if !body.trim().is_empty() => cmd_edit_body(n, &body),
+                    _ => {
+                        eprintln!("adr: --body/--body-file 载荷为空或文件不可读");
+                        2
+                    }
+                }
+            }
+            (Some(n), None) => cmd_edit_interactive(n),
+            _ => usage(),
+        },
         Some("search") => args.get(1).map(|t| cmd_search(t)).unwrap_or_else(usage),
         Some("status") => match (args.get(1), args.get(2)) {
             (Some(n), Some(s)) => cmd_status(n, s),
@@ -221,7 +239,35 @@ fn adr_links(conn: &Connection, n: u32) -> Vec<(u32, String, u32)> {
     rows.flatten().collect()
 }
 
-fn cmd_edit(n: &str) -> i32 {
+// 非交互形:正文直传或文件读入(脚本/skill 用;交互编辑器在后台无 TTY 会挂死)
+fn cmd_edit_body(n: &str, body: &str) -> i32 {
+    let Ok(n) = n.parse::<u32>() else { return 2 };
+    let Some(conn) = db() else { return 1 };
+    let exists: bool = conn
+        .query_row("SELECT COUNT(*) FROM adr WHERE number = ?1", [n], |r| r.get::<_, i64>(0))
+        .map(|c| c > 0)
+        .unwrap_or(false);
+    if !exists {
+        eprintln!("adr: ADR-{n:04} 不存在");
+        return 1;
+    }
+    match conn.execute(
+        "UPDATE adr SET body_md = ?1, updated = ?2 WHERE number = ?3",
+        rusqlite::params![body, today(), n],
+    ) {
+        Ok(_) => {
+            println!("ADR-{n:04} 已更新");
+            0
+        }
+        Err(e) => {
+            eprintln!("adr: 回写失败 {e}");
+            1
+        }
+    }
+}
+
+// 交互形:临时文件 + EDITOR(缺省 vi,Windows 退 notepad)
+fn cmd_edit_interactive(n: &str) -> i32 {
     let Ok(n) = n.parse::<u32>() else { return 2 };
     let Some(conn) = db() else { return 1 };
     let body: String = match conn.query_row("SELECT body_md FROM adr WHERE number = ?1", [n], |r| r.get(0)) {
