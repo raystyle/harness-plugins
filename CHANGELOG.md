@@ -73,6 +73,8 @@
 
 ## dev
 
+- **0.8.2** — runtime skill:bootstrap 部署脚本双平台(Windows ps1 + Linux/macOS bash,镜像面 rsproxy/goproxy/npmmirror/tuna)+ pwsh 优先双壳策略 + agent CLI 族节
+
 - **0.8.1** — runtime skill:本机运行时深度审计(winget 前置 + 五面 + 批准制清理 + 验证闭环);flow runtime 模板接线
 
 - **0.8.0** — ship skill:封版检测五门聚合 + flow DAG 接线(ADR-0004/0005)

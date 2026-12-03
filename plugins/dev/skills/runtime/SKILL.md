@@ -53,6 +53,16 @@ echo "$PATH" | tr ':' '\n' | while read -r p; do [ -e "$p" ] || echo "DEAD: $p";
 - PS7 `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` + PS5 `Documents\WindowsPowerShell\...`:双版本一致性(版本管理器注入写法)、过期旗标清理
 - 验证:`pwsh -Command "exit 0"`(带 profile 全载)+ PSParser tokenize 0 错
 
+### ③b PowerShell 双壳策略(pwsh 优先)
+
+官方 side-by-side 设计(MicrosoftDocs/PowerShell-Docs 迁移指南):双壳独立路径/独立 PSModulePath/独立 profile 是设计内行为;**PS7 的 PSModulePath 含 5.1 路径(前向),5.1 不含 PS7 路径——5.1 看到 PS7 模块 = 会话环境污染**(子进程继承 PS7 的 PSModulePath 所致,spawn 面修)。
+
+- **pwsh 优先 = 默认敲 pwsh + 工具链 spawn pwsh**,不覆盖 powershell.exe 别名(官方不推荐);Windows Terminal 默认 profile = PowerShell 7
+- **spawn 纪律**:脚本/工具一律 `pwsh -NoProfile`;确需 5.1 专项模块时在 PS7 内 `Import-Module -UseWindowsPowerShell`,不开 5.1 交互面
+- **模块安装纪律**:第三方模块只装 PS7 user 位(`Documents\PowerShell\Modules`);PS5 user 位保持空(系统件 PackageManagement 1.0.0.1 等不动)
+- **PSModulePath 健全**:双壳各查 `$env:PSModulePath -split ';'`——5.1 会话里出现 PS7 路径即污染,修 spawn 面(干净环境启动)而非改路径
+- 模块版本影子(PS7 看见同名多版)是路径链自然结果,PS7 取最高版正常;不动系统目录
+
 ### ④ 工具缓存堆积
 
 - `fnm_multishells`(会话 shim,数千个正常,清不清用户定)
