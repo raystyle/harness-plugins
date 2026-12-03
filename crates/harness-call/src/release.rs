@@ -73,9 +73,13 @@ pub fn run(args: &[String]) -> i32 {
         let mut out = String::new();
         for line in body.lines() {
             if line.contains(&pat) {
+                let cells: Vec<&str> = line.split('|').collect();
                 let mut replaced = false;
                 let mut nl = String::new();
-                for (i, cell) in line.split('|').enumerate() {
+                for (i, cell) in cells.iter().enumerate() {
+                    if i > 0 {
+                        nl.push('|'); // 重建分隔符(split 丢失)
+                    }
                     let hit = Some(i) == ver_col
                         || (ver_col.is_none() && !replaced && cell.trim() == old);
                     if hit && !replaced {

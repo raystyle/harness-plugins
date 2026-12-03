@@ -40,6 +40,10 @@ description: Requirement-driven implementation process with precedent research. 
 
 方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call evo lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
 
+## 验证锚(loop 回路)
+
+ADR 的"后果"节就是验证锚:实现落地后,下轮 refine 第 0 步对照后果承诺逐条验证(positives 兑现?negatives 可控?)——ADR 不只是记录,是下一轮循环的输入。
+
 ## 三 skill 循环(adr → spec → review → adr)
 
 adr 落的新代码产生新规则需求(spec 查漏补全);spec 养的规则约束后续实现;代码长成后 refine 对照先例改进——改进又开新 adr。循环体,不是三个孤岛。

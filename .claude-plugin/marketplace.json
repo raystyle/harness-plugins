@@ -42,7 +42,7 @@
       "description": "开发运维三 skill:lint(项目合规扫描四道门)、tlm(生产遥测:OTel SDK + 自持 openobserve MCP)、mcp2cli(MCP 服务器原生化 CLI)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.7.0"
+      "version": "0.7.1"
     },
     {
       "category": "productivity",

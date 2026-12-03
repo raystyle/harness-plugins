@@ -5,9 +5,7 @@
 ## config
 
 - **0.3.19** — release README 面:表头'版本'列定位优先 + 内容锚退路(双条件;重复数字列/列序变体/尾列三态实测)
-
 - **0.3.18** — release README 面改内容锚点(旧版本号定格,列序无关)——refine 先例对照轮:列计数在加列/换序表格错位,先例 bump 脚本族按内容锚定
-
 - **0.3.17** — runtime-detect 补 alint/gh-mcp 探测与健康指导;setup 第7节附属工具检测指导;修 target-dir 与产物路径两 bug;release 重发部署位
 - **0.3.16** — release 子命令:版本 bump 四面同步(plugin.json/marketplace/README 表/CHANGELOG),吸收 alirezarezvani/claude-skills bump_plugin_versions 范式;自省轮产出(手工搬运 24 次×3 面的最大重复劳动面)
 - **0.3.15** — lint 治理面:adr_governance(消融物残留扫描 + 治理 ADR 关联检查,mcp2cli 先红后绿三发现全真);doc_gates_echo 词面 OR 形;adr_structure 声明式状态集/节集(中文四态开箱);project_skills_shape 增强(触发语/500 行帽/孤儿 references)
@@ -58,6 +56,8 @@
 - **0.1.0** — 进化循环插件:adr/spec/refine 三 skill 自 dev 迁入(递归自进化三步骤)
 
 ## dev
+
+- **0.7.1** — evo 循环件(loop×graph)重写:spec loop 闭环节拍/graph 规则即边;adr/refine 补验证锚
 
 - **0.7.0** — gov 迁往 evo 插件;收缩为运维三件(lint/tlm/mcp2cli)
 - **0.6.0** — 三循环 skill 迁往 evo 插件

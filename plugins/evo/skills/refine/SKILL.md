@@ -50,6 +50,10 @@ description: Review existing project code against industry precedents. Surveys w
 - 验证四绿:`harness-call evo lint` / `alint check` / 测试(先红后绿)/ `evo graph` STALE=0
 - 实跑核心路径记耗时/输出,对比改进前基线——**没有基线对比的"变好了"不算改进**
 
+## 验证锚(loop 回路)
+
+改进落盘时记**基线对比数据**(改进前耗时/行为),下轮 refine 第 0 步先对照——基线变好才兑现金;没变好 = 改进失败,回炉。evo(spec)的规则验证锚与 refine 的基线锚同构:两个 loop 共用一个回验节拍。
+
 ## 边界
 
 - 新功能走 adr skill(从需求出发);reflect 只碰已有代码
