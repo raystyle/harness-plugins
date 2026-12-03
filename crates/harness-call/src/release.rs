@@ -55,14 +55,30 @@ pub fn run(args: &[String]) -> i32 {
     let rd = Path::new("README.md");
     if let Ok(body) = std::fs::read_to_string(rd) {
         let pat = format!("[{name}](plugins/{name}/README.md)");
+        // 先从表头行定位版本列(表头含"版本"的格序);无表头/无"版本"列则退内容锚(旧版本格)
+        let mut ver_col: Option<usize> = None;
+        for line in body.lines() {
+            if line.contains("版本") && line.contains('|') {
+                for (i, cell) in line.split('|').enumerate() {
+                    if cell.contains("版本") {
+                        ver_col = Some(i);
+                        break;
+                    }
+                }
+                if ver_col.is_some() {
+                    break;
+                }
+            }
+        }
         let mut out = String::new();
         for line in body.lines() {
             if line.contains(&pat) {
-                // 内容锚点:仅替换含旧版本号的格(列序无关;bump 脚本族按内容锚定先例)
                 let mut replaced = false;
                 let mut nl = String::new();
-                for cell in line.split('|') {
-                    if !replaced && cell.trim() == old {
+                for (i, cell) in line.split('|').enumerate() {
+                    let hit = Some(i) == ver_col
+                        || (ver_col.is_none() && !replaced && cell.trim() == old);
+                    if hit && !replaced {
                         nl.push_str(" ");
                         nl.push_str(ver);
                         nl.push(' ');
@@ -73,7 +89,7 @@ pub fn run(args: &[String]) -> i32 {
                 }
                 out.push_str(&nl);
                 if !replaced {
-                    eprintln!("release: README 行含锚点但无旧版本格 {old}(表过时?)");
+                    eprintln!("release: README 行含锚点但无版本格(表头无'版本'列且无 {old} 格——表过时?)");
                 }
             } else {
                 out.push_str(line);

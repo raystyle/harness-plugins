@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.19** — release README 面:表头'版本'列定位优先 + 内容锚退路(双条件;重复数字列/列序变体/尾列三态实测)
+
 - **0.3.18** — release README 面改内容锚点(旧版本号定格,列序无关)——refine 先例对照轮:列计数在加列/换序表格错位,先例 bump 脚本族按内容锚定
 
 - **0.3.17** — runtime-detect 补 alint/gh-mcp 探测与健康指导;setup 第7节附属工具检测指导;修 target-dir 与产物路径两 bug;release 重发部署位
