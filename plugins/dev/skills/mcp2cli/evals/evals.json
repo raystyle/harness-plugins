@@ -1,0 +1,20 @@
+{
+  "skill_name": "mcp2cli",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我把这个 MCP 服务器接到命令行用",
+      "expected_output": "config init 绑定(--endpoint)→ use → ls 发现 → ping 活性;鉴权/Host 钉扎走 YAML server.headers"
+    },
+    {
+      "id": 2,
+      "prompt": "脚本里怎么调 MCP 工具,别弹交互",
+      "expected_output": "--json + --non-interactive + --input-json;退出码语义 CI 可判"
+    },
+    {
+      "id": 3,
+      "prompt": "工具名太晦涩能改吗",
+      "expected_output": "YAML profile 覆盖层:重命名/分组/隐藏"
+    }
+  ]
+}

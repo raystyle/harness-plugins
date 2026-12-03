@@ -85,6 +85,8 @@
 
 ## dev
 
+- **0.8.3** — mcp2cli skill 归位修复(误删恢复;SKILL 宿主=dev)
+
 - **0.8.2** — runtime skill:bootstrap 部署脚本双平台(Windows ps1 + Linux/macOS bash,镜像面 rsproxy/goproxy/npmmirror/tuna)+ pwsh 优先双壳策略 + agent CLI 族节
 
 - **0.8.1** — runtime skill:本机运行时深度审计(winget 前置 + 五面 + 批准制清理 + 验证闭环);flow runtime 模板接线
