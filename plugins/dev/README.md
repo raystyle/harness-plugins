@@ -12,11 +12,7 @@
 
 ## 归属说明
 
-进化循环与治理(adr/spec/refine/gov)在 [evo 插件](../evo/README.md);本插件专注运维三件。
-
-## 远程 MCP(openobserve-mcp)
-
-`SearchSQL` / `GetLatestTraces` / `StreamList` / `StreamSchema`(注册面在 [mcps](../mcps/README.md) 插件,私有网络部署,连接变量见 tlm skill)。
+进化循环与治理(adr/spec/refine/gov)在 [evo 插件](../evo/README.md);本插件专注运维五 skill。远程 MCP 注册(gh-mcp / openobserve-mcp)统一在 [mcps 插件](../mcps/README.md)。
 
 ## 边界
 

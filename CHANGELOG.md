@@ -147,6 +147,8 @@
 
 ## dev
 
+- **0.9.1** — 描述去 openobserve-mcp 重复注册表述(注册归 mcps 插件单处);README 布局节对齐实际目录
+
 - **0.9.0** — runtime skill 补遮蔽判例:~/.local/bin 旧副本遮新装位(mac codex/kimi/pi、linux grok)修法与版本验证铁律
 
 - **0.8.9** — uv-tool skill 术语门违例两处修正(出处后缀禁令)
