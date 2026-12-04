@@ -148,11 +148,6 @@
         ]
       },
       {
-        "kind": "adr_structure",
-        "why": "ADR 文档结构:编号唯一/状态行合法/三必备节/索引对账",
-        "dir": "docs/decisions"
-      },
-      {
         "kind": "rules_paths",
         "why": "rules frontmatter 必带 paths 域(路径域载入契约)"
       },

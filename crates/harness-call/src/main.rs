@@ -26,14 +26,6 @@ fn main() {
             let name = args.get(1).cloned().unwrap_or_default();
             std::process::exit(hookctl::run(&name));
         }
-        Some("adr") => {
-            args.remove(0);
-            let sp = telemetry::start("adr")
-                .attr("args", &args.join(" "));
-            let code = harness_call::adr::run(&args);
-            sp.attr("exit", &code.to_string()).finish();
-            std::process::exit(code);
-        }
         Some("flow") => {
             args.remove(0);
             let code = harness_call::flow::run(&args);

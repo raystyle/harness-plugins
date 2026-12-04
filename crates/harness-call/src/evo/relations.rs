@@ -368,52 +368,31 @@ pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
         .and_then(|r| r.as_array())
         .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
         .unwrap_or_default();
-    // ① 残留引用扫描(md/json/toml/yaml 文本面,跳 sessions/memory/.git)
-    if !retired.is_empty() {
-        let mut files: Vec<String> = Vec::new();
-        collect_all(&[".md", ".json", ".toml", ".yaml", ".yml", "justfile", "Justfile"], &mut files);
-        let excludes: Vec<String> = rel
-            .get("scan_exclude")
-            .and_then(|x| x.as_array())
-            .map(|a| a.iter().filter_map(|s| s.as_str()).map(String::from).collect())
-            .unwrap_or_default();
-        for f in &files {
-            if f.contains("sessions") || f.contains("memory") || f.contains("migrated-archive") {
-                continue;
-            }
-            if excludes.iter().any(|x| f.contains(x.as_str())) {
-                continue;
-            }
-            let Ok(body) = std::fs::read_to_string(f) else { continue };
-            for r in &retired {
-                if body.contains(r.as_str()) {
-                    out.push(format!("relations/adr_governance: {f} 仍引用已消融的 {r}(文档漂移)"));
-                }
-            }
-        }
+    // 残留引用扫描(md/json/toml/yaml 文本面,跳 sessions/memory/.git)。
+    // adr.db 存在性面已退役(2026-12-04 用户裁定:决策内容迁 brain-md vault,
+    // 引擎不管 db 存在性;残留引用扫描保留防旧文档引用 adr 命令)。
+    if retired.is_empty() {
+        return;
     }
-    // ② ADR 关联:.adrs/adr.db 存在且含关键词记录
-    let kw = rel.get("adr_keyword").and_then(|k| k.as_str()).unwrap_or("");
-    if !kw.is_empty() {
-        let db = ".adrs/adr.db";
-        if !Path::new(db).is_file() {
-            out.push(format!("relations/adr_governance: {db} 不存在(harness-call adr init;ADR 本地自持)"));
-            return;
+    let mut files: Vec<String> = Vec::new();
+    collect_all(&[".md", ".json", ".toml", ".yaml", ".yml", "justfile", "Justfile"], &mut files);
+    let excludes: Vec<String> = rel
+        .get("scan_exclude")
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|s| s.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    for f in &files {
+        if f.contains("sessions") || f.contains("memory") || f.contains("migrated-archive") {
+            continue;
         }
-        let Ok(conn) = rusqlite::Connection::open(db) else {
-            out.push(format!("relations/adr_governance: {db} 打不开"));
-            return;
-        };
-        let like = format!("%{kw}%");
-        let n: i64 = conn
-            .query_row(
-                "SELECT COUNT(*) FROM adr WHERE title LIKE ?1 OR body_md LIKE ?1",
-                [&like],
-                |r| r.get(0),
-            )
-            .unwrap_or(0);
-        if n == 0 {
-            out.push(format!("relations/adr_governance: ADR 库无「{kw}」相关记录(治理级变更须留档:harness-call adr new)"));
+        if excludes.iter().any(|x| f.contains(x.as_str())) {
+            continue;
+        }
+        let Ok(body) = std::fs::read_to_string(f) else { continue };
+        for r in &retired {
+            if body.contains(r.as_str()) {
+                out.push(format!("relations/adr_governance: {f} 仍引用已消融的 {r}(文档漂移)"));
+            }
         }
     }
 }
@@ -451,7 +430,7 @@ pub(super) fn md_governance(rel: &Value, out: &mut Vec<String>) {
         }
         if !allow.iter().any(|x| glob_match(x, &f)) {
             out.push(format!(
-                "relations/md_governance: {f} 不在白名单(项目管理类 md 归宿:README/CHANGELOG/CLAUDE.md/ADR.db;白名单配 .claude/evo.json lint.relations md_governance.allow)"
+                "relations/md_governance: {f} 不在白名单(项目管理类 md 归宿:brain-md vault,brainmd skill;常规面 README/CHANGELOG/CLAUDE.md/AGENTS.md;白名单配 .claude/evo.json lint.relations md_governance.allow)"
             ));
         }
     }

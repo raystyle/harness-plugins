@@ -23,6 +23,8 @@
 #   项目 md 白名单编辑时点门)——二进制重跑 setup 即得;部署面无改动。
 # 回看 2026-12-04(3):md_governance glob 形判例入档(注释+测试)——纯
 #   文档/测试面,部署面无改动。
+# 回看 2026-12-04(4):adr 命令面退役(内容迁 brain-md vault,流程编排留
+#   flow)——二进制子命令少一个,部署面无改动(本脚本只拷二进制)。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

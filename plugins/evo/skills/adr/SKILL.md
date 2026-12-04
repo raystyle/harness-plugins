@@ -23,7 +23,7 @@ description: Requirement-driven implementation process with precedent research. 
 | 代码层 | `search_code` + `get_file_contents` | 它怎么实现的(架构、关键文件、API 用法、测试怎么写) |
 | 坑层 | `search_issues` + `get_issue` | 它踩过什么 bug、测试防的是什么(负先例 = 别走这条路) |
 
-本地先例(`.reference/`、既有研究结论)先查,防重复研究;gh-mcp 无果才 web 搜索。
+本地先例(vault `search_notes` 查既有研究结论)先查,防重复研究;gh-mcp 无果才 web 搜索。
 
 ## 2-B. 深度分析(选定头部 1-2 个后,三线齐走)
 
@@ -48,21 +48,21 @@ description: Requirement-driven implementation process with precedent research. 
 - 先例的测试用例转译为本项目的测试(先红后绿);坑清单逐条有测试或规则把门
 - 验收:跑通需求原话场景 + 坑清单全绿
 
-## 5. 决策留档
+## 5. 决策留档(brain-md vault)
 
-方向性决定(选了谁、为什么、否决了谁)记 ADR(项目自持格式:`docs/decisions/ADR-NNNN-<slug>.md`,背景/决策/备选方案/后果四节,rejected 也入册;`harness-call lint` 的 adr_structure 面把门)。用户确认后落笔;实现细节不进 ADR,归代码与提交信息。
+方向性决定(选了谁、为什么、否决了谁)记**决策笔记**进 vault(brainmd skill,brain.md MCP):`<项目名>/decision-NNNN.md`,frontmatter `adr: true / title: <slug> / status: accepted|rejected / date / tags`,正文背景/决策/备选方案/后果四节;rejected 也入册。流程编排(状态门/DAG)归 `harness-call flow`,内容零记录——决策内容只住 vault。用户确认后落笔;实现细节不进决策笔记,归代码与提交信息。
 
 ## 流程控制(harness-call flow)
 
-非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并记 ADR)。
+非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并留档 vault)。
 
 ## 循环启动器(adr 是入口)
 
-需求落地(ADR 留档)即**启动一轮循环**:新代码 → spec 查漏(下轮覆盖盘点必须含新文件)→ refine 改进 → 回验 ADR 后果。循环不是等谁召唤——每个 ADR 完成就是下一圈的发令枪。
+需求落地(决策笔记进 vault)即**启动一轮循环**:新代码 → spec 查漏(下轮覆盖盘点必须含新文件)→ refine 改进 → 回验决策后果。循环不是等谁召唤——每个决策完成就是下一圈的发令枪。
 
 ## 验证锚(loop 回路)
 
-ADR 的"后果"节就是验证锚:实现落地后,下轮 refine 第 0 步对照后果承诺逐条验证(positives 兑现?negatives 可控?)——ADR 不只是记录,是下一轮循环的输入。
+决策笔记的"后果"节就是验证锚:实现落地后,下轮 refine 第 0 步对照后果承诺逐条验证(positives 兑现?negatives 可控?)——决策不只是记录,是下一轮循环的输入。
 
 ## 三 skill 循环(adr → spec → refine → adr)
 

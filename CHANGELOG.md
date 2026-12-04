@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.0** — adr 命令面退役(内容迁 brain-md vault,流程编排留 flow;main 分支/lib 模块/governance②面/adr_structure 声明全清;deny reason 指路 vault)
+
 - **0.3.38** — md_governance glob 形判例入档:目录段精确匹配(tools ≠ tools/**)、README 多实例前缀形(herdr-ccoe 狗粮);测试固化
 
 - **0.3.37** — md-guard PreToolUse 编辑时点门 + relations md_governance lint 时点门(同源 .claude/evo.json 声明;allow glob/exclude 两层;无声明仓 no-op;deny 形先例)
@@ -79,6 +81,8 @@
 - **0.3.0–0.3.2** — Rust 单二进制 harness-call 接管 statusline + 四 hook;第六 LSP(markdown/rumdl);evo 工具首发
 
 ## context
+
+- **0.4.11** — brainmd skill:三分归宿表升 vault 为项目管理正位(PRD/计划/决策/研究/追踪);description 触发面扩项目管理内容
 
 - **0.4.10** — brainmd skill:第二大脑 vault 使用面(三分归宿 vault/memory/adr、18 工具、写入纪律、RAG 默认关、逃生判例);harness-plugins 子文件夹实弹建仓验证
 
@@ -163,6 +167,8 @@
 - **0.1.0** — 四域原语首发
 
 ## evo
+
+- **0.2.9** — 四 skill 决策留档面改指 vault 决策笔记(decision-NNNN + frontmatter adr/status);.reference 检索改 gh-mcp 正道
 
 - **0.2.8** — 全 skill 圈数字清理(①→编号列表),spec 流程图换单行
 

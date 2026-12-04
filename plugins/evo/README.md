@@ -17,6 +17,6 @@ gov 治理消融是循环的**驱动器**:目标项目的本地重合工具被�
 
 ## 依赖面
 
-- 工具:`harness-call trace/graph/lint`(config 插件)+ git
+- 工具:`harness-call trace/graph/flow/lint`(config 插件)+ git
 - 研究:gh-mcp(context 插件)
-- 归档:`harness-call adr`(config 插件,sqlite 单源)
+- 决策留档:brain-md vault(brainmd skill,context 插件)——流程编排走 flow,内容零 db

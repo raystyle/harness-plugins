@@ -1,6 +1,6 @@
 ---
 name: brainmd
-description: Second-brain vault (brain.md MCP on lan-linux2:3000) for cross-project knowledge notes — search/read/write Markdown notes with git audit, wikilinks and per-project folders. Use when the user says 记笔记、写进大脑、第二大脑、vault、笔记仓、查笔记、写回 vault, when md-guard denies an Edit/Write on a non-whitelist .md (the deny reason points here), or when durable project knowledge (research findings, plans, cross-project experience) should be persisted outside a single repo. Do not use for single-repo working state (.claude/memory) or directional decisions (harness-call adr).
+description: Second-brain vault (brain.md MCP on lan-linux2:3000) for project-management and knowledge notes — PRDs, plans, decisions (decision-NNNN), research, tracking, cross-project experience — as Markdown with git audit and wikilinks. Use when the user says 记笔记、写进大脑、第二大脑、vault、笔记仓、查笔记、写回 vault, when md-guard denies an Edit/Write on a non-whitelist .md (the deny reason points here), or when any project-management content (PRD/plan/research/tracking) or directional decision should be persisted. Do not use for single-repo working state (.claude/memory) or in-repo compliance docs (README/CHANGELOG/CLAUDE.md whitelist).
 ---
 
 # brainmd — 第二大脑 vault(brain.md MCP)
@@ -11,9 +11,9 @@ brain.md = Obsidian 兼容 .md 知识仓 + MCP 工具面 + git autocommit 审计
 
 | 内容 | 归宿 | 判据 |
 |---|---|---|
-| 项目知识/研究结论/计划/跨项目经验 | **vault(brainmd)** | 要跨会话跨项目存活,值得被搜到 |
+| 项目知识/研究结论/计划/PRD/追踪/跨项目经验 | **vault(brainmd)** | 要跨会话跨项目存活,值得被搜到 |
+| 方向性决策(为什么这么设计) | **vault 决策笔记** `<项目>/decision-NNNN.md`(frontmatter adr/status) | rejected 也入册;refine 回验"后果"节 |
 | 单仓工作态(判例/进行中) | `.claude/memory` | 仓内私事,session 探测面 |
-| 方向性决策(为什么这么设计) | `harness-call adr` | 治理级变更留档,lint 把门 |
 
 md-guard deny 一条非白名单 .md 的 Edit 时,reason 会指路这里——那是"该写 vault 了"的信号,不是让你换路径硬写。
 
@@ -38,3 +38,4 @@ md-guard deny 一条非白名单 .md 的 Edit 时,reason 会指路这里——�
 
 - 单仓工作态 → memory;决策留档 → adr;本 skill 管跨项目知识
 - 上游:[brain-md 项目](https://github.com/darvesh/brain-md);运维(部署/备份/Host 头门/ALLOWED_HOSTS)归 herdr-ccoe
+- evo 循环的决策留档面:adr skill 第 5 步落这里(decision-NNNN 笔记);流程编排状态门走 harness-call flow,内容零 db

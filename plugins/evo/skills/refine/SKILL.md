@@ -40,7 +40,7 @@ description: Review existing project code against industry precedents. Surveys w
 |---|---|
 | 业界成熟方案,我们没有 | **吸收**(引依赖/抄标准形,注明出处) |
 | 我们有但落后先例 | **改进**(对照补齐) |
-| 先例也不解决 | 自创(记 ADR 说明为什么) |
+| 先例也不解决 | 自创(决策笔记进 vault 说明为什么) |
 
 清单落 memory 或 issue;改进前用 `harness-call graph deps <路径>` 反查连带面(代码/测试/文档同轮对齐)。
 
@@ -57,7 +57,7 @@ description: Review existing project code against industry precedents. Surveys w
 ## 边界
 
 - 新功能走 adr skill(从需求出发);refine 只碰已有代码
-- 病灶没有先例可对照时,自创方案记 ADR,不留"待定"
+- 病灶没有先例可对照时,自创方案记决策笔记(vault),不留"待定"
 - 大改拆轮:一轮一个主题(如"遥测面"/"工具面"分轮),不混锅
 
 ## 流程控制(harness-call flow)
@@ -66,4 +66,4 @@ description: Review existing project code against industry precedents. Surveys w
 
 ## 三 skill 循环(adr → spec → refine → adr)
 
-refine 改进产出的新形态代码由 spec 补规则;改进中的方向性决定回 adr 留档;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。
+refine 改进产出的新形态代码由 spec 补规则;改进中的方向性决定落 vault 决策笔记;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。

@@ -424,7 +424,7 @@ fn md_guard(v: &Value) -> Result<(Option<String>, Option<String>), String> {
             "hookEventName": "PreToolUse",
             "permissionDecision": "deny",
             "permissionDecisionReason": format!(
-                "{rel_path} 不在项目 md 白名单(.claude/evo.json lint.relations md_governance.allow)。项目管理类内容走既有归宿:决策→harness-call adr,计划/过程→会话内,常规面(README/CHANGELOG/CLAUDE.md/AGENTS.md)已在白名单;确需新 md 则把 glob 补进该仓 evo.json 声明"
+                "{rel_path} 不在项目 md 白名单(.claude/evo.json lint.relations md_governance.allow)。项目管理类内容走 brain-md vault(brainmd skill:决策 decision-NNNN 笔记/计划/研究/追踪);常规面(README/CHANGELOG/CLAUDE.md/AGENTS.md)已在白名单;确需新 md 则把 glob 补进该仓 evo.json 声明"
             )
         }
     });
