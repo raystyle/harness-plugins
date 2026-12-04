@@ -84,6 +84,8 @@
 
 ## context
 
+- **0.4.12** — brainmd skill 补触发面(何时写/何时查)、目录归档(类型子目录 decisions/prds/plans/research/journal)、搜索三层(search scope→tags→list)、双链实弹判例(wikilink→backlinks→graph_view)
+
 - **0.4.11** — brainmd skill:三分归宿表升 vault 为项目管理正位(PRD/计划/决策/研究/追踪);description 触发面扩项目管理内容
 
 - **0.4.10** — brainmd skill:第二大脑 vault 使用面(三分归宿 vault/memory/adr、18 工具、写入纪律、RAG 默认关、逃生判例);harness-plugins 子文件夹实弹建仓验证
