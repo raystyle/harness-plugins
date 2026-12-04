@@ -18,6 +18,10 @@
       "type": "stdio",
       "command": "servo-fetch",
       "args": ["mcp"]
+    },
+    "brain-md": {
+      "type": "http",
+      "url": "http://${BRAIN_MD_HOST:-lan-linux2}:3000/mcp"
     }
   }
 }

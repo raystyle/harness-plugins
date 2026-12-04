@@ -268,6 +268,8 @@
 
 ## mcps
 
+- **0.2.1** — brain-md 注册(远程 http,BRAIN_MD_HOST 环境变量形,默认 lan-linux2:3000;agent 第二大脑 vault,SKILL 无宿主——通用 vault 用法)
+
 - **0.2.0** — servo-fetch 本机 stdio MCP 注册(六工具 fetch/batch_fetch/crawl/map/screenshot/execute_js,无凭据;SKILL 归宿 context search-fetch)
 
 - **0.1.1** — openobserve MCP server 改名 openobserve-mcp(工具名与 server 名一致)

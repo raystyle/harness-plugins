@@ -49,7 +49,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [evo](plugins/evo/README.md) | 0.2.8 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.9.2 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.1 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
-| [mcps](plugins/mcps/README.md) | 0.2.0 | MCP 注册中心:gh-mcp + openobserve-mcp 远程 + servo-fetch 本机 stdio(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
+| [mcps](plugins/mcps/README.md) | 0.2.1 | MCP 注册中心:gh-mcp + openobserve-mcp 远程 + servo-fetch 本机 stdio + brain-md 远程(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 
 ## 能力面汇总
 
