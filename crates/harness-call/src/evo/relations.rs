@@ -424,6 +424,9 @@ pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
 //   "AGENTS.md","docs/**",".claude/rules/*.md"],"exclude":["docs/vendor/**"]}
 // 匹配语义:路径正斜杠归一后,任一 allow glob 命中即白;exclude 目录段命中即跳
 // (第三方 README 等存量豁免显式走 exclude,不养 baseline 账)。
+// glob 形判例(herdr-ccoe 狗粮 2026-12-04):段是精确匹配,"tools" 不覆盖
+// tools/README.md——目录覆盖须写 "tools/**";多实例 README 用 "README*"
+// 前缀形 + 逐目录显式列(如 "ccoe_cli/README*")。
 pub(super) fn md_governance(rel: &Value, out: &mut Vec<String>) {
     let allow: Vec<String> = rel
         .get("allow")
@@ -521,6 +524,13 @@ mod tests {
         assert!(!glob_match(".claude/rules/*.md", ".claude/rules/sub/deep.md"));
         assert!(glob_match("**/tmp-*.md", "a/b/tmp-1.md"));
         assert!(glob_match("docs/**/*.md", "docs/x.md"));
+        // 狗粮判例(herdr-ccoe):目录段精确匹配,"tools" ≠ tools/README.md
+        assert!(!glob_match("tools", "tools/README.md"));
+        assert!(glob_match("tools/**", "tools/README.md"));
+        // README 多实例:前缀形 + 逐目录显式列
+        assert!(glob_match("README*", "README.md"));
+        assert!(!glob_match("README*", "ccoe_cli/README.md"));
+        assert!(glob_match("ccoe_cli/README*", "ccoe_cli/README.md"));
     }
 
     #[test]

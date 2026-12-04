@@ -21,6 +21,8 @@
 #   增强,二进制重跑 setup 即得;命令面/部署面无改动。
 # 回看 2026-12-04(2):新 hook md-guard(PreToolUse Edit|Write|MultiEdit,
 #   项目 md 白名单编辑时点门)——二进制重跑 setup 即得;部署面无改动。
+# 回看 2026-12-04(3):md_governance glob 形判例入档(注释+测试)——纯
+#   文档/测试面,部署面无改动。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

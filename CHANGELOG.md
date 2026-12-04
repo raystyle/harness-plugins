@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.3.38** — md_governance glob 形判例入档:目录段精确匹配(tools ≠ tools/**)、README 多实例前缀形(herdr-ccoe 狗粮);测试固化
+
 - **0.3.37** — md-guard PreToolUse 编辑时点门 + relations md_governance lint 时点门(同源 .claude/evo.json 声明;allow glob/exclude 两层;无声明仓 no-op;deny 形先例)
 
 - **0.3.36** — tool-hint-post 成功面新增 powershell→pwsh 提示(python uv 提示让位壳级)
