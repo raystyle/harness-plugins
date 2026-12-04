@@ -139,4 +139,18 @@ servo-fetch crawl "<起点>" --limit 50 --max-depth 3 \
 
 其他上游明示边界:CAPTCHA 站不支持;PDF URL 按 Content-Type 自动检测直提(MCP 面确认,CLI 走 markdown 提取);`accessibility_tree` 格式 MCP 独有(CLI 无)。
 
+## MCP 与 CLI 的面差(同一引擎的两个驱动入口)
+
+| 能力 | CLI | MCP |
+|---|---|---|
+| 分页读长文 | 无(全文直出) | `maxLength`(默认 5000)+ `startIndex`,截断尾带 next 提示 |
+| accessibility_tree | 无 | fetch/batch_fetch format 值 |
+| 大响应上限 | stdout 无界 | 文本 1MB / 截图 base64 8MB,超限整块省略 + 省略数 |
+| 会话接力 | `--cookie-jar` → `--cookies` 可链 | worker 一次性,不跨调用 |
+| schema / 片段文件 | `--schema` / `--js $(<file)` | 无文件道(execute_js 只吃表达式串) |
+| 批量上限 | 无硬限 | batch_fetch ≤ 20 URL / crawl ≤ 500 页 |
+| 截图 | `--format png -o` 落文件 | screenshot 工具返回数据 |
+
+冲突预警:CLI `--js` 与 `--format` 互斥(Clap 层);MCP 无此冲突(execute_js 独立工具)。
+
 JS 无解的降级道(给 agent 的明示):skill 正文的降级链是第一道;仍不行→ search-fetch skill 边界节指的替代(gh-research 查同名文档镜像 / ctxs 查本地记录)。**降级使用时产出必须写明正道与原因**(仓纪律:自己的工具自己走)。

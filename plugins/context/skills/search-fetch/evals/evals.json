@@ -4,17 +4,42 @@
     {
       "id": 1,
       "prompt": "bing 搜一下 rust async,抓前三篇文章",
-      "expected_output": "search-fetch skill:Bing 搜索 --settle 3000 + --js b_algo ETL 提链接 JSON → 筛前三个 URL → 逐个 --format markdown 抓正文"
+      "expected_output": "search-fetch skill:Bing 搜索 --settle 3000 + --js b_algo ETL 提链接 JSON → 筛前三个 URL → 逐个抓正文(逐页读选 MCP fetch,管道落盘选 CLI --format markdown)"
     },
     {
       "id": 2,
       "prompt": "这个链接抓出来是空的",
-      "expected_output": "SPA 判据:--settle 5000 起步重试 → 仍空用 --js 查 DOM;Google/Bing 命中 search-fetch description 的 'plain HTTP fetch 空内容' 触发语"
+      "expected_output": "SPA 判据:--settle 5000 起步重试 → 仍空跑诊断探针 --js 查 DOM(bodyLen/title 定症状)→ 按判例表选片段;Google/Bing 命中 description 的 'plain HTTP fetch 空内容' 触发语"
     },
     {
       "id": 3,
       "prompt": "把这个网站的文档全站抓下来",
-      "expected_output": "servo-fetch crawl(跟链守 robots.txt)或 map(sitemap 发现 URL)——不是逐条 fetch"
+      "expected_output": "servo-fetch crawl(跟链守 robots.txt,--include/--exclude 控界)或 map(sitemap 先圈清单再批量,常优于盲 crawl);agent 读选 MCP crawl 工具,落盘选 CLI --output-dir"
+    },
+    {
+      "id": 4,
+      "prompt": "读一下这个页面的完整内容,很长",
+      "expected_output": "MCP fetch + maxLength/startIndex 分页接力(截断尾 next startIndex 提示);不选 CLI(无分页,长文一次直出难控)除非要落文件"
+    },
+    {
+      "id": 5,
+      "prompt": "从这个电商列表页提取商品名和价格",
+      "expected_output": "CLI --schema schema.json 结构化提取(base_selector+fields 声明式,零 LLM);无 schema 时 --js 单表达式 IIFE 自提取兜底"
+    },
+    {
+      "id": 6,
+      "prompt": "页面正文被剥得只剩导航了",
+      "expected_output": "--visibility off 关旗标式剥除兜底(moderate 误判噪音);仍不对上 --selector 节选或 --js 自提取片段"
+    },
+    {
+      "id": 7,
+      "prompt": "抓这个站要登录",
+      "expected_output": "CLI cookie 接力:入口页 --cookie-jar cookies.txt → 目标页 --cookies cookies.txt;MCP 面 worker 一次性不跨调用,接力只能走 CLI"
+    },
+    {
+      "id": 8,
+      "prompt": "这个页面结构怎么分析的,用无障碍树",
+      "expected_output": "MCP fetch format=accessibility_tree(AccessKit 角色树 JSON,CLI 无此格式)"
     }
   ]
 }

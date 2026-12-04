@@ -76,6 +76,8 @@
 
 ## context
 
+- **0.4.8** — search-fetch 双命令面并立:选形判据表(六场景)、MCP 分页/截块/一次性 worker 判例、组合流跨形、evals 扩 8 例(CLI/MCP 双面);全条目实弹验证
+
 - **0.4.7** — search-fetch 命令面记 MCP 形(选形判据 CLI vs MCP 六工具)+ mcps 注册 servo-fetch stdio 指回
 
 - **0.4.6** — search-fetch 高级用法面:--schema 结构化/crawl 控界/--visibility 兜底/退出码 sysexits 表/懒加载判例(先例研究吸收:上游 CLI 参考+官方 skill)
