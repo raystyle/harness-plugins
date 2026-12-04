@@ -3,16 +3,17 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "MCP 注册中心:gh-mcp(GitHub 检索 + graph 知识图)与 openobserve(遥测查询)两个远程 MCP 的安装配置归口。SKILL 与 MCP 分离——使用流程归宿主插件(context 的 gh-research、dev 的 tlm/openobserve 查询、mcp2cli)。",
+  "description": "MCP 注册中心:gh-mcp(GitHub 检索 + graph 知识图)、openobserve(遥测查询)两个远程 MCP 与 servo-fetch(网页渲染抓取)本机 stdio MCP 的安装配置归口。SKILL 与 MCP 分离——使用流程归宿主插件(context 的 gh-research/search-fetch、dev 的 tlm/openobserve 查询、mcp2cli)。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/mcps",
   "keywords": [
     "agent",
     "mcp",
     "github",
-    "openobserve"
+    "openobserve",
+    "servo-fetch"
   ],
   "license": "MIT",
   "name": "mcps",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.1.1"
+  "version": "0.2.0"
 }

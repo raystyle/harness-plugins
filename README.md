@@ -43,13 +43,13 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
 | [share](plugins/share/README.md) | 0.1.7 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.4.4 | 对话历史检索 ctxs + 先例研究(gh-research skill)+ gh-mcp 远程 MCP | [README](plugins/context/README.md) |
+| [context](plugins/context/README.md) | 0.4.7 | 对话历史检索 ctxs + 先例研究(gh-research skill)+ gh-mcp 远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.3.2 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.3.36 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.8 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.9.2 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.1 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
-| [mcps](plugins/mcps/README.md) | 0.1.1 | MCP 注册中心:gh-mcp + openobserve-mcp 远程注册(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
+| [mcps](plugins/mcps/README.md) | 0.2.0 | MCP 注册中心:gh-mcp + openobserve-mcp 远程 + servo-fetch 本机 stdio(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 
 ## 能力面汇总
 
@@ -84,7 +84,7 @@ plugins/context/skills/           ctxs + gh-research + search-fetch
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ ops/chat/dev(自写)
 plugins/evo/skills/               adr + spec + refine(自进化三步)+ gov(治理驱动)
 plugins/dev/skills/               lint + ship + tlm + mcp2cli + runtime + uv-tool
-plugins/mcps/.mcp.json            远程 MCP 注册:gh-mcp + openobserve-mcp
+plugins/mcps/.mcp.json            MCP 注册:gh-mcp + openobserve 远程,servo-fetch 本机 stdio
 plugins/config/runtimes.json      runtime-detect 探测清单(部署位 local 可覆盖)
 plugins/config/scripts/           hook.sh(hook 派发薄壳)+ setup(部署器)
 crates/harness-call/             harness-call Rust crate(仓级,evo 三模块分库)

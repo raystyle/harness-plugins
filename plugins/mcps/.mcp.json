@@ -13,6 +13,11 @@
       "headers": {
         "Authorization": "${OPENOBSERVE_AUTH_TOKEN:-}"
       }
+    },
+    "servo-fetch": {
+      "type": "stdio",
+      "command": "servo-fetch",
+      "args": ["mcp"]
     }
   }
 }

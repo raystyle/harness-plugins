@@ -1,0 +1,1 @@
+(function(){document.querySelectorAll('script,style,noscript,nav,footer,header,aside,iframe').forEach(e=>e.remove());var c=[...document.querySelectorAll('article,main,[role=main]')].sort((a,b)=>b.innerText.length-a.innerText.length)[0]||document.body;return JSON.stringify({title:document.title,len:c.innerText.length,text:c.innerText.slice(0,3000)})})()

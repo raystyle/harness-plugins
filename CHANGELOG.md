@@ -1,4 +1,5 @@
 # Changelog
+
 本仓五插件独立升版;升版纪律见 [README](README.md#升版纪律)。日期均为 2026-12-02(建仓日)。
 
 ## config
@@ -74,6 +75,12 @@
 - **0.3.0–0.3.2** — Rust 单二进制 harness-call 接管 statusline + 四 hook;第六 LSP(markdown/rumdl);evo 工具首发
 
 ## context
+
+- **0.4.7** — search-fetch 命令面记 MCP 形(选形判据 CLI vs MCP 六工具)+ mcps 注册 servo-fetch stdio 指回
+
+- **0.4.6** — search-fetch 高级用法面:--schema 结构化/crawl 控界/--visibility 兜底/退出码 sysexits 表/懒加载判例(先例研究吸收:上游 CLI 参考+官方 skill)
+
+- **0.4.5** — search-fetch 增 JS 片段库 references/js-snippets.md(诊断探针+正文自提取+关墙+懒加载大视口+cookie 接力;含 --js 语义边界与难抓站判例)
 
 - **0.4.4** — search-fetch/gh-research 圈数字清理
 
@@ -252,6 +259,8 @@
 - **0.1.0** — evo 八相进化循环首发
 
 ## mcps
+
+- **0.2.0** — servo-fetch 本机 stdio MCP 注册(六工具 fetch/batch_fetch/crawl/map/screenshot/execute_js,无凭据;SKILL 归宿 context search-fetch)
 
 - **0.1.1** — openobserve MCP server 改名 openobserve-mcp(工具名与 server 名一致)
 
