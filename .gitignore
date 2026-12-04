@@ -8,3 +8,4 @@ __pycache__/
 .rumdl_cache/
 
 .claude/memory/
+.claude/flows.db
