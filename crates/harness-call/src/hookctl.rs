@@ -72,6 +72,7 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
         "tool-hint-fail" => error_fix_hint(v),
         "tool-hint-post" => python_uv_hint(v),
         "md-guard" => md_guard(v),
+        "comment-hint" => comment_hint(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
@@ -345,13 +346,95 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
     }).to_string() + "\n"), None))
 }
 
-// ── md-guard:PreToolUse(Edit|Write|MultiEdit)项目稳定约束编辑时点门 ──
+// ── comment-hint:PostToolUse(Edit|Write|MultiEdit)注释纪律轻提示 ──
+// 注释只写当前为什么(非显然约束/不变量/workaround);历史轨迹(日期戳、
+// 迁移叙事、退役注记、会话黑话)归 git 提交信息,不归注释。提示不阻断。
+fn comment_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if tool != "Edit" && tool != "Write" && tool != "MultiEdit" {
+        return Ok((None, None));
+    }
+    let path = v
+        .get("tool_input")
+        .and_then(|t| t.get("file_path"))
+        .and_then(|f| f.as_str())
+        .unwrap_or("")
+        .replace('\\', "/");
+    let code_ext = [
+        ".rs", ".py", ".go", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".c", ".h", ".cpp", ".hpp",
+        ".java", ".rb", ".sh", ".ps1",
+    ];
+    if !code_ext.iter().any(|e| path.ends_with(e)) {
+        return Ok((None, None));
+    }
+    let mut text = String::new();
+    if let Some(c) = v.get("tool_input").and_then(|t| t.get("content")).and_then(|x| x.as_str()) {
+        text.push_str(c);
+    }
+    if let Some(n) = v.get("tool_input").and_then(|t| t.get("new_string")).and_then(|x| x.as_str()) {
+        text.push('\n');
+        text.push_str(n);
+    }
+    if let Some(es) = v.get("tool_input").and_then(|t| t.get("edits")).and_then(|x| x.as_array()) {
+        for e in es {
+            if let Some(n) = e.get("new_string").and_then(|x| x.as_str()) {
+                text.push('\n');
+                text.push_str(n);
+            }
+        }
+    }
+    let hits = comment_noise(&text);
+    if hits.is_empty() {
+        return Ok((None, None));
+    }
+    let lines = hits
+        .iter()
+        .map(|(ln, s)| format!("  L{ln}: {}", s.chars().take(90).collect::<String>()))
+        .collect::<Vec<_>>()
+        .join("\n");
+    Ok((Some(json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": format!("Code comments contain history-trace noise. Comments state the current WHY only (non-obvious constraints, invariants, workarounds); history (dates, migrations, renames, retired pieces, session verdicts) belongs to git commit messages. Rewrite these:\n{lines}")
+        }
+    }).to_string() + "\n"), None))
+}
+
+// 命中 = 注释行含日期戳或历史叙事词;返回 (行号, 行内容)。
+pub(crate) fn comment_noise(text: &str) -> Vec<(usize, String)> {
+    let mut out = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        let t = line.trim_start();
+        let is_comment = t.starts_with("//") || t.starts_with('#') || t.starts_with('*') || t.starts_with("/*");
+        if !is_comment {
+            continue;
+        }
+        let has_date = {
+            let b = t.as_bytes();
+            b.windows(10).any(|w| {
+                w.len() == 10
+                    && w[0] == b'2' && w[1] == b'0'
+                    && w[2].is_ascii_digit() && w[3].is_ascii_digit()
+                    && w[4] == b'-'
+                    && w[5].is_ascii_digit() && w[6].is_ascii_digit()
+                    && w[7] == b'-'
+                    && w[8].is_ascii_digit() && w[9].is_ascii_digit()
+            })
+        };
+        let hist = ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"];
+        if has_date || hist.iter().any(|h| t.contains(h)) {
+            out.push((i + 1, t.trim().to_string()));
+            if out.len() >= 3 {
+                break;
+            }
+        }
+    }
+    out
+}
 // 与 lint relations md_governance 同源同数据(各仓 .claude/evo.json
 // lint.relations 声明 allow/exclude),无声明 = 门未启用,静默放行。
-// 语义分界(铁律):fail-open 只护内部错(声明读不出/路径解析不了 → exit 0
-// 放行);白名单未命中 = deny 本职,不是违反 fail-open。
-// 路径判例(2026-12-04 herdr-ccoe 三坑):file_path 可能是反斜杠 Windows
-// 绝对路径——先 normalize '\\'→'/' 再剥出仓相对;不用正则。
+// 语义分界:fail-open 只护内部错;白名单未命中 = deny 本职。
+// 路径判例:file_path 可能是反斜杠 Windows 绝对路径——先归一再剥仓相对。
 fn md_guard(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
     if tool != "Edit" && tool != "Write" && tool != "MultiEdit" {
@@ -770,7 +853,7 @@ fn version_of(cmd: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{md_guard, python_uv_hint};
+    use super::{comment_hint, md_guard, python_uv_hint};
     use serde_json::json;
 
     fn hint(cmd: &str) -> Option<String> {
@@ -822,5 +905,37 @@ mod tests {
     fn md_guard_non_edit_tools_pass() {
         let v = json!({"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": "."});
         assert!(md_guard(&v).unwrap().0.is_none());
+    }
+
+    // ── comment-hint:注释噪音判定(日期戳/历史叙事词)──
+    #[test]
+    fn comment_noise_date_and_history() {
+        let hits = super::comment_noise(
+            "// 2026-12-04 迁自 .adrs/flows.db\nlet x = 1;\n// 回看 2026-11-30:bash-hint 更名\n",
+        );
+        assert_eq!(hits.len(), 2);
+    }
+
+    #[test]
+    fn comment_noise_clean_why_passes() {
+        // 只写当前为什么:无日期戳无历史词,零命中
+        assert!(super::comment_noise("// fail-open:内部错误不挡工具调用\nlet x = 1;\n").is_empty());
+        // 非注释行不扫
+        assert!(super::comment_noise("let s = \"2026-12-04\"; // normal\n").is_empty());
+    }
+
+    #[test]
+    fn comment_hint_no_md_or_bash() {
+        let md = json!({"tool_name": "Write", "tool_input": {"file_path": "README.md", "content": "2026-12-04"}});
+        assert!(comment_hint(&md).unwrap().0.is_none());
+        let sh = json!({"tool_name": "Bash", "tool_input": {"command": "ls"}});
+        assert!(comment_hint(&sh).unwrap().0.is_none());
+    }
+
+    #[test]
+    fn comment_hint_hits_on_write() {
+        let v = json!({"tool_name": "Write", "tool_input": {"file_path": "src/main.rs", "content": "// 2026-12-04 迁自旧位\nfn main() {}"}});
+        let o = comment_hint(&v).unwrap().0.unwrap();
+        assert!(o.contains("history-trace noise"));
     }
 }

@@ -6,25 +6,9 @@
 #   2. 部署 bin/harness-call + 渲染入口 + runtimes.json 探测清单
 #   3. settings 接线:statusLine(裸命令,零本机路径)+
 #      项目级记忆归档 + gitignore 会话实体
-# 二进制子命令面(摊平形,0.3.14 起):harness-call(渲染)/ hook <name>
-#   (bash-fix/tool-hint-fail/tool-hint-post/runtime-detect/session-archive)/ trace / graph / lint
-#   / adr / release / flow(DAG 任务流程控制,0.3.23 起)
-# SessionEnd(session-archive)由 plugin.json 插件注册面接管(0.3.4 起),
-# 不再写全局 settings。
-# 回看 2026-12-03:hookctl 增环境快照面(目录型变量死目录点名)与 evo.rs
-#   死 run() 清除——均不改部署面(本脚本只拷二进制),无需改动。
-# 回看 2026-12-03(2):tool-hint 增 python 面(python/pip 失败且无 uv →
-#   uv-tool skill 提示)——同样不改部署面,无需改动。
-# 回看 2026-12-03(3):services.rs LSP 显示名改语言面(pwsh/golang/...)——
-#   纯渲染面,部署面无改动。
-# 回看 2026-12-04:tool-hint-post 增 powershell→pwsh 成功面提示——hook 行为
-#   增强,二进制重跑 setup 即得;命令面/部署面无改动。
-# 回看 2026-12-04(2):新 hook md-guard(PreToolUse Edit|Write|MultiEdit,
-#   项目 md 白名单编辑时点门)——二进制重跑 setup 即得;部署面无改动。
-# 回看 2026-12-04(3):md_governance glob 形判例入档(注释+测试)——纯
-#   文档/测试面,部署面无改动。
-# 回看 2026-12-04(4):adr 命令面退役(内容迁 brain-md vault,流程编排留
-#   flow)——二进制子命令少一个,部署面无改动(本脚本只拷二进制)。
+# 二进制子命令面(摊平形):harness-call(渲染)/ hook <name>
+#   (bash-fix/md-guard/comment-hint/tool-hint-fail/tool-hint-post/
+#    runtime-detect/session-archive)/ trace / graph / lint / release / flow
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

@@ -32,6 +32,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 |-----|------|------|------|
 | bash-fix | PreToolUse(Bash) | chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活 | Windows(`cfg!(windows)` 守卫,他台零开销放行) |
 | md-guard | PreToolUse(Edit\|Write\|MultiEdit) | 项目稳定约束编辑时点门:.md 目标不在各仓 `.claude/evo.json` `md_governance.allow` 白名单 → deny(与 lint relations 同源同数据;无声明仓 no-op;fail-open 只护内部错,白名单未命中 = deny 本职;路径归一判例:反斜杠→正斜杠再剥仓相对) | 三平台 |
+| comment-hint | PostToolUse(Edit\|Write\|MultiEdit) | 注释纪律轻提示:代码注释含日期戳/迁移叙事/退役注记等历史轨迹 → 提示重写为当前 WHY(历史归 git 提交信息不归注释);非代码文件不触发 | 三平台 |
 | tool-hint-fail | PostToolUseFailure(Bash\|WebFetch\|WebSearch) | Bash:反斜杠路径/PowerShell 语法/pwsh 优先/python·pip 失败且无 uv → 提示 uv-tool skill;WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch 本地引擎,绕 claude.ai 域名安检) | 同上 |
 | tool-hint-post | PostToolUse(Bash) | 成功也轻提示:powershell(5.1)→ pwsh 优先;python/pip 系命令且无 uv → uv-tool skill(三平台) | 同上 |
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警;环境快照面:目录型变量(CARGO_HOME/RUSTUP_HOME/GOPATH 等)指向已删目录时点名(壳孵自退役前环境,注册值已新重启即愈) | 三平台 |
@@ -46,7 +47,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 - `harness-call trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件意图时间线)——evo 循环第 2 步自省的数据面
 - `harness-call graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`,进 git),STALE=0 才许验收——四相图依赖咬合的把门器
 - `harness-call lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康、MCP 归属、术语文风)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
-- `harness-call flow <start|next|done|fail|status>`:DAG 任务流程控制——模板在项目 `.claude/evo.json` flows.*(adr/spec/refine/gov/ship 六流),状态落 `.adrs/flows.db`;deps 未齐 `done` 被拒(loop 型 skill 防乱序/跳步)
+- `harness-call flow <start|next|done|fail|status>`:DAG 任务流程控制——模板在项目 `.claude/evo.json` flows.*(adr/spec/refine/gov/ship 六流),状态落 `.claude/flows.db`;deps 未齐 `done` 被拒(loop 型 skill 防乱序/跳步)
 - `harness-call release <plugin> <ver> [note]`:版本 bump 四面同步(plugin.json / marketplace / README 表 / CHANGELOG)
 
 ### 遥测(OTLP)

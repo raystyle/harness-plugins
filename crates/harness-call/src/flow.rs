@@ -2,7 +2,7 @@
 // 落盘,可中断可恢复)+ stargraph "rules route transitions, not the LLM"
 // (转移由规则裁决,模型只在 runnable 集内选)。流程状态是数据不是记忆。
 // 模板:.claude/evo.json flows.<name> = {node: [deps...]}(进 git 项目自持,
-// 与 relations 同声明式道);执行状态:.adrs/flows.db(本地,同 adr.db 纪律)。
+// 与 relations 同声明式道);执行状态:.claude/flows.db(本地)。
 // 命令面:
 //   flow start <name>              开一轮(同名 running 存在时拒绝,防双轮)
 //   flow next [run]                可跑节点(deps 全 ok)+ 受阻节点(缺哪个 dep)
@@ -11,7 +11,17 @@
 //   flow status [run]              全表(node/deps/态/时间)+ 总态
 use rusqlite::Connection;
 
-const DB: &str = ".adrs/flows.db";
+const DB: &str = ".claude/flows.db";
+
+// 旧位 .adrs/flows.db 单向搬迁(新位已存在则以新位为准)
+fn migrate() {
+    let old = std::path::Path::new(".adrs/flows.db");
+    let new = std::path::Path::new(DB);
+    if old.is_file() && !new.exists() {
+        let _ = std::fs::create_dir_all(new.parent().unwrap());
+        let _ = std::fs::rename(old, new);
+    }
+}
 
 pub fn run(args: &[String]) -> i32 {
     let sp = crate::telemetry::start("flow").attr("args", &args.join(" "));
@@ -41,6 +51,7 @@ fn usage() -> i32 {
 }
 
 fn db() -> Option<Connection> {
+    migrate();
     let conn = Connection::open(DB).ok()?;
     conn.execute_batch(
         "CREATE TABLE IF NOT EXISTS runs(
