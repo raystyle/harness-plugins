@@ -5,7 +5,8 @@ description: Production release readiness gate for this marketplace repo. Aggreg
 
 # ship — 生产级封版检测
 
-"版本固定了可以部署了"不是一句判断,是一张报告卡:每道门有结果行,全绿才算封版。**报告卡是产出物**(先例 wujiajun4/preflight:表 + verdict 一屏裁定)。
+"版本固定了可以部署了"不是一句判断,是一张报告卡:每道门有结果行,全绿才算封版。**报告卡是产出物**:表 + verdict 一屏裁定。
+
 
 ## 流程控制(harness-call flow,先开轮)
 

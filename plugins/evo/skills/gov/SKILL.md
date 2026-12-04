@@ -7,6 +7,8 @@ description: Govern a project by the current plugin shape — inventory the repo
 
 目标仓自建的 Claude Code 体系工具与 harness-plugins 插件面重合的部分,消融迁移到插件实现——单一实现多仓复用;仓专属门保留,只去重不拆功能。
 
+业界同类:Governance / Tooling Audit / Repo Hygiene——工具单一真源原则的收敛实践。
+
 ## 重合对照表(先盘点后动手)
 
 | 本地实现(典型) | 插件面 | 迁移判定 |

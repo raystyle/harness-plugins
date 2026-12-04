@@ -7,6 +7,8 @@ description: Requirement-driven implementation process with precedent research. 
 
 接到需求不直接写代码:先理解需求,再找业界领先实现做深度分析(含坑史),对照先例落地,决策留档。**先例优先于自创**——能引库不抄形,能抄标准形不自创。
 
+业界同类:ADR / RFC / Design Doc——本流程 = RFC 的 agent 单机形。
+
 ```text
 1 理解需求 → 2 先例检索(项目/代码/坑三层)→ 3 坑清单 → 4 对照先例实现 → 5 决策留档
 ```
@@ -54,7 +56,7 @@ description: Requirement-driven implementation process with precedent research. 
 
 ## 流程控制(harness-call flow)
 
-非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、record)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并留档 vault)。
+非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、decision)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并留档 vault)。
 
 ## 循环启动器(adr 是入口)
 

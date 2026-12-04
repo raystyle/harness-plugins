@@ -170,6 +170,10 @@
 
 ## evo
 
+- **0.2.11** — skill 首节业界对照行去出处引用(纯词源行)
+
+- **0.2.10** — 四 skill 首节加业界同类词源行(adr=RFC/refine=Refactoring/spec=SDD/gov=Governance);flow 节点 record 更名 decision(业界词汇对齐)
+
 - **0.2.9** — 四 skill 决策留档面改指 vault 决策笔记(decision-NNNN + frontmatter adr/status);.reference 检索改 gh-mcp 正道
 
 - **0.2.8** — 全 skill 圈数字清理(①→编号列表),spec 流程图换单行
@@ -187,6 +191,10 @@
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
 
 ## dev
+
+- **0.9.4** — ship skill 去先例引用括注
+
+- **0.9.3** — ship skill 补业界词源行(Release Readiness/Preflight Gate)
 
 - **0.9.2** — runtime/tlm 圈数字清理(标题改数字编号)
 

@@ -7,6 +7,8 @@ description: Spec/rule gap-filling for a project (RFC behavior) — every code f
 
 **每个代码文件都必须对齐 Claude Code 规则**:文件被触碰时规则自动载入(paths 域),模型不用重新学习。规则不齐 = 文件裸奔。
 
+业界同类:Spec-Driven Development(Context→Spec→Implement)/ RFC(conventions 面)——本流程 = spec 的规则覆盖形。
+
 **loop(闭环节拍)**:每轮循环 = 盘点→补全→验证。第 0 步先验**上轮落的规则**是否真的生效(下述第 4 步验证),没生效的回炉——循环不是流水线,是咬合的齿轮。
 
 **graph(规则即边)**:规则 frontmatter `paths` 就是依赖边(文件→规则)。STALE 域 = 循环未闭环账(过时规则);缺口 = 无入边的文件。graph 面与 `.claude/evo.json` 边表互补——evo.json 管"事实源→派生物"文档账,spec 管"文件→规则"覆盖账,两张图合起来才是完整体系。

@@ -5,7 +5,9 @@ description: Review existing project code against industry precedents. Surveys w
 
 # review — 存量代码审查与先例改进
 
-与 adr 同一流程骨架,起点相反:adr 从**需求**出发找先例实现,reflect 从**已有代码**出发找差距。不新增功能,专做"现状盘点 → 业界对照 → 改进落地"。
+与 adr 同一流程骨架,起点相反:adr 从**需求**出发找先例实现,refine 从**已有代码**出发找差距。不新增功能,专做"现状盘点 → 业界对照 → 改进落地"。
+
+业界同类:Refactoring / Tech-debt reduction——本流程 = refactoring 的先例对照形。
 
 ```text
 1 存量盘点(改过什么/现有结构)→ 2 自省信号(错误与病灶)→ 3 先例对照(业界领先的长处与我们的不足)

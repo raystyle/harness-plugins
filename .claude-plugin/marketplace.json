@@ -42,14 +42,14 @@
       "description": "开发运维五 skill:lint(项目合规扫描四道门)、ship(封版检测五门+gitleaks 全历史密钥扫+报告卡)、tlm(生产遥测:OTel SDK + openobserve 查询)、mcp2cli(MCP 服务器原生化 CLI)、runtime(本机运行时审计:winget 前置+五面)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.9.2"
+      "version": "0.9.4"
     },
     {
       "category": "productivity",
       "description": "evo 进化循环插件(递归自进化三步骤 + 治理驱动):adr(需求先例实现)、spec(规则规范 RFC 形)、refine(存量改进)三步循环;gov 治理消融项目驱动三流程(盘点→基线→对拍→消融)。循环:adr→spec→refine→adr,gov 为驱动器。工具在 config 插件 harness-call。",
       "name": "evo",
       "source": "./plugins/evo",
-      "version": "0.2.9"
+      "version": "0.2.11"
     },
     {
       "description": "officecli 官方 SKILL 收录(iOfficeAI/OfficeCLI):docx/xlsx/pptx 三面的创建/检查/修改,三层策略(读→DOM→XML),help 系统优先,驻留模式。",
