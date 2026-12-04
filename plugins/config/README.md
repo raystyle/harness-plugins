@@ -31,6 +31,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 | hook | 事件 | 行为 | 平台 |
 |-----|------|------|------|
 | bash-fix | PreToolUse(Bash) | chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活 | Windows(`cfg!(windows)` 守卫,他台零开销放行) |
+| md-guard | PreToolUse(Edit\|Write\|MultiEdit) | 项目稳定约束编辑时点门:.md 目标不在各仓 `.claude/evo.json` `md_governance.allow` 白名单 → deny(与 lint relations 同源同数据;无声明仓 no-op;fail-open 只护内部错,白名单未命中 = deny 本职;路径归一判例:反斜杠→正斜杠再剥仓相对) | 三平台 |
 | tool-hint-fail | PostToolUseFailure(Bash\|WebFetch\|WebSearch) | Bash:反斜杠路径/PowerShell 语法/pwsh 优先/python·pip 失败且无 uv → 提示 uv-tool skill;WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch 本地引擎,绕 claude.ai 域名安检) | 同上 |
 | tool-hint-post | PostToolUse(Bash) | 成功也轻提示:powershell(5.1)→ pwsh 优先;python/pip 系命令且无 uv → uv-tool skill(三平台) | 同上 |
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警;环境快照面:目录型变量(CARGO_HOME/RUSTUP_HOME/GOPATH 等)指向已删目录时点名(壳孵自退役前环境,注册值已新重启即愈) | 三平台 |

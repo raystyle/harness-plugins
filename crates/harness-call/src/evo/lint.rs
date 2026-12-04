@@ -181,6 +181,7 @@ fn run_relations() -> Vec<String> {
             "project_skills_shape" => super::relations::project_skills_shape(rel, &mut out),
             "secret_untracked" => super::relations::secret_untracked(rel, &mut out),
             "adr_governance" => super::relations::adr_governance(rel, &mut out),
+            "md_governance" => super::relations::md_governance(rel, &mut out),
             "plugin_mcp_parity" => super::relations::plugin_mcp_parity(rel, &mut out),
             other => out.push(format!("relations: 未知 kind {other}(检查 evo.json 拼写)")),
         }

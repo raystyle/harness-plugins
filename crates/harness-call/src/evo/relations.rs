@@ -417,3 +417,130 @@ pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
         }
     }
 }
+
+// md_governance:项目稳定约束——仓内 md 文件集合 ⊆ 白名单。
+// 声明形(lint 与 hook md-guard 同源同数据,单一事实源):
+// {"kind":"md_governance","allow":["README.md","CHANGELOG.md","CLAUDE.md",
+//   "AGENTS.md","docs/**",".claude/rules/*.md"],"exclude":["docs/vendor/**"]}
+// 匹配语义:路径正斜杠归一后,任一 allow glob 命中即白;exclude 目录段命中即跳
+// (第三方 README 等存量豁免显式走 exclude,不养 baseline 账)。
+pub(super) fn md_governance(rel: &Value, out: &mut Vec<String>) {
+    let allow: Vec<String> = rel
+        .get("allow")
+        .and_then(|a| a.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    if allow.is_empty() {
+        return; // 无声明 = 门未启用(hook 侧同判:no-op)
+    }
+    let exclude: Vec<String> = rel
+        .get("exclude")
+        .and_then(|e| e.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    let mut files: Vec<String> = Vec::new();
+    collect_all(&[".md"], &mut files);
+    for f in files {
+        // collect_all 从 "." 起走产出 "./x" 形;glob 声明面是无 "./" 相对形——归一
+        let f = f.strip_prefix("./").unwrap_or(&f);
+        if exclude.iter().any(|x| glob_match(x, &f)) {
+            continue;
+        }
+        if !allow.iter().any(|x| glob_match(x, &f)) {
+            out.push(format!(
+                "relations/md_governance: {f} 不在白名单(项目管理类 md 归宿:README/CHANGELOG/CLAUDE.md/ADR.db;白名单配 .claude/evo.json lint.relations md_governance.allow)"
+            ));
+        }
+    }
+}
+
+// 极简 glob:支持 `**/` 前缀(任意深度)、路径段 `*`(单段任意)、`?`(单字符)。
+// 无外部依赖,与 evo.json 声明面形一致。
+pub(crate) fn glob_match_pub(pat: &str, path: &str) -> bool {
+    glob_match(pat, path)
+}
+
+pub(crate) fn glob_match(pat: &str, path: &str) -> bool {
+    // `dir/**` 与 `dir/**/*.md` 等:先剥 ** 转段匹配
+    let pat_segs: Vec<&str> = pat.split('/').collect();
+    let path_segs: Vec<&str> = path.split('/').collect();
+    segs_match(&pat_segs, &path_segs)
+}
+
+fn segs_match(pat: &[&str], path: &[&str]) -> bool {
+    match pat.first() {
+        None => path.is_empty(),
+        Some(&"**") => {
+            // ** 吃零段或多段
+            if segs_match(&pat[1..], path) {
+                return true;
+            }
+            for i in 1..=path.len() {
+                if segs_match(&pat[1..], &path[i..]) {
+                    return true;
+                }
+            }
+            false
+        }
+        Some(p) => {
+            if path.is_empty() {
+                return false;
+            }
+            seg_match(p, path[0]) && segs_match(&pat[1..], &path[1..])
+        }
+    }
+}
+
+fn seg_match(pat: &str, s: &str) -> bool {
+    if pat == "*" {
+        return true;
+    }
+    match pat.find('*') {
+        None => pat == s,
+        Some(i) => {
+            let (head, tail) = (&pat[..i], &pat[i + 1..]);
+            s.len() >= head.len() + tail.len()
+                && s.starts_with(head)
+                && s.ends_with(tail)
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{glob_match, md_governance};
+    use serde_json::json;
+
+    #[test]
+    fn glob_exact_and_wildcards() {
+        assert!(glob_match("README.md", "README.md"));
+        assert!(!glob_match("README.md", "docs/x.md"));
+        assert!(glob_match("docs/**", "docs/decisions/a/b.md"));
+        assert!(!glob_match("docs/**", "src/lib.md"));
+        assert!(glob_match(".claude/rules/*.md", ".claude/rules/rust.md"));
+        assert!(!glob_match(".claude/rules/*.md", ".claude/rules/sub/deep.md"));
+        assert!(glob_match("**/tmp-*.md", "a/b/tmp-1.md"));
+        assert!(glob_match("docs/**/*.md", "docs/x.md"));
+    }
+
+    #[test]
+    fn md_gov_allow_and_exclude() {
+        let rel = json!({
+            "kind": "md_governance",
+            "allow": ["README.md", "CHANGELOG.md", "docs/**"],
+            "exclude": ["docs/vendor/**"]
+        });
+        let mut out = vec![];
+        // collect_all 从 cwd 扫,单测环境只验证不 panic;真红绿走 glob 层
+        md_governance(&rel, &mut out);
+        assert!(out.is_empty() || out.iter().all(|o| !o.contains("docs/vendor")));
+    }
+
+    #[test]
+    fn md_gov_noop_without_decl() {
+        // 无 allow = 门未启用,零发现
+        let mut out = vec![];
+        md_governance(&json!({"kind": "md_governance"}), &mut out);
+        assert!(out.is_empty());
+    }
+}

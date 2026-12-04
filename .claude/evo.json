@@ -333,6 +333,19 @@
         "why": "hook 注册面(plugin.json hook.sh <name>)× dispatch 实现面双向对账:注册未实现=无效注册,实现未注册=死处理器(判例:bash-hint/tool-fix 死别名残留)",
         "plugins_root": "plugins",
         "dispatch_src": "crates/harness-call/src/hookctl.rs"
+      },
+      {
+        "kind": "md_governance",
+        "allow": [
+          "README.md",
+          "CHANGELOG.md",
+          "CLAUDE.md",
+          "AGENTS.md",
+          "docs/**",
+          ".claude/**/*.md",
+          "plugins/**/*.md"
+        ],
+        "exclude": []
       }
     ],
     "alint": {

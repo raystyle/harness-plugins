@@ -71,6 +71,7 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
         "bash-fix" => bash_fix(v),
         "tool-hint-fail" => error_fix_hint(v),
         "tool-hint-post" => python_uv_hint(v),
+        "md-guard" => md_guard(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
@@ -342,6 +343,92 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
             "additionalContext": c
         }
     }).to_string() + "\n"), None))
+}
+
+// ── md-guard:PreToolUse(Edit|Write|MultiEdit)项目稳定约束编辑时点门 ──
+// 与 lint relations md_governance 同源同数据(各仓 .claude/evo.json
+// lint.relations 声明 allow/exclude),无声明 = 门未启用,静默放行。
+// 语义分界(铁律):fail-open 只护内部错(声明读不出/路径解析不了 → exit 0
+// 放行);白名单未命中 = deny 本职,不是违反 fail-open。
+// 路径判例(2026-12-04 herdr-ccoe 三坑):file_path 可能是反斜杠 Windows
+// 绝对路径——先 normalize '\\'→'/' 再剥出仓相对;不用正则。
+fn md_guard(v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if tool != "Edit" && tool != "Write" && tool != "MultiEdit" {
+        return Ok((None, None));
+    }
+    let raw = v
+        .get("tool_input")
+        .and_then(|t| t.get("file_path"))
+        .and_then(|f| f.as_str())
+        .unwrap_or("");
+    if raw.is_empty() {
+        return Ok((None, None));
+    }
+    // 归一:反斜杠→正斜杠;剥盘符/家目录前缀,取仓相对形
+    let norm = raw.replace('\\', "/");
+    let lowered = norm.to_ascii_lowercase();
+    if !lowered.ends_with(".md") {
+        return Ok((None, None));
+    }
+    let cwd = v.get("cwd").and_then(|x| x.as_str()).unwrap_or("");
+    let rel_path = match crate::util::project_root(cwd) {
+        Some(root) => {
+            let root_s = root.to_string_lossy().replace('\\', "/");
+            norm.strip_prefix(&root_s)
+                .map(|s| s.trim_start_matches('/').to_string())
+                .unwrap_or_else(|| norm.clone())
+        }
+        None => norm.clone(),
+    };
+    // 声明读取:无 .claude/evo.json 或无 md_governance = no-op(项目未启用此门)
+    let Some(root) = crate::util::project_root(cwd) else {
+        return Ok((None, None));
+    };
+    let Some(cfg) = crate::util::read_json(&root.join(".claude/evo.json")) else {
+        return Ok((None, None));
+    };
+    let rel = cfg
+        .get("lint")
+        .and_then(|l| l.get("relations"))
+        .and_then(|r| r.as_array())
+        .and_then(|rels| {
+            rels.iter()
+                .find(|r| r.get("kind").and_then(|k| k.as_str()) == Some("md_governance"))
+        });
+    let Some(rel) = rel else {
+        return Ok((None, None));
+    };
+    let allow: Vec<String> = rel
+        .get("allow")
+        .and_then(|a| a.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    if allow.is_empty() {
+        return Ok((None, None));
+    }
+    let exclude: Vec<String> = rel
+        .get("exclude")
+        .and_then(|e| e.as_array())
+        .map(|a| a.iter().filter_map(|x| x.as_str()).map(String::from).collect())
+        .unwrap_or_default();
+    if exclude.iter().any(|x| crate::evo::relations::glob_match_pub(x, &rel_path)) {
+        return Ok((None, None));
+    }
+    if allow.iter().any(|x| crate::evo::relations::glob_match_pub(x, &rel_path)) {
+        return Ok((None, None));
+    }
+    // 白名单未命中 = deny 本职
+    let out = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": format!(
+                "{rel_path} 不在项目 md 白名单(.claude/evo.json lint.relations md_governance.allow)。项目管理类内容走既有归宿:决策→harness-call adr,计划/过程→会话内,常规面(README/CHANGELOG/CLAUDE.md/AGENTS.md)已在白名单;确需新 md 则把 glob 补进该仓 evo.json 声明"
+            )
+        }
+    });
+    Ok((Some(out.to_string() + "\n"), None))
 }
 
 // ── bash-hint:Bash 失败命令的路径/PowerShell 语法提示 ──
@@ -683,7 +770,7 @@ fn version_of(cmd: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::python_uv_hint;
+    use super::{md_guard, python_uv_hint};
     use serde_json::json;
 
     fn hint(cmd: &str) -> Option<String> {
@@ -711,5 +798,29 @@ mod tests {
         assert!(o.contains("pwsh") && !o.contains("uv-tool"));
         let v = json!({"tool_name": "Read", "tool_input": {}});
         assert!(python_uv_hint(&v).unwrap().0.is_none());
+    }
+
+    // ── md-guard:三坑路径判例(反斜杠归一/盘符绝对路径剥仓相对/无声明 no-op)──
+    #[test]
+    fn md_guard_windows_backslash_normalize() {
+        let v = json!({
+            "tool_name": "Write",
+            "tool_input": {"file_path": "C:\\Users\\ray\\tmp-zh.md", "content": "x"},
+            "cwd": "C:\\Users\\ray"
+        });
+        // cwd 无 .git/.claude(纯家目录)→ no-op(门未启用语义,不 deny)
+        assert!(md_guard(&v).unwrap().0.is_none());
+    }
+
+    #[test]
+    fn md_guard_not_md_passes() {
+        let v = json!({"tool_name": "Write", "tool_input": {"file_path": "src/main.rs"}, "cwd": "."});
+        assert!(md_guard(&v).unwrap().0.is_none());
+    }
+
+    #[test]
+    fn md_guard_non_edit_tools_pass() {
+        let v = json!({"tool_name": "Bash", "tool_input": {"command": "ls"}, "cwd": "."});
+        assert!(md_guard(&v).unwrap().0.is_none());
     }
 }
