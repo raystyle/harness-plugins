@@ -5,7 +5,7 @@ description: Web search and fetch with the servo-fetch browser engine — Bing s
 
 # search-fetch — 网页搜索与抓取
 
-两步流:**Bing 搜索拿链接(JS ETL)→ 逐页抓取正文(Markdown)**。
+任务主形:**Bing 搜索拿链接 → 批量抓取 → 内容分析**(主流程节);§1/§2 是两个原语步。
 
 ## 双命令面与选形判据
 
@@ -52,15 +52,22 @@ MCP 等价:`fetch`(url/format/selector/maxLength/startIndex/visibility + 公共�
 
 结构化(列表/商品/评论,零 LLM):`--schema schema.json`(CSS 选择器声明字段,批量 NDJSON);正文被误剥:`--visibility off` 兜底;脚本重试只认退出码 75(EX_TEMPFAIL)。详见 [references/js-snippets.md](references/js-snippets.md) §6-9。
 
-## 组合流(搜索→筛→抓)
+## 主流程:Bing 搜索 → 批量抓 → 内容分析(任务重心在这条)
+
+四步,每步的形已定:
+
+1. **搜索提链接**(CLI):Bing 搜索 ETL 拿标题+URL JSON;多话题拆多次搜索,别一个 query 塞满
+2. **筛**(agent):按标题与域名相关性筛,10-20 挑 3-8;挑完记录"选中了哪些、为何"
+3. **批量抓**(MCP `batch_fetch`):≤20 URL 一次调用,`maxLength` 收小(如 800-1500 字)先做**首扫**——每页只读够判断"值不值得深读"的量;失败 URL 内联 `[error]` 不炸批
+4. **内容分析**(agent):首扫产物上做对比分析——共性/分歧/数据点/可信度(域名、时效、来源相互印证);对 2-4 个最有价值页 `fetch(url, startIndex: X)` **深读接力**(按截断提示翻页),不整页直灌
+
+**量判据**:首扫 maxLength 800-1500 × N 页进上下文做分析;深读只给确认有货的页,按 startIndex 逐段推进,读够即停。全量落盘(供后处理/归档)才走 CLI `--output-dir`,分析不落盘。
 
 ```bash
-# 1. 搜索提链接(JS ETL)→ 2. 人/agent 筛选 → 3. 抓正文
-servo-fetch "https://www.bing.com/search?q=<词>" --settle 3000 --js "<上面 ETL>"
-servo-fetch "<选中URL>" --format markdown
+# 1+2:搜索提链接(带域名,筛时看来源质量)
+servo-fetch "https://www.bing.com/search?q=<词>&count=20" --settle 3000 --js "<b_algo ETL>"
+# 3+4:agent 调 MCP batch_fetch(maxLength 收小首扫)→ 分析 → fetch(startIndex 接力深读)
 ```
-
-agent 面:搜索 CLI(要 ETL)→ 筛 → 批量 MCP `batch_fetch`(要分页读)。
 
 ## 判例
 

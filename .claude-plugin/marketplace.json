@@ -21,7 +21,7 @@
       "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
       "name": "context",
       "source": "./plugins/context",
-      "version": "0.4.8"
+      "version": "0.4.9"
     },
     {
       "category": "productivity",

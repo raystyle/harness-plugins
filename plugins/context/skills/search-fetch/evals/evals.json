@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "bing 搜一下 rust async,抓前三篇文章",
-      "expected_output": "search-fetch skill:Bing 搜索 --settle 3000 + --js b_algo ETL 提链接 JSON → 筛前三个 URL → 逐个抓正文(逐页读选 MCP fetch,管道落盘选 CLI --format markdown)"
+      "expected_output": "主流程四步:搜索 ETL 提链接 → 筛 → MCP batch_fetch 首扫(maxLength 收小)→ 分析后 fetch(startIndex) 深读接力;不是逐个 CLI fetch"
     },
     {
       "id": 2,
@@ -40,6 +40,11 @@
       "id": 8,
       "prompt": "这个页面结构怎么分析的,用无障碍树",
       "expected_output": "MCP fetch format=accessibility_tree(AccessKit 角色树 JSON,CLI 无此格式)"
+    },
+    {
+      "id": 9,
+      "prompt": "搜下这个技术方案的业界实践,对比分析各家的说法",
+      "expected_output": "主流程四步:搜索 → 筛(带记录)→ batch_fetch 首扫(800-1500 字收小)→ 对比分析(共性/分歧/可信度);确认有货的 2-4 页 startIndex 深读,读够即停"
     }
   ]
 }
