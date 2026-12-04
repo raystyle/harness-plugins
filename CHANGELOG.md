@@ -80,6 +80,8 @@
 
 ## context
 
+- **0.4.10** — brainmd skill:第二大脑 vault 使用面(三分归宿 vault/memory/adr、18 工具、写入纪律、RAG 默认关、逃生判例);harness-plugins 子文件夹实弹建仓验证
+
 - **0.4.9** — search-fetch 主流程立骨:Bing 搜索→筛→batch_fetch 首扫(maxLength 收小)→分析→startIndex 深读接力;量判据 + evals 9 例;端到端实弹验证
 
 - **0.4.8** — search-fetch 双命令面并立:选形判据表(六场景)、MCP 分页/截块/一次性 worker 判例、组合流跨形、evals 扩 8 例(CLI/MCP 双面);全条目实弹验证
