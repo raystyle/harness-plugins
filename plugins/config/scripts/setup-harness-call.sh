@@ -17,6 +17,8 @@
 #   uv-tool skill 提示)——同样不改部署面,无需改动。
 # 回看 2026-12-03(3):services.rs LSP 显示名改语言面(pwsh/golang/...)——
 #   纯渲染面,部署面无改动。
+# 回看 2026-12-04:tool-hint-post 增 powershell→pwsh 成功面提示——hook 行为
+#   增强,二进制重跑 setup 即得;命令面/部署面无改动。
 # 用法:bash <本脚本>(装好 config@harness-plugins 后跑一次,升版后重跑)
 set -euo pipefail
 

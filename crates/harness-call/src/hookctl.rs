@@ -304,9 +304,11 @@ fn detect_venv(cmd: &str) -> Option<String> {
     None
 }
 
-// ── tool-hint-post:PostToolUse(含成功)python 面提示 ──
-// Bash 命令一开始用 python/pip 系且无 uv,就提示 uv-tool skill(不只失败后;
-// 用户裁定 2026-12-03)。成功面轻提示,不构成错误修复语气。
+// ── tool-hint-post:PostToolUse(含成功)轻提示 ──
+// 成功也值得说的两件事(轻提示,不构成错误修复语气):
+//   - powershell(5.1)→ pwsh:成功跑通也不该继续用遗留壳(用户裁定 2026-12-04);
+//   - python/pip 无 uv → uv-tool skill(不只失败后;用户裁定 2026-12-03)。
+// powershell 优先于 python:壳级选择影响整条命令。
 fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
     if tool != "Bash" {
@@ -317,18 +319,27 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
         .and_then(|t| t.get("command"))
         .and_then(|c| c.as_str())
         .unwrap_or("");
-    let py = [
-        "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
-        "pylint",
-    ];
-    let alt = ["uv", "conda", "pipx", "poetry"];
-    if !(has_word(cmd, &py) && !has_word(cmd, &alt)) {
+    let ctx = if cmd.contains("powershell") {
+        Some("The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell`.")
+    } else {
+        let py = [
+            "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
+            "pylint",
+        ];
+        let alt = ["uv", "conda", "pipx", "poetry"];
+        if has_word(cmd, &py) && !has_word(cmd, &alt) {
+            Some("python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill.")
+        } else {
+            None
+        }
+    };
+    let Some(c) = ctx else {
         return Ok((None, None));
-    }
+    };
     Ok((Some(json!({
         "hookSpecificOutput": {
             "hookEventName": "PostToolUse",
-            "additionalContext": "python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill."
+            "additionalContext": c
         }
     }).to_string() + "\n"), None))
 }
@@ -667,5 +678,38 @@ fn version_of(cmd: &str) -> Option<String> {
         Some(first)
     } else {
         None
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::python_uv_hint;
+    use serde_json::json;
+
+    fn hint(cmd: &str) -> Option<String> {
+        let v = json!({"tool_name": "Bash", "tool_input": {"command": cmd}});
+        python_uv_hint(&v).ok().and_then(|(o, _)| o)
+    }
+
+    #[test]
+    fn post_hint_powershell() {
+        let o = hint("powershell -Command Get-Date").unwrap();
+        assert!(o.contains("pwsh"));
+    }
+
+    #[test]
+    fn post_hint_python() {
+        let o = hint("pip install foo").unwrap();
+        assert!(o.contains("uv-tool"));
+    }
+
+    #[test]
+    fn post_hint_quiet() {
+        assert!(hint("ls -la").is_none());
+        // powershell 优先于 python:同现时只提示壳级
+        let o = hint("powershell -Command python x.py").unwrap();
+        assert!(o.contains("pwsh") && !o.contains("uv-tool"));
+        let v = json!({"tool_name": "Read", "tool_input": {}});
+        assert!(python_uv_hint(&v).unwrap().0.is_none());
     }
 }

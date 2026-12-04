@@ -32,7 +32,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 |-----|------|------|------|
 | bash-fix | PreToolUse(Bash) | chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活 | Windows(`cfg!(windows)` 守卫,他台零开销放行) |
 | tool-hint-fail | PostToolUseFailure(Bash\|WebFetch\|WebSearch) | Bash:反斜杠路径/PowerShell 语法/pwsh 优先/python·pip 失败且无 uv → 提示 uv-tool skill;WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch 本地引擎,绕 claude.ai 域名安检) | 同上 |
-| tool-hint-post | PostToolUse(Bash) | python/pip 系命令且无 uv,成功即提示 uv-tool skill(不只失败后;三平台) | 同上 |
+| tool-hint-post | PostToolUse(Bash) | 成功也轻提示:powershell(5.1)→ pwsh 优先;python/pip 系命令且无 uv → uv-tool skill(三平台) | 同上 |
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警;环境快照面:目录型变量(CARGO_HOME/RUSTUP_HOME/GOPATH 等)指向已删目录时点名(壳孵自退役前环境,注册值已新重启即愈) | 三平台 |
 | session-archive | SessionEnd | transcript 增量镜像到 `<项目>/.claude/sessions/` + INDEX.md(字节游标 + 前缀校验);`HC_SESSION_ARCHIVE=0` 可关 | 三平台 |
 

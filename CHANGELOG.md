@@ -3,6 +3,8 @@
 
 ## config
 
+- **0.3.36** — tool-hint-post 成功面新增 powershell→pwsh 提示(python uv 提示让位壳级)
+
 - **0.3.35** — tool-hint 更名 tool-hint-fail(用户裁定:失败面命名对齐语义;PostToolUseFailure 注册/dispatch/README/setup 同轮;无兼容别名,parity 门把守)
 
 - **0.3.34** — tool-hint-post 新 hook:PostToolUse python 面成功即提示(不只失败);死别名清理(bash-hint/tool-fix);hook_dispatch_parity 门(注册×实现双向对账,死代码门)
