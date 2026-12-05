@@ -59,9 +59,12 @@ fi
 # hook.sh 解析,预部署位优先)。统一无后缀名。
 cp -f "$exe" "$bin_dir/harness-call"
 
-# ── 2. 部署 runtime 探测清单(随版刷新;local 覆盖件用户自持不动)──
+# ── 2. 部署 runtime 探测清单 + hint 规则(随版刷新;用户自持覆盖件不动)──
 if [ -f "$plugin_root/runtimes.json" ]; then
   cp -f "$plugin_root/runtimes.json" "$deploy_dir/runtimes.json"
+fi
+if [ -f "$plugin_root/hints.json" ]; then
+  cp -f "$plugin_root/hints.json" "$deploy_dir/hints.json"
 fi
 
 # ── 3. 稳定渲染入口 ──

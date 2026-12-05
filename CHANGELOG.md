@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.3** — hint 规则配置化 hints.json(uv 词表/文案、shell legacy/hint、ps_cmdlets、comment_noise_words;插件包带+部署位覆盖;判定逻辑留引擎)
+
 - **0.4.2** — flow-guard hook:流程期文件边界(节点 write glob 外 deny);六流程模板升对象形;evo-governance 规则块补流程边界/参照门槛/检索合规三面
 
 - **0.4.1** — comment-hint hook(PostToolUse Edit|Write|MultiEdit:注释历史轨迹噪音提示);flows.db 迁 .claude/;.adrs 目录退役

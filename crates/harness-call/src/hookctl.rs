@@ -261,18 +261,20 @@ fn bash_fix(v: &Value) -> Result<(Option<String>, Option<String>), String> {
 // 原 bash 判定:python|pip|pip3|pytest|mypy|black|ruff|flake8|pylint 词边界出现,
 // 且无 uv|conda|pipx|poetry。纯字符扫描,不引 regex 依赖。
 pub fn wants_venv(cmd: &str) -> bool {
-    let py = [
-        "python", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8", "pylint",
-    ];
-    let alt = ["uv", "conda", "pipx", "poetry"];
+    let cfg = hints_cfg();
+    let uv = cfg.get("uv");
+    let py = uv.map(|u| cfg_strs(u, "py_commands")).unwrap_or_default();
+    let alt = uv.map(|u| cfg_strs(u, "alt_commands")).unwrap_or_default();
     has_word(cmd, &py) && !has_word(cmd, &alt)
 }
 
 // 词边界命中:任一名字在 cmd 中前后均非字母/数字/下划线。
 // 等价原 bash grep -qE '(^|\s|;|&&|\|)name\b'(含其无害误报:echo python
-// 也命中——bash 版同款行为,刻意保持一致)。
-fn has_word(cmd: &str, names: &[&str]) -> bool {
+// 也命中——bash 版同款行为,刻意保持一致)。String 入参形:hint 配置
+// 词表(Vec<String>)与静态表同用。
+fn has_word(cmd: &str, names: &[impl AsRef<str>]) -> bool {
     names.iter().any(|n| {
+        let n = n.as_ref();
         let bytes = cmd.as_bytes();
         let mut start = 0;
         while let Some(i) = cmd[start..].find(n) {
@@ -322,19 +324,19 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
         .and_then(|t| t.get("command"))
         .and_then(|c| c.as_str())
         .unwrap_or("");
-    let ctx = if cmd.contains("powershell") {
-        Some("The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell`.")
+    let cfg = hints_cfg();
+    let legacy = cfg.get("shell").map(|s| cfg_str(s, "legacy")).unwrap_or_default();
+    let shell_hint = cfg.get("shell").map(|s| cfg_str(s, "hint")).unwrap_or_default();
+    let uv = cfg.get("uv");
+    let py = uv.map(|u| cfg_strs(u, "py_commands")).unwrap_or_default();
+    let alt = uv.map(|u| cfg_strs(u, "alt_commands")).unwrap_or_default();
+    let uv_hint = uv.map(|u| cfg_str(u, "hint")).unwrap_or_default();
+    let ctx = if !legacy.is_empty() && cmd.contains(&legacy) {
+        Some(shell_hint)
+    } else if has_word(cmd, &py) && !has_word(cmd, &alt) {
+        Some(uv_hint)
     } else {
-        let py = [
-            "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
-            "pylint",
-        ];
-        let alt = ["uv", "conda", "pipx", "poetry"];
-        if has_word(cmd, &py) && !has_word(cmd, &alt) {
-            Some("python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill.")
-        } else {
-            None
-        }
+        None
     };
     let Some(c) = ctx else {
         return Ok((None, None));
@@ -403,6 +405,8 @@ fn comment_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
 
 // 命中 = 注释行含日期戳或历史叙事词;返回 (行号, 行内容)。
 pub(crate) fn comment_noise(text: &str) -> Vec<(usize, String)> {
+    let cfg = hints_cfg();
+    let hist: Vec<String> = cfg_strs(&cfg, "comment_noise_words");
     let mut out = Vec::new();
     for (i, line) in text.lines().enumerate() {
         let t = line.trim_start();
@@ -422,8 +426,7 @@ pub(crate) fn comment_noise(text: &str) -> Vec<(usize, String)> {
                     && w[8].is_ascii_digit() && w[9].is_ascii_digit()
             })
         };
-        let hist = ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"];
-        if has_date || hist.iter().any(|h| t.contains(h)) {
+        if has_date || hist.iter().any(|h| t.contains(h.as_str())) {
             out.push((i + 1, t.trim().to_string()));
             if out.len() >= 3 {
                 break;
@@ -598,33 +601,26 @@ fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
         b.windows(3).any(|w| w[0].is_ascii_alphabetic() && w[1] == b':' && w[2] == b'\\')
     };
 
-    let ps_cmdlets = [
-        "Get-ChildItem", "Get-Content", "Set-Content", "ForEach-Object", "Where-Object",
-        "Select-Object", "Remove-Item", "New-Item", "Test-Path", "Copy-Item", "Move-Item",
-        "Out-File", "Write-Host", "Write-Output", "Start-Process", "Invoke-WebRequest",
-        "Import-Module",
-    ];
-    let has_ps = ps_cmdlets.iter().any(|c| cmd.contains(c));
+    let cfg = hints_cfg();
+    let ps_cmdlets: Vec<String> = cfg_strs(&cfg, "ps_cmdlets");
+    let has_ps = ps_cmdlets.iter().any(|c| cmd.contains(c.as_str()));
 
-    let has_powershell_word = cmd.contains("powershell");
-    // python 面:python/pip 系命令失败且无 uv → 提示 uv-tool skill
-    // (uv 单文件脚本 + PEP 723;wants_venv 同款词边界判定复用)
-    let py_hit = {
-        let py = [
-            "python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8",
-            "pylint",
-        ];
-        let alt = ["uv", "conda", "pipx", "poetry"];
-        has_word(cmd, &py) && !has_word(cmd, &alt)
-    };
-    let ctx = if has_win_path {
-        Some("The Bash command failed and contains Windows backslash paths (e.g. C:\\ or D:\\). In Git Bash, backslashes are escape characters: \\t becomes tab, \\n becomes newline, \\o becomes o, etc. Replace ALL backslashes in file paths with forward slashes: D:\\foo\\bar should be D:/foo/bar. Never use backslashes in Bash file paths on Windows.")
+    let legacy = cfg.get("shell").map(|s| cfg_str(s, "legacy")).unwrap_or_default();
+    let shell_hint = cfg.get("shell").map(|s| cfg_str(s, "hint")).unwrap_or_default();
+    let has_powershell_word = !legacy.is_empty() && cmd.contains(&legacy);
+    let uv = cfg.get("uv");
+    let py = uv.map(|u| cfg_strs(u, "py_commands")).unwrap_or_default();
+    let alt = uv.map(|u| cfg_strs(u, "alt_commands")).unwrap_or_default();
+    let uv_hint = uv.map(|u| cfg_str(u, "hint")).unwrap_or_default();
+    let py_hit = has_word(cmd, &py) && !has_word(cmd, &alt);
+    let ctx: Option<String> = if has_win_path {
+        Some("The Bash command failed and contains Windows backslash paths (e.g. C:\\ or D:\\). In Git Bash, backslashes are escape characters: \\t becomes tab, \\n becomes newline, \\o becomes o, etc. Replace ALL backslashes in file paths with forward slashes: D:\\foo\\bar should be D:/foo/bar. Never use backslashes in Bash file paths on Windows.".into())
     } else if has_powershell_word {
-        Some("The Bash command failed and it invokes `powershell` (Windows PowerShell 5.1). 5.1 is legacy: prefer `pwsh` (PowerShell 7+, side-by-side by design). 5.1 loses per-user sources when elevated and misses modern syntax. Replace `powershell` with `pwsh` (add -NoProfile for scripts). Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell` instead of opening a 5.1 session.")
+        Some(shell_hint)
     } else if has_ps {
-        Some("The Bash command failed because it uses PowerShell cmdlets (Get-ChildItem, ForEach-Object, Set-Content, etc.). The Bash tool runs in Git Bash (POSIX shell), NOT PowerShell. Rewrite the command using standard Unix tools: ls/find instead of Get-ChildItem, cat/sed instead of Get-Content/Set-Content, etc. If you need PowerShell, run `pwsh -NoProfile -Command ...` (pwsh 7+, not the legacy `powershell`).")
+        Some("The Bash command failed because it uses PowerShell cmdlets (Get-ChildItem, ForEach-Object, Set-Content, etc.). The Bash tool runs in Git Bash (POSIX shell), NOT PowerShell. Rewrite the command using standard Unix tools: ls/find instead of Get-ChildItem, cat/sed instead of Get-Content/Set-Content, etc. If you need PowerShell, run `pwsh -NoProfile -Command ...` (pwsh 7+, not the legacy `powershell`).".into())
     } else if py_hit {
-        Some("The Bash command failed and it runs python/pip directly. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 dependency metadata (`uv init --script` / `uv add --script <file> <pkgs>`) — uv manages the environment automatically, no venv or pip install needed. Multi-file projects: `uv run` inside the project (uv sync manages deps). Ephemeral dep: `uv run --with <pkg>`. Full library pairings and pitfalls: read the uv-tool skill.")
+        Some(uv_hint)
     } else {
         None
     };
@@ -797,6 +793,50 @@ fn load_runtimes() -> Vec<(String, Vec<(String, String)>)> {
             .map(|(a, b)| (a.to_string(), b.to_string()))
             .collect(),
     )]
+}
+
+// hint 规则配置载入(runtimes.json 同道:插件包 hints.json,部署位
+// ~/.config/harness-plugins/hints.json 覆盖,用户自持)。缺省回退内置默认。
+// 词表与文案配置化;判定逻辑(词边界/路径检测)留引擎。
+fn hints_cfg() -> Value {
+    let deploy_root = crate::util::home().join(".config/harness-plugins");
+    let paths = [
+        deploy_root.join("hints.json"),
+        std::path::PathBuf::from("hints.json"),
+    ];
+    for p in paths {
+        if let Some(j) = crate::util::read_json(&p) {
+            return j;
+        }
+    }
+    default_hints()
+}
+
+fn default_hints() -> Value {
+    serde_json::json!({
+        "uv": {
+            "py_commands": ["python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8", "pylint"],
+            "alt_commands": ["uv", "conda", "pipx", "poetry"],
+            "hint": "python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill."
+        },
+        "shell": {
+            "legacy": "powershell",
+            "hint": "The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell`."
+        },
+        "ps_cmdlets": ["Get-ChildItem", "Get-Content", "Set-Content", "ForEach-Object", "Where-Object", "Select-Object", "Remove-Item", "New-Item", "Test-Path", "Copy-Item", "Move-Item", "Out-File", "Write-Host", "Write-Output", "Start-Process", "Invoke-WebRequest", "Import-Module"],
+        "comment_noise_words": ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"]
+    })
+}
+
+fn cfg_strs(v: &Value, key: &str) -> Vec<String> {
+    v.get(key)
+        .and_then(|x| x.as_array())
+        .map(|a| a.iter().filter_map(|s| s.as_str().map(String::from)).collect())
+        .unwrap_or_default()
+}
+
+fn cfg_str(v: &Value, key: &str) -> String {
+    v.get(key).and_then(|x| x.as_str()).unwrap_or("").to_string()
 }
 
 // runtimes.json 形:{"groups":[{"name": str, "items": [[显示名, 命令], ...]}]}
