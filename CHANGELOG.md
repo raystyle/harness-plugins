@@ -194,6 +194,8 @@
 
 ## evo
 
+- **0.3.0** — 子agent四角色(agents/)+skill-eval工作流(workflows/)+流程skill执行器分派表
+
 - **0.2.14** — spec SKILL 补全节增先例对照先行(gh-mcp 检索同域规则纪律;eval #4 偏差修)
 
 - **0.2.13** — adr skill 补裁判/选手分离节(子 agent 执行+worktree 隔离+只读验证);规则块新增两条

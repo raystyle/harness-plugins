@@ -1,0 +1,84 @@
+export const meta = {
+  name: 'skill-eval',
+  description: 'Batch-run eval cases for the repo skills — each skill one agent, judge verdicts schema-structured.',
+  phases: [
+    { title: 'Eval' },
+    { title: 'Tally' },
+  ],
+}
+
+const SKILLS = [
+  'plugins/evo/skills/adr',
+  'plugins/evo/skills/spec',
+  'plugins/evo/skills/refine',
+  'plugins/evo/skills/gov',
+  'plugins/dev/skills/audit',
+  'plugins/dev/skills/tlm',
+  'plugins/dev/skills/ship',
+  'plugins/dev/skills/lint',
+  'plugins/dev/skills/mcp2cli',
+  'plugins/context/skills/brain-md',
+  'plugins/context/skills/search-fetch',
+  'plugins/context/skills/gh-research',
+]
+
+const VERDICT_SCHEMA = {
+  type: 'object',
+  properties: {
+    skill: { type: 'string' },
+    cases: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'number' },
+          verdict: { type: 'string', enum: ['pass', 'fail', 'not_judged'] },
+          reason: { type: 'string' },
+        },
+        required: ['id', 'verdict', 'reason'],
+      },
+    },
+    deviations: {
+      type: 'array',
+      items: { type: 'string' },
+    },
+  },
+  required: ['skill', 'cases', 'deviations'],
+}
+
+const evalOne = (dir) =>
+  agent(
+    `读取 ${dir}/SKILL.md 与 ${dir}/evals/evals.json。对每个 eval 用例:先跑确定性断言(触发词是否出现在 SKILL description/正文的触发语列表;expected_output 提到的结构/路径/表是否在 SKILL.md 里存在——用 Grep 核实,不凭印象);机械判不了的残余才做语义裁。每用例出 verdict(pass/fail/not_judged)+ reason(引用命中或缺失的要素)。deviations 列出 SKILL 与 evals 文本脱节点(描述滞后/触发语缺/结构改名)。judge 纪律:二元判、各用例独立、判不了标 not_judged 不计入通过。`,
+    { label: `eval:${dir.split('/').pop()}`, phase: 'Eval', schema: VERDICT_SCHEMA },
+  ).then((v) => ({ dir, ...v }))
+
+const results = (await parallel(SKILLS.map(evalOne))).filter(Boolean)
+
+const tally = {
+  skills: results.length,
+  total: 0,
+  pass: 0,
+  fail: 0,
+  not_judged: 0,
+  deviations: [],
+  fails: [],
+}
+for (const r of results) {
+  for (const c of r.cases || []) {
+    tally.total++
+    tally[c.verdict === 'pass' ? 'pass' : c.verdict === 'fail' ? 'fail' : 'not_judged']++
+    if (c.verdict === 'fail') tally.fails.push(`${r.dir} #${c.id}: ${c.reason}`)
+  }
+  for (const d of r.deviations || []) tally.deviations.push(`${r.dir}: ${d}`)
+}
+
+const report = {
+  tally,
+  per_skill: results.map((r) => ({
+    skill: r.dir,
+    cases: (r.cases || []).map((c) => `${c.id}:${c.verdict}`),
+  })),
+}
+
+log(`eval batch: ${tally.skills} skills, ${tally.pass}/${tally.total} pass, ${tally.not_judged} not_judged`)
+report

@@ -58,6 +58,8 @@ description: Govern a project by the current plugin shape — inventory the repo
 
 本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start gov` → 五步各 `flow done <run> <步名>`(inventory/baseline/wire/parity/ablate)→ 全绿收轮。消融未过 parity 不许进 ablate(deps 门),治理再大也不跳步。模板在 `.claude/evo.json` flows.gov。
 
+**执行器分派**(evo 插件 agents/):inventory/baseline 派 `verify`(只读盘点+跑基线命令取证);wire 大块接线派 `impl`(worktree);parity 对拍派 `verify`(A/B 数字由命令出,作者回报 = untrusted);ablate 删代码可派 `impl`。
+
 ## 边界
 
 - 仓专属门(无插件等价物)保留——这是设计不是遗漏;值得声明化的转 relations,不值的不动

@@ -66,6 +66,8 @@ description: Review existing project code against industry precedents. Surveys w
 
 本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start refine` → 五步各 `flow done <run> <步名>`(survey/precedent/gaps/rework/baseline)→ 全绿收轮。第 0 步基线回验并入 survey(盘点同时取旧基线对照)。模板在 `.claude/evo.json` flows.refine。
 
+**执行器分派**(evo 插件 agents/):precedent 派 fork ×N 并行研究(继承上下文);rework 大块改动派 `impl`(isolation: worktree,派单带五要素);baseline/收轮深查派 `verify`(只读,基线数字由命令输出取证,不信自述)。
+
 ## 三 skill 循环(adr → spec → refine → adr)
 
 refine 改进产出的新形态代码由 spec 补规则;改进中的方向性决定落 vault 决策笔记;先例差距的吸收实现即 adr 的新需求。循环体,不是三个孤岛。

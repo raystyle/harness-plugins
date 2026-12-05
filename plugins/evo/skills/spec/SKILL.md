@@ -82,6 +82,8 @@ paths:
 
 本 skill 是 loop 型任务,开轮即受 DAG 门:`harness-call flow start spec` → 每步完成 `flow done <run> <步名>`(deps 未齐会被拒,防跳步/乱序)→ 全绿收轮。步名映射:0=verify-last / 1=inventory / 2=gaplist / 3=draft / 4=verify。跨会话续轮:`flow next` 看可跑集。模板在 `.claude/evo.json` flows.spec(项目自持,可按项目裁)。
 
+**执行器分派**(evo 插件 agents/):第 0 步 verify-last 派 `judge`(按上轮规则的验证锚判生效与否,二元判+锚定);draft 节点改多文件可派 `impl`(worktree);收轮 lint 深查派 `verify`(只读)。eval 子 agent 判 SKILL 触发用例走 judge——确定性断言先跑,判不了标 not-judged 不计通过。
+
 ## 边界
 
 - 用户裁定"不改"的信号记 memory 判例,不落 rule

@@ -58,7 +58,17 @@ description: Requirement-driven implementation process with precedent research. 
 
 非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、decision)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并留档 vault)。
 
-**裁判/选手分离**(写验不同体):编排与门在主会话(flow 状态),执行交子 agent——implement 大块改动派 Agent(fork)在 worktree(EnterWorktree)做,主会话不被污染;验证节点(测试/lint 深查)派只读子 agent 独立裁决,验者不写、写者不自验。收轮门 = 主会话跑 harness-call lint(程序验,agent 报完成不算)。
+**裁判/选手分离**(写验不同体):编排与门在主会话(flow 状态),执行交子 agent。**执行器分派表**:
+
+| 节点 | 派谁 | 要点 |
+|---|---|---|
+| research | fork ×N 并行 | 继承上下文带判例,便宜;结论回主会话 |
+| pitfalls | 主会话 | 合成四线研究,不派 |
+| implement | `impl`(isolation: worktree) | 派单五要素:意图/路径行号/vault 判例链/验收标准/写边界;worktree 从默认分支分叉,进行中未提交改动派单时要显式携带 |
+| 验证节点(测试/lint 深查) | `verify`(只读) | 独立裁决;作者回报 = untrusted,只信 diff+命令输出 |
+| decision 前权衡 | `consult`(advisory) | 可选:方案对照先例的反对意见 |
+
+收轮门 = 主会话跑 harness-call lint(程序验,agent 报完成不算)。派单纪律:subagent_type 用名册内名字,写错即重派;子 agent 回报结构化(结论/证据/失败因),过程噪音留在子窗口。
 
 ## 循环启动器(adr 是入口)
 

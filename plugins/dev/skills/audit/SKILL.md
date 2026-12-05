@@ -23,7 +23,7 @@ description: Deep test-suite evaluation — measure seven coverage dimensions (c
 
 ## 流程(flow DAG)
 
-`harness-call flow start audit`(缺模板按此手工走):
+`harness-call flow start audit`(缺模板按此手工走)。**执行器分派**(evo 插件 agents/):instrument/classify/chaos 派 `verify`(只读+openobserve 遥测取证,基线数字由命令输出,不信自述);报告卡裁定派 `verify` 独立出:
 
 1. **scope**:定被测面(模块/命令/hook),列公开 API 与错误出口清单
 2. **instrument**:跑覆盖(cargo llvm-cov 或同位工具),存 baseline 数字

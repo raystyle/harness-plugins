@@ -7,7 +7,6 @@ description: Production release readiness gate for this marketplace repo. Aggreg
 
 "版本固定了可以部署了"不是一句判断,是一张报告卡:每道门有结果行,全绿才算封版。**报告卡是产出物**:表 + verdict 一屏裁定。
 
-
 ## 流程控制(harness-call flow,先开轮)
 
 ```bash
@@ -15,6 +14,8 @@ harness-call flow start ship
 ```
 
 五道门节点(tests/lint/graph/validate/gitleaks)并行可跑,report 收口(deps 门:五门不全绿,report 不许 done)。每门跑完 `harness-call flow done <run> <节点> "一句话结果"`。中断/跨会话续轮:`harness-call flow next`。
+
+**执行器分派**(evo 插件 agents/):五道门可并行派 `verify`(只读,门结果由命令 exit code/输出取证);report 主会话聚合裁定——门的"绿"只认命令证据,子 agent 转述的"跑过了"不算。
 
 ## 五道门
 
