@@ -16,6 +16,7 @@ paths:
 - **意图对流程**:不同意图走不同流程,不许错道——新功能=adr、存量改进=refine、规则补全=spec、消融治理=gov、封版=ship、遥测分析=tlm、合规单查=lint、环境运维=runtime;意图模糊先问清再开轮,错道流程产出不被验收(如新功能走 refine = 绕过先例研究)
 - **流程六概念唯一含义**:边界=flow 节点 write glob(可写域);锚=graph 事实源(派生物必须回看,vault 引用叫链接不叫锚);覆盖=文件集 ⊆ 声明集(md 白名单/规则 paths);目标=flow 节点(带 deps 待完成单元);门=lint/hook/ship 的程序判定(非 agent 自评;同步门=lint/hook 编辑提交时点,异步门=ship/tlm 发布运行时点);产物=流程输出,须有归宿(flow 状态/vault/测试/git,无归宿=流程债务)。同词两义时以上表为准
 - **流程五动态概念**:收敛=全节点过门即收轮(loop 终止条件);回喂=验证结果改进下轮输入(规则学习,纪律链尾回链首);传播=事实源变→派生物链动(STALE 驱动回看);污点=改动影响面(`graph deps <路径>` 反查,改前必查);闭环=deps 传递闭包定可跑集。loop(时间维)×graph(结构维)正交:一轮回=graph 一次遍历,静态六+动态五合成完整流程语义
+- **loop AB 验收与回退**:每轮循环收轮前实际验收"改进了吗"——AB 对照(A=轮前基线快照,B=轮后实测,数字说话:测试数/覆盖%/lint 数/耗时/遥测指标);**没改进 = 改进失败,不许顺滚下轮**——触发自省回退循环:①先回退改动(git,保住已知好态)②自省找失败因(方案错/参照错/执行错,记决策笔记 rejected 态)③带新理解重开轮;连续两轮无改进 = 停轮问用户(方向性问题,不是执行问题);禁止"改了就是改了"的无验收顺滚
 - **证据五概念(评估维)**:验收=需求满足的可判证明(开工前定形态、收工执行,不是装饰是节点产物);评估=产物好坏分级(evals 管 skill 面;RSI 三级管体系面——task gain 单轮/retained gain 留存/improver gain 机制改进,自评必报级防吹);性能=资源维度量化(benchmark 开发面受控测量+tlm 生产面真实流量,两面);AB 对照=改动的因果归因(A=改前基线 B=改后,其余变量钉死;gov 对拍/refine 基线回验/参照选型通用形)。16 概念三维正交(structure×time×evidence)
 - **递归自进化(RSI)定位**:本体系=harness-level persistent self-improvement(refine 改代码/spec 规则/memory 判例/vault 知识四留存面),md-guard 判例→引擎化=已发生的 improver gain;改自己机制时门不许改坏(md-guard deny+fail-open 是 RSI 安全面对应物)
 - **裁判选手分离**:写与验不同体——编排/门在主会话(harness-call flow),执行派子 agent(Agent tool:fork 带上下文实现 / Explore 只读验证);大块实现进 worktree(EnterWorktree,主工作区不被污染);验证节点派只读子 agent 独立裁决,收轮门=程序验(lint);同一体既写又自验 = 既当裁判又当选手,禁
