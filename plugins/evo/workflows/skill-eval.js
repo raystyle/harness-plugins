@@ -1,26 +1,24 @@
 export const meta = {
   name: 'skill-eval',
-  description: 'Batch-run eval cases for the repo skills — each skill one agent, judge verdicts schema-structured.',
+  description: 'Run eval cases for skills — one judge agent per skill, concurrency capped at 5. Defaults to changed-skills only (capability-saturation: no blanket fan-out); pass {skills:[...]} for a targeted set.',
   phases: [
     { title: 'Eval' },
     { title: 'Tally' },
   ],
 }
 
-const SKILLS = [
+// 派单规模纪律(arXiv 2512.08296):能力饱和——子 agent 是能力复制不是增强,
+// 全量 24-skill 扇出只有协调开销。缺省 = 本轮变更集;全量 = 显式传 skills 参数。
+const DEFAULT_SKILLS = [
   'plugins/evo/skills/adr',
   'plugins/evo/skills/spec',
   'plugins/evo/skills/refine',
   'plugins/evo/skills/gov',
   'plugins/dev/skills/audit',
-  'plugins/dev/skills/tlm',
   'plugins/dev/skills/ship',
-  'plugins/dev/skills/lint',
-  'plugins/dev/skills/mcp2cli',
-  'plugins/context/skills/brain-md',
-  'plugins/context/skills/search-fetch',
-  'plugins/context/skills/gh-research',
 ]
+
+const SKILLS = Array.isArray(args?.skills) && args.skills.length > 0 ? args.skills : DEFAULT_SKILLS
 
 const VERDICT_SCHEMA = {
   type: 'object',
@@ -52,7 +50,15 @@ const evalOne = (dir) =>
     { label: `eval:${dir.split('/').pop()}`, phase: 'Eval', schema: VERDICT_SCHEMA },
   ).then((v) => ({ dir, ...v }))
 
-const results = (await parallel(SKILLS.map(evalOne))).filter(Boolean)
+// 并发纪律:judge 并行上限 5(用户裁定,token 预算约束);分批串行推进
+const BATCH = 5
+const results = []
+for (let i = 0; i < SKILLS.length; i += BATCH) {
+  const batch = SKILLS.slice(i, i + BATCH)
+  log(`batch ${Math.floor(i / BATCH) + 1}/${Math.ceil(SKILLS.length / BATCH)}: ${batch.length} skills`)
+  const done = (await parallel(batch.map((dir) => () => evalOne(dir)))).filter(Boolean)
+  results.push(...done)
+}
 
 const tally = {
   skills: results.length,

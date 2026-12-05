@@ -23,6 +23,8 @@ paths:
 - **递归自进化(RSI)定位**:本体系=harness-level persistent self-improvement(refine 改代码/spec 规则/memory 判例/vault 知识四留存面),md-guard 判例→引擎化=已发生的 improver gain;改自己机制时门不许改坏(md-guard deny+fail-open 是 RSI 安全面对应物)
 - **裁判选手分离**:写与验不同体——编排/门在主会话(harness-call flow),执行派子 agent(Agent tool:fork 带上下文实现 / Explore 只读验证);大块实现进 worktree(EnterWorktree,主工作区不被污染);验证节点派只读子 agent 独立裁决,收轮门=程序验(lint);同一体既写又自验 = 既当裁判又当选手,禁
 - **子 agent 上下文双向纪律**:隔离的是**上下文窗口,不是任务知识**——方向一(入,反孤岛):派单给足任务上下文(意图/文件路径行号/判例 vault 链接/验收标准/边界),fork 继承上下文也点明焦点,brief 写不全不开工;方向二(出,反污染):子 agent 在隔离窗口干活**就是为了保护主会话全局上下文**——海量工具噪音/试错过程/中间读物留在子窗口,只回传结论与产物引用,不让执行细节污染编排上下文;两个方向不矛盾:任务知识全进,执行噪音全留
+- **子 agent 并发上限 5**:批量派子 agent(研究/eval/验证)同时在场 ≤5 个(用户裁定 2026-12-05,token 预算约束)——workflow 脚本分批推进(每批 5),手动派发同守;fan-out 超限 = 分批串行,不是砍任务量
+- **派单前问能力饱和**(arXiv 2512.08296):单 agent 基线已高的任务加 agent 负收益(>45% 准确率即能力饱和,β=-0.236)——派单前先问"主会话直接干得了吗",lint 单查/小改/单文件修复/顺序规划类不派子 agent;工具密集的活 MCP 全套给单角色不拆分(多 agent 碎片化 token 预算,β=-0.096);无验证瓶颈的独立并行错误放大 17.2×,中心化验证压到 4.4×——凡 fan-out 必带 verify/judge 收口
 - **子 agent 产物必验**:回报不算交付,验收才算——执行类产物过程序门(lint/测试,agent 自述"已完成"不采信);研究类产物验源(参照准入门槛+出处可溯);验证类子 agent 本身是裁判,其结论抽验一处即可;产物零验收就采纳 = 裁判选手分离名存实亡
 - **graph 喂子 agent 上下文**:graph 不只是审计图,是子 agent 的上下文供给器——派单 brief 的关联文件/影响面来自 `graph deps <路径>`(污点反查)、code_anchor 锚位(结构定位)、evo.json 边表(事实源→派生物链);子 agent 拿到的不是"改这个文件"而是"这是它在体系图里的位置与波及面"——闭环:graph 定位 → 子 agent 执行 → 门验 → 产物回锚 vault,全链可溯
 - **流程吸收原生工作流**:flow 只做编排语义(节点/deps/边界/门),执行器用 Claude 原生能力(Agent 子 agent/worktree/后台任务)不另造;跨机器编排归 herdr hc。分工:flow=编,harness=执

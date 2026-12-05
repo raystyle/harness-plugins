@@ -5,7 +5,8 @@
 // 载荷:OTLP JSON /v1/traces 标准形,openobserve 原生收。
 //
 // 开关:HC_TELEMETRY=off|on|auto(缺省 auto:有端点即开);off = 零网络零后台。
-// 端点:lan-linux 上 openobserve(http://<oo-host>/api/<org>);
+// 端点:HC_OTEL_ENDPOINT > OTEL_EXPORTER_OTLP_ENDPOINT > 缺省 http://lan-linux:5080/api/harness_call
+// (独立 org 段:与 CC 会话遥测的 cc_telemetry org 分库,openobserve 按服务独立 org);
 // 认证:OTEL_EXPORTER_OTLP_HEADERS(Basic <b64>,与 SDK 同名变量)。
 // 服务名:OTEL_SERVICE_NAME(默认 harness-call),项目分流用 stream-name 头。
 use serde_json::json;
@@ -70,15 +71,23 @@ impl Span {
 }
 
 fn enabled() -> bool {
-    // 开关三态:HC_TELEMETRY=off 强关;on 强开(端点缺省则仍发不了,容错);
-    // 未设 = auto:有端点即开。关 = 零网络零计时外开销。
+    // 开关三态:HC_TELEMETRY=off 强关;on 强开(发不出去也容错);
+    // 未设 = auto:永久开(有缺省端点兜底)。关 = 零网络零计时外开销。
     match std::env::var("HC_TELEMETRY").as_deref() {
         Ok("off") | Ok("0") | Ok("false") => false,
-        Ok("on") | Ok("1") | Ok("true") => true,
-        _ => std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT")
-            .map(|v| !v.trim().is_empty())
-            .unwrap_or(false),
+        _ => true,
     }
+}
+
+fn endpoint() -> String {
+    let explicit = std::env::var("HC_OTEL_ENDPOINT")
+        .or_else(|_| std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT"))
+        .map(|v| v.trim().to_string())
+        .unwrap_or_default();
+    if !explicit.is_empty() {
+        return explicit;
+    }
+    "http://lan-linux:5080/api/harness_call".into()
 }
 
 fn service_name() -> String {
@@ -102,10 +111,9 @@ fn rand_u128() -> u128 {
 
 // 极简 HTTP/1.1 POST(局域网 http,无 TLS 需求;openobserve 在 lan-linux)
 fn post_json(body: &str) -> std::io::Result<()> {
-    let endpoint = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT").unwrap_or_default();
     // 形:http://host[:port][/path];traces 端点 = <endpoint>/v1/traces(SDK 语义:
     // endpoint 常含 /api/<org>)
-    let (host, port, base) = parse_url(&endpoint)?;
+    let (host, port, base) = parse_url(&endpoint())?;
     let path = format!("{base}/v1/traces");
     let headers = std::env::var("OTEL_EXPORTER_OTLP_HEADERS").unwrap_or_default();
     // headers 形 "k=v,k2=v2"(OTel 标准逗号对)→ 两行头
@@ -176,9 +184,23 @@ mod tests {
     #[test]
     fn post_json_unreachable_is_err() {
         // 端口 1 保留段,连接立刻拒绝——错误出口不 panic
-        std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:1");
+        std::env::set_var("HC_OTEL_ENDPOINT", "http://127.0.0.1:1");
         let r = super::post_json("{\"x\":1}");
         assert!(r.is_err());
+        std::env::remove_var("HC_OTEL_ENDPOINT");
+    }
+
+    // 端点解析:env 优先(HC_OTEL_ENDPOINT > OTEL_EXPORTER_OTLP_ENDPOINT),缺省兜底 harness_call org
+    #[test]
+    fn endpoint_resolution() {
+        assert_eq!(super::endpoint(), "http://lan-linux:5080/api/harness_call");
+        std::env::set_var("HC_OTEL_ENDPOINT", "http://a:1/api/x");
+        assert_eq!(super::endpoint(), "http://a:1/api/x");
+        std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://b:2/api/y");
+        assert_eq!(super::endpoint(), "http://a:1/api/x"); // HC 专属名优先
+        std::env::remove_var("HC_OTEL_ENDPOINT");
+        assert_eq!(super::endpoint(), "http://b:2/api/y");
         std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
+        assert_eq!(super::endpoint(), "http://lan-linux:5080/api/harness_call");
     }
 }
