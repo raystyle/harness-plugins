@@ -212,6 +212,8 @@
 
 ## dev
 
+- **0.9.7** — tlm query-tools 二判:MCP SearchSQL 吞 type 参数恒路由 logs(traces 检索走 REST URL 参数道);ingest 三坑(retention/单位/压实延迟)入档;GetLatestTraces 退役
+
 - **0.9.6** — audit skill:四语言工具对照 references/ + 遥测混沌集成(注入留痕,SearchSQL 对拍)
 
 - **0.9.5** — audit skill:测试评估七覆盖面(代码/输入输出/需求/正负/错误枚举/未知分类/混沌故障注入),缺口修复清单产出
