@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.5.1** — CLI 帮助面:help/--help/-h + version/-V + 未知命令 exit 2 带提示;hook 名单提示
+
 - **0.5.0** — session-archive hook 退役(CC 原生 transcript+遥测替代);lint 六面→五面
 
 - **0.4.9** — runtimes.json 探测清单去 ctxs

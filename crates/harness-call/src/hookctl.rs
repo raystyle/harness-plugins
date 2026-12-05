@@ -75,7 +75,9 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
         "comment-hint" => comment_hint(v),
         "flow-guard" => flow_guard(v),
         "runtime-detect" => runtime_detect(v),
-        _ => Err(format!("unknown hook: {name}")),
+        _ => Err(format!(
+            "unknown hook: {name}(合法:bash-fix | tool-hint-fail | tool-hint-post | md-guard | comment-hint | flow-guard | runtime-detect)"
+        )),
     };
     r.unwrap_or_else(|e| (None, Some(e)))
 }

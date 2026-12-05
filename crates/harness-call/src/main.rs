@@ -18,10 +18,18 @@ const C_HOOK: &str = "\x1b[36m";
 const C_OK: &str = "\x1b[32m";
 
 fn main() {
-    // 三入口:statusLine 渲染(无参)/ hook 派发(`hook <name>`)/
-    // evo 流程工具(`evo trace|graph|lint`)。
+    // 入口:statusLine 渲染(无参 stdin)/ hook 派发(`hook <name>`)/
+    // evo 工具(trace/graph/lint)/ flow / release / help。
     let mut args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
+        Some("help") | Some("--help") | Some("-h") => {
+            print!("{}", help_text());
+            std::process::exit(0);
+        }
+        Some("version") | Some("--version") | Some("-V") => {
+            println!("harness-call {}", env!("CARGO_PKG_VERSION"));
+            std::process::exit(0);
+        }
         Some("hook") => {
             let name = args.get(1).cloned().unwrap_or_default();
             std::process::exit(hookctl::run(&name));
@@ -63,6 +71,13 @@ fn main() {
             let code = harness_call::evo::run_lint();
             sp.attr("exit", &code.to_string()).finish();
             std::process::exit(code);
+        }
+        // 未知首参:提示而不是静默回退 statusline(人类敲 CLI 时防误导)
+        Some(other) if !other.is_empty() && other != "--" => {
+            eprintln!("harness-call: 未知命令 `{other}`\n");
+            eprint!("{}", help_text());
+            eprintln!("提示:statusline 渲染不需要参数(CC 经 stdin 传入);命令面见上表");
+            std::process::exit(2);
         }
         _ => {}
     }
@@ -238,4 +253,27 @@ fn cron_line(cwd: &str, out: &mut String) {
     }
     let body = parts.join(&format!(" {C_KEY}· {R}"));
     let _ = writeln!(out, "{C_KEY}Cron:{R} {C_OK}{}{R} {body}", tasks.len());
+}
+
+// CLI 帮助面:摊平命令清单(hook 子命令名与 hooksline 静态注册面对齐)
+fn help_text() -> String {
+    let mut s = String::new();
+    s.push_str("harness-call — statusline 渲染 + hook 派发 + evo 工具(单二进制)\n\n");
+    s.push_str("用法: harness-call <命令> [参数]\n\n");
+    s.push_str("命令:\n");
+    s.push_str("  (无参)              statusline 渲染(CC 经 stdin 传 JSON,人类不直接用)\n");
+    s.push_str("  hook <name>         hook 派发:bash-fix | tool-hint-fail | tool-hint-post |\n");
+    s.push_str("                        md-guard | comment-hint | flow-guard | runtime-detect\n");
+    s.push_str("  trace <file.jsonl>  意图轨迹(CCSI/OSC 剥离,四组数 + 文件意图时间线)\n");
+    s.push_str("                        [--limit N]\n");
+    s.push_str("  graph [health|deps <路径>]\n");
+    s.push_str("                      事实源→派生物边表;STALE 检查\n");
+    s.push_str("  lint                五面把门:skills/memory/evo/relations/alint\n");
+    s.push_str("  flow <start <name>|next|done <run> <节点> [note]|fail|status>\n");
+    s.push_str("                      DAG 流程控制(模板在项目 .claude/evo.json)\n");
+    s.push_str("  release <plugin> <ver> [note]\n");
+    s.push_str("                      插件版本 bump 三面同步(plugin.json/README/CHANGELOG)\n");
+    s.push_str("  version | help\n\n");
+    s.push_str("遥测:HC_TELEMETRY=off 关(缺省开);端点 HC_OTEL_ENDPOINT 覆盖。\n");
+    s
 }

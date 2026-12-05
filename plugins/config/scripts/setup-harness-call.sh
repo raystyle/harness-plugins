@@ -8,7 +8,7 @@
 #      项目级记忆归档 + gitignore 会话实体
 # 二进制子命令面(摊平形):harness-call(渲染)/ hook <name>
 #   (bash-fix/md-guard/comment-hint/tool-hint-fail/tool-hint-post/
-#    runtime-detect)/ trace / graph / lint / release / flow
+#    runtime-detect)/ trace / graph / lint / release / flow / help(版本同 -V)
 # 遥测端点独立 org:HC_OTEL_ENDPOINT > OTEL_EXPORTER_OTLP_ENDPOINT >
 #   缺省 /api/harness_call(有缺省兜底,env 无注入需求);
 #   HC_TELEMETRY=off 关闭,缺省开。
