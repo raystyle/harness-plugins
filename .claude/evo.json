@@ -24,89 +24,237 @@
   ],
   "flows": {
     "adr": {
-      "research": [],
-      "pitfalls": [
-        "research"
-      ],
-      "implement": [
-        "pitfalls"
-      ],
-      "decision": [
-        "implement"
-      ]
+      "research": {
+        "deps": [],
+        "read": [
+          "**"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      },
+      "pitfalls": {
+        "deps": [
+          "research"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      },
+      "implement": {
+        "deps": [
+          "pitfalls"
+        ],
+        "write": [
+          "crates/**",
+          "plugins/**",
+          "Cargo.toml",
+          "Cargo.lock",
+          ".github/**"
+        ]
+      },
+      "decision": {
+        "deps": [
+          "implement"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      }
     },
     "spec": {
-      "verify-last": [],
-      "inventory": [],
-      "gaplist": [
-        "inventory"
-      ],
-      "draft": [
-        "gaplist",
-        "verify-last"
-      ],
-      "verify": [
-        "draft"
-      ]
+      "verify-last": {
+        "deps": [],
+        "read": [
+          ".claude/rules/**"
+        ]
+      },
+      "inventory": {
+        "deps": [],
+        "read": [
+          "**"
+        ]
+      },
+      "gaplist": {
+        "deps": [
+          "inventory"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      },
+      "draft": {
+        "deps": [
+          "gaplist",
+          "verify-last"
+        ],
+        "write": [
+          ".claude/rules/**"
+        ]
+      },
+      "verify": {
+        "deps": [
+          "draft"
+        ],
+        "read": [
+          ".claude/rules/**"
+        ]
+      }
     },
     "refine": {
-      "survey": [],
-      "precedent": [
-        "survey"
-      ],
-      "gaps": [
-        "precedent"
-      ],
-      "rework": [
-        "gaps"
-      ],
-      "baseline": [
-        "rework"
-      ]
+      "survey": {
+        "deps": [],
+        "read": [
+          "**"
+        ]
+      },
+      "precedent": {
+        "deps": [
+          "survey"
+        ],
+        "read": [
+          "**"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      },
+      "gaps": {
+        "deps": [
+          "precedent"
+        ],
+        "write": [
+          "harness-plugins/research/**"
+        ]
+      },
+      "rework": {
+        "deps": [
+          "gaps"
+        ],
+        "write": [
+          "crates/**",
+          "plugins/**",
+          "Cargo.toml",
+          "Cargo.lock",
+          ".github/**",
+          ".claude/rules/**"
+        ]
+      },
+      "baseline": {
+        "deps": [
+          "rework"
+        ]
+      }
     },
     "gov": {
-      "inventory": [],
-      "baseline": [
-        "inventory"
-      ],
-      "wire": [
-        "baseline"
-      ],
-      "parity": [
-        "wire"
-      ],
-      "ablate": [
-        "parity"
-      ]
+      "inventory": {
+        "deps": [],
+        "read": [
+          "**"
+        ]
+      },
+      "baseline": {
+        "deps": [
+          "inventory"
+        ],
+        "read": [
+          "**"
+        ]
+      },
+      "wire": {
+        "deps": [
+          "baseline"
+        ],
+        "write": [
+          "crates/**"
+        ]
+      },
+      "parity": {
+        "deps": [
+          "wire"
+        ],
+        "read": [
+          "**"
+        ]
+      },
+      "ablate": {
+        "deps": [
+          "parity"
+        ],
+        "write": [
+          "**"
+        ]
+      }
     },
     "ship": {
-      "tests": [],
-      "lint": [],
-      "graph": [],
-      "validate": [],
-      "gitleaks": [],
-      "report": [
-        "tests",
-        "lint",
-        "graph",
-        "validate",
-        "gitleaks"
-      ]
+      "tests": {
+        "deps": [],
+        "write": [
+          "**"
+        ]
+      },
+      "lint": {
+        "deps": [],
+        "write": [
+          "**"
+        ]
+      },
+      "graph": {
+        "deps": [],
+        "write": [
+          "**"
+        ]
+      },
+      "validate": {
+        "deps": [],
+        "write": [
+          "**"
+        ]
+      },
+      "gitleaks": {
+        "deps": [],
+        "write": [
+          "**"
+        ]
+      },
+      "report": {
+        "deps": [
+          "tests",
+          "lint",
+          "graph",
+          "validate",
+          "gitleaks"
+        ],
+        "write": [
+          "**"
+        ]
+      }
     },
     "runtime": {
-      "survey": [],
-      "paths": [
-        "survey"
-      ],
-      "profiles": [
-        "paths"
-      ],
-      "caches": [
-        "profiles"
-      ],
-      "report": [
-        "caches"
-      ]
+      "probe": {
+        "deps": [],
+        "read": [
+          "**"
+        ]
+      },
+      "analyze": {
+        "deps": [
+          "probe"
+        ]
+      },
+      "propose": {
+        "deps": [
+          "analyze"
+        ]
+      },
+      "apply": {
+        "deps": [
+          "propose"
+        ],
+        "write": [
+          "**"
+        ]
+      }
     }
   },
   "lint": {

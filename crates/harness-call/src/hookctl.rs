@@ -73,6 +73,7 @@ fn dispatch(name: &str, v: &Value) -> (Option<String>, Option<String>) {
         "tool-hint-post" => python_uv_hint(v),
         "md-guard" => md_guard(v),
         "comment-hint" => comment_hint(v),
+        "flow-guard" => flow_guard(v),
         "runtime-detect" => runtime_detect(v),
         "session-archive" => session_archive(v),
         _ => Err(format!("unknown hook: {name}")),
@@ -514,7 +515,57 @@ fn md_guard(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     Ok((Some(out.to_string() + "\n"), None))
 }
 
-// ── bash-hint:Bash 失败命令的路径/PowerShell 语法提示 ──
+// ── flow-guard:PreToolUse(Edit|Write|MultiEdit)流程期文件边界门 ──
+// 流程运行中,当前节点的 write glob 之外的文件被改 → deny(流程没约束住手);
+// 无进行中流程 = 静默放行(md-guard 管 md 白名单,此门管流程边界)。
+// read 是声明面不 deny(提示层:flow status 可查本节点该读什么)。
+fn flow_guard(v: &Value) -> Result<(Option<String>, Option<String>), String> {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if tool != "Edit" && tool != "Write" && tool != "MultiEdit" {
+        return Ok((None, None));
+    }
+    let raw = v
+        .get("tool_input")
+        .and_then(|t| t.get("file_path"))
+        .and_then(|f| f.as_str())
+        .unwrap_or("");
+    if raw.is_empty() {
+        return Ok((None, None));
+    }
+    let cwd = v.get("cwd").and_then(|x| x.as_str()).unwrap_or("");
+    let Some(root) = crate::util::project_root(cwd) else {
+        return Ok((None, None));
+    };
+    let norm = raw.replace('\\', "/");
+    let rel_path = norm
+        .strip_prefix(&root.to_string_lossy().replace('\\', "/"))
+        .map(|s| s.trim_start_matches('/').to_string())
+        .unwrap_or_else(|| norm.clone());
+    // 查进行中 run 的当前节点(run 表 running + steps 无 pending 依赖即"当前"太复杂;
+    // 实用形:取 running run 里所有 pending 节点的 write 并集——流程未收,这些节点都还没动)
+    let Some(conn) = crate::flow::open_guard_db(&root) else {
+        return Ok((None, None));
+    };
+    let Some((flow, node, write)) = crate::flow::guard_boundary(&conn, &root) else {
+        return Ok((None, None)); // 无进行中流程或无声明节点
+    };
+    if write.is_empty() {
+        return Ok((None, None)); // 节点无 write 声明 = 无边界模式(数组形)
+    }
+    if write.iter().any(|g| crate::evo::relations::glob_match_pub(g, &rel_path)) {
+        return Ok((None, None));
+    }
+    let out = json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": format!(
+                "{rel_path} 不在流程 {flow} 待完成节点的 write 边界内(待完成节点 {} 声明写域: {})。流程运行中文件改动受节点边界约束——要改边界外的文件:①该文件属于后续节点,等流程走到再改;②边界声明错了,先更新 .claude/evo.json flows.{flow} 的 write glob;③此改动与流程无关,先收轮再改", node.join(","), write.join(" ")
+            )
+        }
+    });
+    Ok((Some(out.to_string() + "\n"), None))
+}
 fn error_fix_hint(v: &Value) -> Result<(Option<String>, Option<String>), String> {
     // web-hint 面:WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch,
     // 本机直连,不经 claude.ai 域名安检;实测 clickhouse.com 等域被 enterprise 面拦)

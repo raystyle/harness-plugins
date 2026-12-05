@@ -80,19 +80,42 @@ fn now() -> i64 {
         .unwrap_or(0)
 }
 
-// 模板载入:evo.json flows.<name> = {node: [deps...]};节点序即声明序
-fn template(name: &str) -> Option<Vec<(String, Vec<String>)>> {
+// 模板载入:evo.json flows.<name> 两形节点:
+//   "node": ["dep1","dep2"]                        —— 纯 deps(数组形)
+//   "node": {"deps":["dep1"], "write":["glob"],   —— 对象形:deps + 读写边界
+//            "read":["glob"]}
+// write glob 之外的文件在流程期被 flow-guard deny(md-guard 同引擎);
+// read 是提示面(声明本节点该读什么,flow status 可查)。
+fn template(name: &str) -> Option<Vec<(String, Vec<String>, Vec<String>, Vec<String>)>> {
     let cfg = crate::util::read_json(std::path::Path::new(".claude/evo.json"))?;
     let flows = cfg.get("flows")?.as_object()?;
     let nodes = flows.get(name)?.as_object()?;
-    let mut out: Vec<(String, Vec<String>)> = nodes
+    let mut out: Vec<(String, Vec<String>, Vec<String>, Vec<String>)> = nodes
         .iter()
         .map(|(k, v)| {
-            let deps = v
-                .as_array()
-                .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
-                .unwrap_or_default();
-            (k.clone(), deps)
+            let (deps, write, read) = match v {
+                serde_json::Value::Array(a) => (
+                    a.iter().filter_map(|x| x.as_str().map(String::from)).collect(),
+                    Vec::new(),
+                    Vec::new(),
+                ),
+                serde_json::Value::Object(o) => (
+                    o.get("deps")
+                        .and_then(|d| d.as_array())
+                        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                        .unwrap_or_default(),
+                    o.get("write")
+                        .and_then(|w| w.as_array())
+                        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                        .unwrap_or_default(),
+                    o.get("read")
+                        .and_then(|r| r.as_array())
+                        .map(|a| a.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+                        .unwrap_or_default(),
+                ),
+                _ => (Vec::new(), Vec::new(), Vec::new()),
+            };
+            (k.clone(), deps, write, read)
         })
         .collect();
     out.sort_by(|a, b| a.0.cmp(&b.0));
@@ -125,8 +148,8 @@ fn cmd_start(name: &str) -> i32 {
         return 2;
     };
     // 模板自洽性:dep 必须是同模板节点,防声明 typo 静默死锁
-    let names: Vec<&str> = tpl.iter().map(|(n, _)| n.as_str()).collect();
-    for (n, deps) in &tpl {
+    let names: Vec<&str> = tpl.iter().map(|(n, _, _, _)| n.as_str()).collect();
+    for (n, deps, _, _) in &tpl {
         for d in deps {
             if !names.contains(&d.as_str()) {
                 eprintln!("flow: 节点 {n} 的 dep {d} 不在模板内(声明 typo?)");
@@ -152,7 +175,7 @@ fn cmd_start(name: &str) -> i32 {
     conn.execute("INSERT INTO runs(flow, started) VALUES(?1, ?2)", rusqlite::params![name, now()])
         .ok();
     let id: i64 = conn.last_insert_rowid();
-    for (n, _) in &tpl {
+    for (n, _, _, _) in &tpl {
         let _ = conn.execute(
             "INSERT INTO steps(run_id, node) VALUES(?1, ?2)",
             rusqlite::params![id, n],
@@ -178,7 +201,7 @@ fn load_steps(conn: &Connection, run: i64) -> Vec<(String, Vec<String>, String)>
         .map(|rows| rows.flatten().collect())
         .unwrap_or_default();
     tpl.into_iter()
-        .map(|(n, deps)| {
+        .map(|(n, deps, _, _)| {
             let status = st.iter().find(|(s, _)| *s == n).map(|(_, x)| x.clone()).unwrap_or_else(|| "pending".into());
             (n, deps, status)
         })
@@ -216,6 +239,54 @@ fn cmd_next(arg: Option<&str>) -> i32 {
     };
     print_next(&conn, run);
     0
+}
+
+// flow-guard 面:hook 只读视角开库(项目根定位由调用方做),不触发迁移写入
+pub(crate) fn open_guard_db(root: &std::path::Path) -> Option<rusqlite::Connection> {
+    let db = root.join(".claude/flows.db");
+    if !db.is_file() {
+        return None;
+    }
+    rusqlite::Connection::open(db).ok()
+}
+
+// 返回 (flow, pending 节点名表, write 并集);无 running/无声明 = None
+pub(crate) fn guard_boundary(conn: &rusqlite::Connection, root: &std::path::Path) -> Option<(String, Vec<String>, Vec<String>)> {
+    let flow: String = conn
+        .query_row(
+            "SELECT flow FROM runs WHERE status = 'running' ORDER BY id DESC LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
+        .ok()?;
+    let run: i64 = conn
+        .query_row(
+            "SELECT id FROM runs WHERE status = 'running' ORDER BY id DESC LIMIT 1",
+            [],
+            |r| r.get(0),
+        )
+        .ok()?;
+    let cfg = crate::util::read_json(&root.join(".claude/evo.json"))?;
+    let nodes = cfg.get("flows")?.get(&flow)?.as_object()?;
+    let mut stmt = conn
+        .prepare("SELECT node FROM steps WHERE run_id = ?1 AND status = 'pending'")
+        .ok()?;
+    let pending: Vec<String> = stmt
+        .query_map([run], |r| r.get(0))
+        .map(|rows| rows.flatten().collect())
+        .unwrap_or_default();
+    let mut write: Vec<String> = Vec::new();
+    for n in &pending {
+        if let Some(o) = nodes.get(n).and_then(|x| x.as_object()) {
+            if let Some(ws) = o.get("write").and_then(|w| w.as_array()) {
+                write.extend(ws.iter().filter_map(|x| x.as_str().map(String::from)));
+            }
+        }
+    }
+    if write.is_empty() {
+        return None;
+    }
+    Some((flow, pending, write))
 }
 
 fn cmd_mark(run_s: &str, node: &str, ok: bool, note: &str) -> i32 {
