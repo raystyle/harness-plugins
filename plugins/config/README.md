@@ -53,7 +53,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 ### 遥测(OTLP)
 
-手写 OTLP(零 OTel SDK,短命 CLI 一条一发),openobserve 收。开关 `HC_TELEMETRY`(off/on/auto,缺省 auto=有端点即开);端点与认证走 OTel 标准名:`OTEL_EXPORTER_OTLP_ENDPOINT` / `OTEL_EXPORTER_OTLP_HEADERS`(客户端 settings.json env 配,不进本仓)。hook span 带 `ok` / `err` / `ms` 属性——错误分析:openobserve 按 `service_name = 'harness-call' AND ok = '0'` 过滤。statusline.render 每会话 10 分钟一发(降采样防淹)。
+手写 OTLP(零 OTel SDK,短命 CLI 一条一发),openobserve 收。开关 `HC_TELEMETRY`(off/开,缺省开);端点三级解析:`HC_OTEL_ENDPOINT` > `OTEL_EXPORTER_OTLP_ENDPOINT` > 缺省 `http://lan-linux:5080/api/harness_call`(独立 org,零 env 注入需求);认证 `OTEL_EXPORTER_OTLP_HEADERS`(Basic b64)。hook span 带 `ok` / `err` / `ms` 属性——错误分析:openobserve 按 `service_name = 'harness-call' AND ok = '0'` 过滤(注意流名 `default`,µs 时间窗)。statusline.render 每会话 10 分钟一发(降采样防淹)。
 
 ## LSP(六)
 

@@ -17,6 +17,6 @@ files(文件交付)/ streams(留痕消息)/ pipes(实时字节转发)/ ports(端
 uv tool install git+https://github.com/raystyle/agent-primitives.git
 ```
 
-装出 files/streams/ctxs/ports/pipes 五个命令(ctxs 的 skill 在 context 插件)。后端依赖:files/streams 需要 s5 服务,pipes/ports 需要 tailcat 服务;缺位时命令输出结构化错误并给出修复提示。
+装出 files/streams/ports/pipes 四个命令(ctxs 已退役,历史检索走遥测——dev 插件 tlm skill)。后端依赖:files/streams 需要 s5 服务,pipes/ports 需要 tailcat 服务;缺位时命令输出结构化错误并给出修复提示。
 
 skill 是 CLI 的使用指南;命令行的权威文档在 [agent-primitives](https://github.com/raystyle/agent-primitives)(`--llms` 输出)。CLI 行为变更先改 agent-primitives,再同步本仓 skill。

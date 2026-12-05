@@ -1,6 +1,6 @@
 ---
 name: search-fetch
-description: Web search and fetch with the servo-fetch browser engine — Bing search (JS ETL link extraction) then page content as Markdown/JSON/screenshot. CLI and MCP tool forms both covered. Use when the user says 网页搜索、bing 一下、搜一下网页、抓取网页、抓取这个链接、fetch this URL、search the web, or when plain HTTP fetch returns empty/incomplete SPA content and JS rendering is needed. Do not use for GitHub research (gh-research skill uses gh-mcp) or conversation history (ctxs).
+description: Web search and fetch with the servo-fetch browser engine — Bing search (JS ETL link extraction) then page content as Markdown/JSON/screenshot. CLI and MCP tool forms both covered. Use when the user says 网页搜索、bing 一下、搜一下网页、抓取网页、抓取这个链接、fetch this URL、search the web, or when plain HTTP fetch returns empty/incomplete SPA content and JS rendering is needed. Do not use for GitHub research (gh-research skill uses gh-mcp) or conversation history (telemetry queries, dev tlm skill).
 ---
 
 # search-fetch — 网页搜索与抓取
@@ -85,6 +85,6 @@ servo-fetch "https://www.bing.com/search?q=<词>&count=20" --settle 3000 --js "<
 ## 边界
 
 - GitHub 仓/代码检索 → gh-research skill(gh-mcp)
-- 对话历史 → ctxs;实时屏 → hc read
+- 对话历史 → 遥测查询(dev 插件 tlm skill,OpenObserve);实时屏 → hc read
 - CAPTCHA 站不支持(上游明示);PDF URL 按 Content-Type 自动直提
 - 上游:[konippi/servo-fetch](https://github.com/konippi/servo-fetch)(本机 `D:\agent-runtime\cargo-home\bin`)

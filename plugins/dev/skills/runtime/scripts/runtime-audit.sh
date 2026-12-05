@@ -48,12 +48,12 @@ add_cfg() {
 
 echo "==> 机器面: $OS / $PKGM / rc=$RC (fix=$FIX)"
 
-# ── 1. 运行时矩阵(node/npm/pnpm/bun/go/rust/uv/python/五原语)──
+# ── 1. 运行时矩阵(node/npm/pnpm/bun/go/rust/uv/python/四原语)──
 echo "==> 1. 运行时矩阵"
 for c in node npm pnpm bun go cargo rustc uv python3 git jq rg; do
     have "$c" && ok "$c $($c --version 2>/dev/null | head -1)" || bad "$c 缺"
 done
-for c in ctxs files streams ports pipes; do
+for c in files streams ports pipes; do
     have "$c" && ok "$c" || bad "$c 缺(uv tool install git+…/agent-primitives)"
 done
 have servo-fetch && ok "servo-fetch" || bad "servo-fetch 缺(install.sh 或 cargo install --git)"

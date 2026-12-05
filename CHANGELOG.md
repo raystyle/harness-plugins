@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.9** — runtimes.json 探测清单去 ctxs
+
 - **0.4.8** — CC 原生遥测配置内置:plugin.json env 预设(开关+三内容闸+endpoint 环境变量覆盖形);全生命周期遥测零手工配置
 
 - **0.4.7** — version 单源化:marketplace 条目删 version(官方形),release 四面退三面,plugin_parity 门简化(描述单对账)
@@ -98,6 +100,8 @@
 
 ## context
 
+- **0.4.17** — ctxs 残留引用清理(search-fetch 边界/降级道改遥测指路)
+
 - **0.4.16** — brain-md 触发语补复盘/沉淀/总结经验(eval 二轮自评缺口);decisions/ 条目补四节结构明文
 
 - **0.4.15** — brain-md skill 补 evals.json(4 用例:写入纪律/搜索三层/决策三分归宿/md-guard 指路)——子 agent eval 试点抓到的缺口,26/26 全齐
@@ -150,6 +154,8 @@
 
 ## herdr
 
+- **0.3.3** — herdr-chat 五原语改四原语,ctxs 退役注记(历史检索走遥测)
+
 - **0.3.2** — herdr-ops 布局层级 ASCII 框线换缩进列表
 
 - **0.3.1** — herdr-ops 布局层级 ASCII 框线图换缩进列表
@@ -177,6 +183,8 @@
 - **0.2.0** — herdr-core / herdr-app 官方 SKILL 收录 + views-dev
 
 ## share
+
+- **0.1.8** — README ctxs 退役同步
 
 - **0.1.7** — 四 skill 补 evals
 
@@ -223,6 +231,8 @@
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
 
 ## dev
+
+- **0.10.3** — runtime-audit 四原语同步
 
 - **0.10.2** — tlm bug/性能瓶颈分析技巧面(hook 错误率聚合/错误签名时序/p99 分位/burn rate)+evals 双补
 

@@ -133,7 +133,7 @@ servo-fetch crawl "<起点>" --limit 50 --max-depth 3 \
 | news.ycombinator.com | 正文正常 | — | 基线对照站 |
 | bing.com 搜索 | b_algo 提取正常 | — | 基线对照站 |
 | webbtelescope.org/images | 默认视口 0 字节 | 懒加载(IntersectionObserver) | 姿势 2 大视口,实测 15k 字节 |
-| zhihu.com | 挑战壳页(标语 1 行) | zse-ck 反爬挑战 JS | **JS 无解**;降级:换 mcp2cli 挂 search mcp / `ctxs` 已有记录 |
+| zhihu.com | 挑战壳页(标语 1 行) | zse-ck 反爬挑战 JS | **JS 无解**;降级:换 mcp2cli 挂 search mcp / 换搜索引擎入口 |
 | openai.com | title「请稍候…」len=0 | Cloudflare 判流(servo 引擎指纹) | **JS 无解**;降级:同上,或 gh-mcp 搜缓存镜像 |
 | 挑战页总判别 | 上述两症状 | 引擎被点名 | 不烧 settle 重试——直接走降级道并写明 |
 
@@ -153,4 +153,4 @@ servo-fetch crawl "<起点>" --limit 50 --max-depth 3 \
 
 冲突预警:CLI `--js` 与 `--format` 互斥(Clap 层);MCP 无此冲突(execute_js 独立工具)。
 
-JS 无解的降级道(给 agent 的明示):skill 正文的降级链是第一道;仍不行→ search-fetch skill 边界节指的替代(gh-research 查同名文档镜像 / ctxs 查本地记录)。**降级使用时产出必须写明正道与原因**(仓纪律:自己的工具自己走)。
+JS 无解的降级道(给 agent 的明示):skill 正文的降级链是第一道;仍不行→ search-fetch skill 边界节指的替代(gh-research 查同名文档镜像 / 换搜索引擎入口)。**降级使用时产出必须写明正道与原因**(仓纪律:自己的工具自己走)。
