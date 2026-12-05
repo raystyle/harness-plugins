@@ -2,6 +2,10 @@
 
 私有 Claude Code 插件市场仓 + Rust CLI monorepo。五插件(share/context/herdr/config/dev)经 marketplace 分发;核心是 Rust 单二进制 harness-call(statusline + 四 hook + evo 工具)。上游:agent-primitives(原语 CLI)、gh-mcp 与 openobserve(远程 MCP)。
 
+## 概念↔工具速查(流程语义的承载面;全表见 vault harness-plugins/research/tools-mcp-audit.md)
+
+边界=flow-guard(md-guard 管 md 覆盖)· 锚/污点=graph(health/deps)· 覆盖/门=lint+hook · 目标/闭环/收敛=flow · 产物=vault(brain-md)/测试/git · 回喂=四 hint hook+spec verify · 传播=STALE · 参照=gh-mcp+search-fetch(MCP 四 server:gh-mcp/openobserve/servo-fetch/brain-md)
+
 ## 体系资产分工(改前先看,判据:什么放哪)
 
 | 资产 | 职责 | 本仓内容 |
