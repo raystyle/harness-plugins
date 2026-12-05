@@ -14,7 +14,8 @@ paths:
 - **写必有流程**:`harness-call flow start` 开轮再动笔——写走 adr 流程(research→pitfalls→implement→decision),改走 refine,规则补全走 spec;流程未开轮就写 = 裸写,flow 状态可查(裸写零豁免)
 - **流程必有文件边界**:flow 节点声明 write glob(evo.json 对象形 `{"deps":[], "write":["..."]}`),流程运行中 flow-guard hook 对边界外 Edit/Write deny;全项目级流程(gov 治理/ship 封版)write=`**` 一个文件不漏,需求级流程(adr/refine/spec)按改动面收窄;数组形节点 = 无边界模式(兼容存量,新声明一律对象形)
 - **意图对流程**:不同意图走不同流程,不许错道——新功能=adr、存量改进=refine、规则补全=spec、消融治理=gov、封版=ship、遥测分析=tlm、合规单查=lint、环境运维=runtime;意图模糊先问清再开轮,错道流程产出不被验收(如新功能走 refine = 绕过先例研究)
-- **流程六概念唯一含义**:边界=flow 节点 write glob(可写域);锚=graph 事实源(派生物必须回看,vault 引用叫链接不叫锚);覆盖=文件集 ⊆ 声明集(md 白名单/规则 paths);目标=flow 节点(带 deps 待完成单元);门=lint/hook/ship 的程序判定(非 agent 自评);产物=流程输出(flow 状态/vault 笔记/测试结果)。同词两义时以上表为准
+- **流程六概念唯一含义**:边界=flow 节点 write glob(可写域);锚=graph 事实源(派生物必须回看,vault 引用叫链接不叫锚);覆盖=文件集 ⊆ 声明集(md 白名单/规则 paths);目标=flow 节点(带 deps 待完成单元);门=lint/hook/ship 的程序判定(非 agent 自评;同步门=lint/hook 编辑提交时点,异步门=ship/tlm 发布运行时点);产物=流程输出,须有归宿(flow 状态/vault/测试/git,无归宿=流程债务)。同词两义时以上表为准
+- **流程五动态概念**:收敛=全节点过门即收轮(loop 终止条件);回喂=验证结果改进下轮输入(规则学习,纪律链尾回链首);传播=事实源变→派生物链动(STALE 驱动回看);污点=改动影响面(`graph deps <路径>` 反查,改前必查);闭环=deps 传递闭包定可跑集。loop(时间维)×graph(结构维)正交:一轮回=graph 一次遍历,静态六+动态五合成完整流程语义
 - **命名按类分风格**:流程 skill = 单词动作(adr/spec/refine/gov/ship/lint/tlm/runtime,禁止复合);工具 skill = kebab-case(brain-md/search-fetch/gh-research,域缩写判例保留:ctxs/mcp2cli);产品域 skill = `<产品>-<名>`(herdr-*/officecli);改名破坏触发习惯与 marketplace 连续性,仅违例归正不批量改名
 - **读必有流程**:读仓先看规则(paths 域已指路)+ 意图轨迹(`harness-call trace` 查这仓改过什么);读知识先 vault 搜索三层(search→tags→list);读业界先 gh-research;零流程盲读 = 重复研究或踩已知坑
 - **新写必有参照**:凡新建文件/新起实现,先找业界参照(gh-mcp 先例研究 / 仓内同形文件)——零参照自创须在决策笔记记原因;参照优先级:仓内标准形 > 业界先例 > 自创
