@@ -19,7 +19,17 @@
     {
       "id": 4,
       "prompt": "验证遥测已经发上去了",
-      "expected_output": "tlm 查询道:_search?type=traces 直查(curl 带认证),SELECT service_name/operation_name/duration FROM default 窗口 1h;harness-call 的 span(service_name=harness-call-*)可查到。注意:查询窗口单位微秒;ingest 拒收过期时间戳(retention)"
+      "expected_output": "tlm 查询道:_search?type=traces 直查(curl 带认证),SELECT service_name/operation_name/duration FROM default 窗口 1h;harness-call 的 span(service_name=harness-call)可查到。注意:查询窗口单位微秒;ingest 拒收过期时间戳(retention)"
+    },
+    {
+      "id": 5,
+      "prompt": "哪个 hook 老出错?哪里性能瓶颈?",
+      "expected_output": "bug 面:hook_execution 按 hook_name×status 聚合看错误率(不看裸计数);错误签名按小时桶计数突刺对照 git log 定位引入时点;性能面:p50/p95/p99 分位(均值骗人瓶颈在 p99),按 operation p99 排序=优化目标清单,burn rate 判恶化,峰期慢=容量/常态慢=代码"
+    },
+    {
+      "id": 6,
+      "prompt": "服务感觉有点慢,该优化哪里",
+      "expected_output": "判例纪律:分析结论必须带数据指纹(具体 p99 数值/错误率/时间窗),不写'感觉有点慢';优化目标=按 operation 聚合的 p99 排序第一名先打;修复验证=同形查询对比修复前后曲线"
     }
   ]
 }

@@ -193,6 +193,10 @@ mod tests {
     // 端点解析:env 优先(HC_OTEL_ENDPOINT > OTEL_EXPORTER_OTLP_ENDPOINT),缺省兜底 harness_call org
     #[test]
     fn endpoint_resolution() {
+        let saved_hc = std::env::var("HC_OTEL_ENDPOINT").ok();
+        let saved_otel = std::env::var("OTEL_EXPORTER_OTLP_ENDPOINT").ok();
+        std::env::remove_var("HC_OTEL_ENDPOINT");
+        std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
         assert_eq!(super::endpoint(), "http://lan-linux:5080/api/harness_call");
         std::env::set_var("HC_OTEL_ENDPOINT", "http://a:1/api/x");
         assert_eq!(super::endpoint(), "http://a:1/api/x");
@@ -200,7 +204,11 @@ mod tests {
         assert_eq!(super::endpoint(), "http://a:1/api/x"); // HC 专属名优先
         std::env::remove_var("HC_OTEL_ENDPOINT");
         assert_eq!(super::endpoint(), "http://b:2/api/y");
-        std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
-        assert_eq!(super::endpoint(), "http://lan-linux:5080/api/harness_call");
+        for (k, v) in [("HC_OTEL_ENDPOINT", saved_hc), ("OTEL_EXPORTER_OTLP_ENDPOINT", saved_otel)] {
+            match v {
+                Some(val) => std::env::set_var(k, val),
+                None => std::env::remove_var(k),
+            }
+        }
     }
 }

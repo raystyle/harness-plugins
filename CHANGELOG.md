@@ -224,6 +224,10 @@
 
 ## dev
 
+- **0.10.2** — tlm bug/性能瓶颈分析技巧面(hook 错误率聚合/错误签名时序/p99 分位/burn rate)+evals 双补
+
+- **0.10.1** — audit/ship SKILL 执行器分派表
+
 - **0.10.0** — audit evals #1 六面→七面修正(混沌面入 eval;批量 eval 实测发现)
 
 - **0.9.9** — tlm 重定位:OpenObserve 开发接入指南(SDK 选型/配置/接入/分析);触发语扩'遥测怎么接/SDK 配置'向;三信号分形节

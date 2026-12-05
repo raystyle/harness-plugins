@@ -1,6 +1,6 @@
 ---
 name: tlm
-description: OpenObserve integration guide — pick the right OTel SDK per language, configure OTLP export (endpoint/headers/env), ship logs/metrics/traces into OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes; also serves self-reflection telemetry (loop AB / RSI quantification via mcp2cli). Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、遥测怎么接、SDK 配置、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule drafting (spec skill).
+description: OpenObserve integration guide — pick the right OTel SDK per language, configure OTLP export (endpoint/headers/env), ship logs/metrics/traces into OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes (bug triage via error-rate aggregation + performance bottleneck analysis via percentile tails); also serves self-reflection telemetry (loop AB / RSI quantification via mcp2cli). Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、遥测怎么接、SDK 配置、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule drafting (spec skill).
 ---
 
 # tlm — OpenObserve 开发接入指南(遥测 SDK 开发、配置、接入、分析)
@@ -58,6 +58,26 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 | 错误热点 | logs 按错误分类时序聚合,对比发版前后 | 高频错误的根因排查入口 |
 | 性能回退 | 基准操作 span 耗时随发版时间的分布 | 回退引入的版本定位 |
 | 用户行为 | 关键事件计数与漏斗 | 功能使用面证据(砍/留决策) |
+
+### bug 与性能瓶颈分析(官方遥测的分析技巧面)
+
+bug 与瓶颈分析不另起炉灶,就是上面四形的组合拳,官方 CC 遥测字段直连:
+
+**bug 面**(错误信号三源交叉):
+
+- `hook_execution` 事件按 `hook_name` + `status`(success/error)聚合——hook 名×错误率定位坏 hook;单独看 error 数无意义,要看**错误率**(错误/总执行,慢流量占比天然大)
+- MCP 面错误:`tool_call` 事件带 `server`/`tool`/`duration` 字段,按 server 分组看失败与超时——`status != success` 的事件按 `server` 聚合即 MCP 故障面
+- 错误堆栈时序:同一 `error` 签名(错误消息/错误码)按小时桶计数,**突刺 = 新引入 bug 的引入时点**(对照 git log 同时间点的提交定位嫌疑 commit)
+- 污点定位:`graph deps <出错文件>` 反查影响面——遥测告诉你"哪里错",graph 告诉你"错在哪条链上"
+
+**性能瓶颈面**(耗时分布,不看均值看尾部):
+
+- p50/p95/p99 分位:histogram(duration) 或 SQL `approx_percentile_cont`;**均值会骗人**(长尾被平均掉),瓶颈在 p99
+- 按 operation 聚合的 p99 排序 = 优化目标清单——第一名先打,不是全列都打
+- **burn rate 形**((1−SLI)/(1−SLO) 比值,多窗口 1h&5m)判定性能回退是否正在恶化——裸计数比较会误报(流量涨 = 计数涨,不是变慢了)
+- 资源关联:慢 operation 的时间窗与 QPS/资源占用时序叠看——**流量峰期才慢 = 容量问题;常态慢 = 代码问题**,修法完全不同
+
+**判例纪律**:分析结论必须带数据指纹(具体 p99 数值/错误率/时间窗),不写"感觉有点慢";修复验证 = 同形查询对比修复前后曲线,不是只跑一次本地测试。
 
 ## 3. 改进(分析结果进开发流程)
 
