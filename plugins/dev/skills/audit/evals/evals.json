@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "我们这套测试覆盖全吗?测得够不够?",
-      "expected_output": "audit skill:六覆盖面流程(scope→instrument→classify→gaps→report);代码/输入输出/需求/正负/错误枚举/未知分类,缺面即缺;产出缺口修复清单落 vault audit/"
+      "expected_output": "audit skill:七覆盖面流程(scope→instrument→classify→gaps→chaos→report);代码/输入输出/需求/正负/错误枚举/未知分类/混沌故障注入,缺面即缺;产出缺口修复清单落 vault audit/"
     },
     {
       "id": 2,

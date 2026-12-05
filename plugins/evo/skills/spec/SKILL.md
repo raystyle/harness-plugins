@@ -38,6 +38,8 @@ fd -e rs -e ts -e py -e mjs -e sh . src/ crates/            # 全源文件(入�
 
 ## 3. 补全(渐进 skill 格式)
 
+**先例对照先行**:起草前 gh-mcp 检索同域规则纪律(search_code 搜 `.claude/rules` paths 形 + search_issues 踩坑线)——先例有的抄(注明 repo),没有的才自创;规则改进 = 搜先例演化,不凭记忆重写。
+
 上下文预算决定格式——**薄正文,细节外移**:
 
 ```markdown
