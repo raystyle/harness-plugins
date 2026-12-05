@@ -57,6 +57,11 @@ mod tests {
 
     #[test]
     fn venv_detection() {
+        // 测试目录无 hints.json(真源在 plugins/config/)——注入仓内配置路径
+        std::env::set_var(
+            "CLAUDE_PLUGIN_ROOT",
+            concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins/config"),
+        );
         assert!(wants_venv("python script.py"));
         assert!(wants_venv("pip install foo"));
         assert!(wants_venv("cd x && pytest -q"));

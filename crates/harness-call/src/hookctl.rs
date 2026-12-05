@@ -8,6 +8,7 @@
 use crate::runlog;
 use serde_json::{json, Value};
 use std::io::Read;
+use std::path::PathBuf;
 use std::time::Instant;
 
 pub fn run(name: &str) -> i32 {
@@ -211,7 +212,7 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
     } else if has_word(cmd, &py) && !has_word(cmd, &alt) {
         Some(uv_hint)
     } else {
-        None
+        skill_hint(&cfg, cmd)
     };
     let Some(c) = ctx else {
         return Ok((None, None));
@@ -222,6 +223,30 @@ fn python_uv_hint(v: &Value) -> Result<(Option<String>, Option<String>), String>
             "additionalContext": c
         }
     }).to_string() + "\n"), None))
+}
+
+// ── skill_hints:任意 skill 的被动触发提示(Bash 命令词面命中即提示)──
+// 配置形(hints.json "skill_hints"):{"<场景名>":{"commands":["gitleaks"],
+//   "hint":"…(指向 skill)"},"another":{"commands":[…],"hint":"…"}}
+// 判定:命令含词面(词边界)且不含 skip 词;命中即 additionalContext 提示,不阻断。
+fn skill_hint(cfg: &Value, cmd: &str) -> Option<String> {
+    let rules = cfg.get("skill_hints")?.as_object()?;
+    for (_, rule) in rules {
+        let Some(cmds) = rule.get("commands").and_then(|c| c.as_array()) else { continue };
+        let words: Vec<&str> = cmds.iter().filter_map(|x| x.as_str()).collect();
+        let skip: Vec<&str> = rule
+            .get("skip")
+            .and_then(|s| s.as_array())
+            .map(|a| a.iter().filter_map(|x| x.as_str()).collect())
+            .unwrap_or_default();
+        if has_word(cmd, &words) && !has_word(cmd, &skip) {
+            let hint = rule.get("hint").and_then(|h| h.as_str()).unwrap_or("");
+            if !hint.is_empty() {
+                return Some(hint.to_string());
+            }
+        }
+    }
+    None
 }
 
 // ── comment-hint:PostToolUse(Edit|Write|MultiEdit)注释纪律轻提示 ──
@@ -728,35 +753,53 @@ fn load_runtimes() -> Vec<(String, Vec<(String, String)>)> {
 // hint 规则配置载入(runtimes.json 同道:插件包 hints.json,部署位
 // ~/.config/harness-plugins/hints.json 覆盖,用户自持)。缺省回退内置默认。
 // 词表与文案配置化;判定逻辑(词边界/路径检测)留引擎。
+// hint 配置体系(分层合并,零 Rust 内嵌副本):
+//   底层 = 插件自带 ${CLAUDE_PLUGIN_ROOT}/hints.json(hook 进程自带该 env;
+//           退化查找:二进制同仓仓内 hints.json——开发态)
+//   顶层 = 用户自持 ~/.config/harness-plugins/hints.json(插件升级不冲掉)
+// 深合并:对象递归合并,标量/数组整体覆盖——用户文件只写增量条目即可,
+// 不必复制全量。两层皆缺 = 空配置,hook 静默 no-op(fail-open)。
+// 规则条目由遥测审计定期改进(tlm skill:零激活 skill × 高频命令面对照)。
 fn hints_cfg() -> Value {
-    let deploy_root = crate::util::home().join(".config/harness-plugins");
-    let paths = [
-        deploy_root.join("hints.json"),
-        std::path::PathBuf::from("hints.json"),
-    ];
-    for p in paths {
+    let mut base = Value::Null;
+    let plugin_root = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
+    let candidates: Vec<PathBuf> = match &plugin_root {
+        Some(r) => vec![PathBuf::from(r).join("hints.json")],
+        None => vec![PathBuf::from("hints.json")],
+    };
+    for p in candidates {
         if let Some(j) = crate::util::read_json(&p) {
-            return j;
+            base = j;
+            break;
         }
     }
-    default_hints()
+    // 测试隔离:HC_TEST_ISOLATE=1 时跳过用户层(断言不被本机配置干扰)
+    if std::env::var("HC_TEST_ISOLATE").as_deref() != Ok("1") {
+        let user = crate::util::home().join(".config/harness-plugins/hints.json");
+        if let Some(u) = crate::util::read_json(&user) {
+            base = deep_merge(base, u);
+        }
+    }
+    base
 }
 
-fn default_hints() -> Value {
-    serde_json::json!({
-        "uv": {
-            "py_commands": ["python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8", "pylint"],
-            "alt_commands": ["uv", "conda", "pipx", "poetry"],
-            "hint": "python/pip ran without uv. Prefer uv (uv-tool skill, dev plugin): single-file scripts use `uv run <script.py>` with inline PEP 723 metadata (`uv init --script` / `uv add --script <file> <pkgs>`); uv manages the environment automatically. Multi-file projects: `uv run` inside the project. Ephemeral dep: `uv run --with <pkg>`. Library pairings and pitfalls: read the uv-tool skill."
-        },
-        "shell": {
-            "legacy": "powershell",
-            "hint": "The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell`."
-        },
-        "ps_cmdlets": ["Get-ChildItem", "Get-Content", "Set-Content", "ForEach-Object", "Where-Object", "Select-Object", "Remove-Item", "New-Item", "Test-Path", "Copy-Item", "Move-Item", "Out-File", "Write-Host", "Write-Output", "Start-Process", "Invoke-WebRequest", "Import-Module"],
-        "comment_noise_words": ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"]
-    })
+// 深合并:user 键覆盖 base 同键;双方皆对象则递归;其余类型整体替换。
+fn deep_merge(base: Value, user: Value) -> Value {
+    match (base, user) {
+        (Value::Object(mut b), Value::Object(u)) => {
+            for (k, v) in u {
+                let merged = match b.remove(&k) {
+                    Some(bv) => deep_merge(bv, v),
+                    None => v,
+                };
+                b.insert(k, merged);
+            }
+            Value::Object(b)
+        }
+        (_, u) => u,
+    }
 }
+
 
 fn cfg_strs(v: &Value, key: &str) -> Vec<String> {
     v.get(key)
@@ -877,7 +920,16 @@ mod tests {
     use super::{comment_hint, md_guard, python_uv_hint};
     use serde_json::json;
 
+    // 测试目录无 hints.json(真源在 plugins/config/)——注入仓内配置路径
+    fn test_cfg() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugins/config");
+        std::env::set_var("CLAUDE_PLUGIN_ROOT", root);
+        // 用户层测试隔离:防本机 ~/.config 真实配置干扰断言
+        std::env::set_var("HC_TEST_ISOLATE", "1");
+    }
+
     fn hint(cmd: &str) -> Option<String> {
+        test_cfg();
         let v = json!({"tool_name": "Bash", "tool_input": {"command": cmd}});
         python_uv_hint(&v).ok().and_then(|(o, _)| o)
     }

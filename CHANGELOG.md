@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.5.3** — hint 配置体系框架:分层深合并(插件层+用户层),Rust 内嵌副本删除;skill_hints 被动触发面(6 初始规则,遥测审计定期改进)
+
 - **0.5.2** — overcast gov 役三修:markdown_links 目录形兜底/term_rules banned 别名/version_documented evo.json manifest 形
 
 - **0.5.1** — CLI 帮助面:help/--help/-h + version/-V + 未知命令 exit 2 带提示;hook 名单提示

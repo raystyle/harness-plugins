@@ -1,5 +1,5 @@
 {
-  "$comment": "hint 规则(harness-call tool-hint-post/tool-hint-fail/comment-hint)。词表与提示文案配置化:插件自带本份,部署位 ~/.config/harness-plugins/hints.json 覆盖(用户自持,插件升级不冲掉);判定逻辑(词边界/路径检测)在引擎不在配置。",
+  "$comment": "hint 规则(harness-call tool-hint-post/tool-hint-fail/comment-hint)。词表与提示文案配置化:插件自带本份,部署位 ~/.config/harness-plugins/hints.json 覆盖(用户自持,插件升级不冲掉);判定逻辑(词边界/路径检测)在引擎不在配置。skill_hints 是 skill 被动触发面:agent 用了某命令但没用正道 skill 时提示指路——规则条目由遥测审计定期改进(tlm skill 查 skill_activated 零激活 + 高频命令面对照,缺口补此处)。",
   "uv": {
     "py_commands": ["python", "python3", "pip", "pip3", "pytest", "mypy", "black", "ruff", "flake8", "pylint"],
     "alt_commands": ["uv", "conda", "pipx", "poetry"],
@@ -7,8 +7,40 @@
   },
   "shell": {
     "legacy": "powershell",
-    "hint": "The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UseWindowsPowerShell`."
+    "hint": "The Bash command used `powershell` (Windows PowerShell 5.1). Prefer `pwsh` (PowerShell 7+) going forward: side-by-side by design, keeps per-user sources when elevated, modern syntax. Add `-NoProfile` for scripts. Keep `powershell` only for 5.1-only system modules; inside PS7 use `Import-Module -UsePowerShell`."
   },
   "ps_cmdlets": ["Get-ChildItem", "Get-Content", "Set-Content", "ForEach-Object", "Where-Object", "Select-Object", "Remove-Item", "New-Item", "Test-Path", "Copy-Item", "Move-Item", "Out-File", "Write-Host", "Write-Output", "Start-Process", "Invoke-WebRequest", "Import-Module"],
-  "comment_noise_words": ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"]
+  "comment_noise_words": ["回看", "迁自", "迁移自", "更名自", "退役", "旧位", "formerly", "migrated from", "renamed from"],
+  "skill_hints": {
+    "gitleaks-history": {
+      "commands": ["gitleaks"],
+      "skip": ["git ."],
+      "hint": "gitleaks 直扫当前树;密钥红线要求全 git 历史扫(dev 插件 ship skill):`gitleaks git .`——历史泄漏停发交用户裁定"
+    },
+    "gh-raw-search": {
+      "commands": ["gh search", "gh api /search"],
+      "skip": ["gh pr create", "gh api /repos"],
+      "hint": "裸 gh 检索;先例研究走 gh-research skill(gh-mcp:search_code/search_issues/graph_build,只读结构化)"
+    },
+    "openobserve-rest-raw": {
+      "commands": ["_search?type=", "/api/cc_telemetry/_search", "/api/harness_call/_search"],
+      "skip": [],
+      "hint": "OpenObserve 裸 REST 查询;优先 openobserve-mcp(StreamList/StreamSchema/SearchSQL,org 会话物化需重启),查询纪律见 tlm skill(µs 窗/流名 default)"
+    },
+    "plugin-validate-single": {
+      "commands": ["claude plugin validate plugins/"],
+      "skip": ["validate-plugins.sh"],
+      "hint": "单插件 validate;本仓聚合门是 `bash .github/scripts/validate-plugins.sh`(8 插件 + marketplace/frontmatter/mcp.json 全查)"
+    },
+    "curl-arxiv": {
+      "commands": ["arxiv.org"],
+      "skip": ["servo-fetch"],
+      "hint": "curl 直抓 arxiv;网页/论文面走 servo-fetch(search-fetch skill,MCP fetch 带 Readability 正文提取)"
+    },
+    "manual-test-run": {
+      "commands": ["cargo test"],
+      "skip": ["cargo test --release", "harness-call lint"],
+      "hint": "cargo test 单跑;本仓纪律是 lint 五面 + cargo test 连跑(改后闭环),一条命令各跑一遍"
+    }
+  }
 }

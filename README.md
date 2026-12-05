@@ -45,7 +45,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [share](plugins/share/README.md) | 0.1.8 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.4.17 | 先例研究 gh-research + 网页检索 search-fetch + 第二大脑 brain-md + 三远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.4.0 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.5.2 | dev-fix hook + statusline(harness-call)+ runtime-detect + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
+| [config](plugins/config/README.md) | 0.5.3 | dev-fix hook + statusline(harness-call)+ runtime-detect + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.3.1 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.10.4 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.1 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
