@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.8** — CC 原生遥测配置内置:plugin.json env 预设(开关+三内容闸+endpoint 环境变量覆盖形);全生命周期遥测零手工配置
+
 - **0.4.7** — version 单源化:marketplace 条目删 version(官方形),release 四面退三面,plugin_parity 门简化(描述单对账)
 
 - **0.4.6** — flow 收轮门程序验:全绿收轮前自动跑 lint,门红拒收轮(agent 报完成不算)
