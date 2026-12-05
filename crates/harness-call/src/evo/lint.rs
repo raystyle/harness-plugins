@@ -166,16 +166,35 @@ fn version_documented(rel: &Value, out: &mut Vec<String>) {
         .iter()
         .filter_map(|d| std::fs::read_to_string(d).ok().map(|b| (d.to_string(), b)))
         .collect();
-    // 扫 plugins/*/.claude-plugin/plugin.json
-    if let Ok(es) = walk_plugins() {
-        for (name, mf) in es {
-            let Some(m) = crate::util::read_json(&mf) else { continue };
-            let ver = m.get("version").and_then(|v| v.as_str()).unwrap_or("");
-            for (d, body) in &bodies {
-                let needle = format!("**{ver}**");
-                if !body.contains(&needle) && !body.contains(&format!("| {ver} |")) {
-                    out.push(format!("relations/version_documented: {name} v{ver} 未见于 {d}(补记或 bump 未同步)"));
-                }
+    // 扫 plugins/*/.claude-plugin/plugin.json;仓无 plugins/ 时改扫 evo.json
+    // manifest 键 {"<名>": "<ver>"}(非插件仓声明形,overcast gov 判例)
+    let versions: Vec<(String, String)> = match walk_plugins() {
+        Ok(es) => es
+            .into_iter()
+            .filter_map(|(name, mf)| {
+                let m = crate::util::read_json(&mf)?;
+                let ver = m.get("version").and_then(|v| v.as_str()).unwrap_or("");
+                Some((name, ver.to_string()))
+            })
+            .collect(),
+        Err(_) => crate::util::read_json(std::path::Path::new(".claude/evo.json"))
+            .and_then(|j| {
+                j.get("manifest").and_then(|m| m.as_object()).map(|o| {
+                    o.iter()
+                        .filter_map(|(k, v)| v.as_str().map(|s| (k.clone(), s.to_string())))
+                        .collect()
+                })
+            })
+            .unwrap_or_default(),
+    };
+    for (name, ver) in versions {
+        if ver.is_empty() {
+            continue;
+        }
+        for (d, body) in &bodies {
+            let needle = format!("**{ver}**");
+            if !body.contains(&needle) && !body.contains(&format!("| {ver} |")) {
+                out.push(format!("relations/version_documented: {name} v{ver} 未见于 {d}(补记或 bump 未同步)"));
             }
         }
     }
@@ -444,8 +463,17 @@ fn term_rules(rel: &Value, out: &mut Vec<String>) {
     for f in files {
         let Ok(body) = std::fs::read_to_string(&f) else { continue };
         for r in rules {
-            let pat = r.get("pattern").and_then(|p| p.as_str()).unwrap_or("");
-            let term = r.get("term").and_then(|t| t.as_str()).unwrap_or("");
+            // pattern 别名 "banned";term 别名 "correct"
+            let pat = r
+                .get("pattern")
+                .or_else(|| r.get("banned"))
+                .and_then(|p| p.as_str())
+                .unwrap_or("");
+            let term = r
+                .get("term")
+                .or_else(|| r.get("correct"))
+                .and_then(|t| t.as_str())
+                .unwrap_or("");
             let exc = r.get("exception").and_then(|e| e.as_str()).unwrap_or("");
             if pat.is_empty() {
                 continue;
@@ -548,6 +576,12 @@ fn collect_globs(pat: &str, out: &mut Vec<String>) {
         }
     } else if Path::new(pat).is_file() {
         out.push(pat.to_string());
+    } else {
+        // 兜底:目录形(docs/、根 .)按 md 面全收——`**/*.md` 变体与裸目录声明不再静默空
+        let p = Path::new(pat);
+        if p.is_dir() {
+            walk(p, out);
+        }
     }
 }
 

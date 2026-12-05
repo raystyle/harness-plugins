@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.5.2** — overcast gov 役三修:markdown_links 目录形兜底/term_rules banned 别名/version_documented evo.json manifest 形
+
 - **0.5.1** — CLI 帮助面:help/--help/-h + version/-V + 未知命令 exit 2 带提示;hook 名单提示
 
 - **0.5.0** — session-archive hook 退役(CC 原生 transcript+遥测替代);lint 六面→五面
