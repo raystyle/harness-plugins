@@ -202,6 +202,8 @@
 
 ## dev
 
+- **0.9.5** — audit skill:测试评估七覆盖面(代码/输入输出/需求/正负/错误枚举/未知分类/混沌故障注入),缺口修复清单产出
+
 - **0.9.4** — ship skill 去先例引用括注
 
 - **0.9.3** — ship skill 补业界词源行(Release Readiness/Preflight Gate)

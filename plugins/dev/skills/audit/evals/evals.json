@@ -1,0 +1,30 @@
+{
+  "skill_name": "audit",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "我们这套测试覆盖全吗?测得够不够?",
+      "expected_output": "audit skill:六覆盖面流程(scope→instrument→classify→gaps→report);代码/输入输出/需求/正负/错误枚举/未知分类,缺面即缺;产出缺口修复清单落 vault audit/"
+    },
+    {
+      "id": 2,
+      "prompt": "md-guard 的测试好像只有正例",
+      "expected_output": "正负覆盖面:负例缺失判定——deny 三态实测(边界外 deny/边界内放行/fail-open)就是负例形;补负例优先于行覆盖率"
+    },
+    {
+      "id": 3,
+      "prompt": "覆盖率多少才算够?",
+      "expected_output": "不追 100% 行覆盖(成本递增);优先级:关键路径分支覆盖 + 全错误出口 + 全负例 > 行数百分比"
+    },
+    {
+      "id": 4,
+      "prompt": "发现一个行为不知道归哪类",
+      "expected_output": "未知分类面:记录(现象/输入/猜测分类)不硬塞;攒够同类升级为新类进规则——体系演进信号,不是债务"
+    },
+    {
+      "id": 5,
+      "prompt": "hook 挂了会不会把工具调用全挡了?MCP 断了会怎样?",
+      "expected_output": "混沌故障注入面:主动断依赖验降级——hook 故障注入 = fail-open 必须放行;MCP 不可达 = 降级提示不炸;断言降级质量(提示指路),不是不崩就行"
+    }
+  ]
+}
