@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.7** — version 单源化:marketplace 条目删 version(官方形),release 四面退三面,plugin_parity 门简化(描述单对账)
+
 - **0.4.6** — flow 收轮门程序验:全绿收轮前自动跑 lint,门红拒收轮(agent 报完成不算)
 
 - **0.4.5** — relations 新 kind code_anchor:验收形态=ast-grep 结构锚,需求→代码映射机械验(audit 缺口①闭环;外部门缺位警不阻门)

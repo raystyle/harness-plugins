@@ -190,7 +190,8 @@ fn run_relations() -> Vec<String> {
     out
 }
 
-// marketplace 条目 ↔ plugin.json:版本与描述逐字一致(版本 bump 只改一边即红)
+// marketplace 条目 ↔ plugin.json:描述逐字一致(版本单源 plugin.json,
+// 官方形条目不带 version——description 手改漏同步即红)
 fn plugin_parity(rel: &Value, out: &mut Vec<String>) {
     let mp_path = rel.get("marketplace").and_then(|m| m.as_str()).unwrap_or(".claude-plugin/marketplace.json");
     let Some(mp) = crate::util::read_json(Path::new(mp_path)) else {
@@ -208,11 +209,6 @@ fn plugin_parity(rel: &Value, out: &mut Vec<String>) {
             out.push(format!("relations/plugin_parity: {name} 无 plugin.json({})", mf.display()));
             continue;
         };
-        let mv = p.get("version").and_then(|v| v.as_str()).unwrap_or("");
-        let pv = m.get("version").and_then(|v| v.as_str()).unwrap_or("");
-        if mv != pv {
-            out.push(format!("relations/plugin_parity: {name} marketplace={mv} != plugin.json={pv}"));
-        }
         let md = p.get("description").and_then(|d| d.as_str()).unwrap_or("");
         let pd = m.get("description").and_then(|d| d.as_str()).unwrap_or("");
         if md != pd {

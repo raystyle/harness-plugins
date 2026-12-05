@@ -6,7 +6,7 @@
 
 边界=flow-guard(md-guard 管 md 覆盖)· 锚/污点=graph(health/deps)· 覆盖/门=lint+hook · 目标/闭环/收敛=flow · 产物=vault(brain-md)/测试/git · 回喂=四 hint hook+spec verify · 传播=STALE · 参照=gh-mcp+search-fetch(MCP 四 server:gh-mcp/openobserve/servo-fetch/brain-md)
 
-**遥测双面**:生产运行 = tlm(OO 真实流量,SLO/慢路径)+ CC 原生遥测(OTLP metrics+logs,harness 面);开发过程 = telemetry.rs(命令/flow/hook span,service.name=harness-call)。graph 完善闭环:污点反查喂子 agent brief,code_anchor 结构锚验需求映射,STALE 驱动派生物回看。
+**遥测双面**:生产运行 = tlm(OpenObserve 真实流量,SLO/慢路径)+ Claude Code 原生遥测(OTLP metrics+logs,harness 面);开发过程 = telemetry.rs(命令/flow/hook span,service.name=harness-call)。graph 完善闭环:污点反查喂子 agent brief,code_anchor 结构锚验需求映射,STALE 驱动派生物回看。
 
 ## 体系资产分工(改前先看,判据:什么放哪)
 

@@ -1,13 +1,10 @@
-// release:插件版本 bump 四面同步(吸收 alirezarezvani/claude-skills
+// release:插件版本 bump 三面同步(吸收 alirezarezvani/claude-skills
 // bump_plugin_versions.py 范式:一次命令写齐所有声明面,lint 验收对齐)。
-// 自省轮产出:README/CHANGELOG/marketplace/plugin.json 各 24 次手工搬运
-// 是本仓最大重复劳动面。
 // 命令面:harness-call release <name> <new-version> [note]
-//   写:plugins/<name>/.claude-plugin/plugin.json(version)
-//      .claude-plugin/marketplace.json(该插件条目 version)
+//   写:plugins/<name>/.claude-plugin/plugin.json(version,唯一版本源)
 //      README.md(插件清单表版本单元格)
 //      CHANGELOG.md(<name> 节首插 - **<ver>** — note)
-//   不写:描述字段(语义变更手工改,版本机械改)。
+//   不写:marketplace(官方形:条目不带 version,免双源对账门)、描述字段。
 use serde_json::Value;
 use std::path::Path;
 
@@ -37,19 +34,8 @@ pub fn run(args: &[String]) -> i32 {
     write_json(&pj, &m);
     touched += 1;
 
-    // 2. marketplace.json(按 name 定位条目,保留其余字节)
-    let mp = Path::new(".claude-plugin/marketplace.json");
-    if let Some(mut mk) = crate::util::read_json(mp) {
-        if let Some(plugins) = mk.get_mut("plugins").and_then(|p| p.as_array_mut()) {
-            for pl in plugins.iter_mut() {
-                if pl.get("name").and_then(|n| n.as_str()) == Some(name.as_str()) {
-                    pl["version"] = Value::String(ver.clone());
-                    touched += 1;
-                }
-            }
-        }
-        write_json(mp, &mk);
-    }
+    // 2. marketplace.json:条目不带 version(官方形——版本单源 plugin.json,免双源对账)
+
 
     // 3. README.md 清单表单元格:| [name](plugins/name/README.md) | <ver> |
     let rd = Path::new("README.md");
