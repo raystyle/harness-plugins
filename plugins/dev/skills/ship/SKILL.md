@@ -22,7 +22,7 @@ harness-call flow start ship
 | 节点 | 命令 | 绿判 |
 |---|---|---|
 | tests | `cargo test --release` | exit 0 且 **N>0**(零测试全绿 = 失败) |
-| lint | `harness-call lint` | 六面全绿(relations:版本对齐/文档记载/MCP 归属/术语文风/alint) |
+| lint | `harness-call lint` | 五面全绿(relations:版本对齐/文档记载/MCP 归属/术语文风/alint) |
 | graph | `harness-call graph` | STALE=0(事实源与派生物全同步) |
 | validate | `bash .github/scripts/validate-plugins.sh` | 全插件 claude plugin validate 过 |
 | gitleaks | `gitleaks git .` | no leaks found(**全 git 历史扫**,不只当前树——.work/mitm 进过 hvperv-harness 历史的判例;缺位装:`/d/ohmyenv/gitleaks` 或 PATH) |
@@ -37,7 +37,7 @@ harness-call flow start ship
 | 节点 | 结果 | 证据 |
 |---|---|---|
 | tests | ✅ 19 pass | cargo test --release |
-| lint | ✅ 六面绿 | relations 9 门 + alint |
+| lint | ✅ 五面绿 | relations 9 门 + alint |
 | graph | ✅ STALE=0 | 4 边 ok |
 | validate | ✅ 6 插件 | claude plugin validate |
 | gitleaks | ✅ no leaks | 110 commits scanned |

@@ -16,7 +16,7 @@ description: Review existing project code against industry precedents. Surveys w
 
 ## 1. 存量盘点
 
-- **意图线**:`harness-call trace .claude/sessions/<id>.jsonl`(每文件为什么改)
+- **意图线**:`harness-call trace ~/.claude/projects/<项目slug>/<会话id>.jsonl`(每文件为什么改;CC 原生 transcript)
 - **事实线**:`git log --oneline --follow <热点文件>`(改了几轮、反复修补处 = 结构问题信号)
 - **结构面**:现有目录/模块/接口盘点,画出"现在是什么样"
 

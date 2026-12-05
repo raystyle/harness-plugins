@@ -15,7 +15,7 @@
 | `CLAUDE.md`(本文件) | 每会话必备事实 | 定位 / 分工 / 红线 / 闭环 |
 | `.claude/evo.json`(进 git) | evo 工具配置:依赖边表 + 关系规则 + alint 门(工具在 config 插件 harness-call;dev 插件专注遥测) | 六边 + 八类 relations + alint 声明 |
 | `.claude/memory/`(不进 git) | 跨会话判例与工作状态 | MEMORY.md 索引 + 判例文件 |
-| `.claude/sessions/`(实体不进 git) | 会话归档(SessionEnd hook 自动) | INDEX.md 索引进 git |
+| `~/.claude/projects/`(CC 原生,仓外) | 会话 transcript(CC 自持) | 历史与意图分析走遥测(cc_telemetry org,tlm skill 查询) |
 | `plugins/*/README.md` | 每插件自持文档(事实源是 plugin.json,README 是派生物) | 五份 |
 | `CHANGELOG.md` | 五插件版本史(升版必记) | 按插件分节 |
 | `.alint.yml` | alint 结构规则集(oss-baseline/agent-context/github-actions) | extends 三规则集 |
@@ -34,7 +34,7 @@
 
 ```text
 改前:harness-call graph deps <路径>   # 反查连带面
-改后:harness-call lint                # 六面把门(skills/sessions/memory/evo/relations/alint)
+改后:harness-call lint                # 五面把门(skills/memory/evo/relations/alint)
       harness-call graph              # STALE 边清零
       cargo test && bash .github/scripts/validate-plugins.sh
 ```

@@ -7,7 +7,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | share | 多机协作四域原语:文件交付 / 持久流消息 / 实时字节管道 / 端口映射 |
 | context | 先例研究(gh-research)+ 网页检索(search-fetch)+ 第二大脑(brain-md)+ gh-mcp/servo-fetch/brain-md MCP |
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
-| config | statusline 状态栏 + 四 hook + 六 LSP + harness-call 工具箱(lint/graph/trace/adr/release/遥测)|
+| config | statusline 状态栏 + 七 hook + 六 LSP + harness-call 工具箱(lint/graph/trace/release/flow/遥测)|
 | evo | 进化循环:adr(先例实现)→ spec(规则规范)→ refine(存量改进)+ gov(治理消融驱动)|
 | dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用) |
 
@@ -45,9 +45,9 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | [share](plugins/share/README.md) | 0.1.8 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.4.17 | 先例研究 gh-research + 网页检索 search-fetch + 第二大脑 brain-md + 三远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.3.3 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
-| [config](plugins/config/README.md) | 0.4.9 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
-| [evo](plugins/evo/README.md) | 0.3.0 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
-| [dev](plugins/dev/README.md) | 0.10.3 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
+| [config](plugins/config/README.md) | 0.5.0 | dev-fix hook + statusline(harness-call)+ runtime-detect + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
+| [evo](plugins/evo/README.md) | 0.3.1 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
+| [dev](plugins/dev/README.md) | 0.10.4 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
 | [office](plugins/office/README.md) | 0.1.1 | officecli 官方 SKILL 收录:docx/xlsx/pptx 三层操作(读→DOM→XML) | [README](plugins/office/README.md) |
 | [mcps](plugins/mcps/README.md) | 0.2.1 | MCP 注册中心:gh-mcp + openobserve-mcp 远程 + servo-fetch 本机 stdio + brain-md 远程(SKILL 分离,宿主插件) | [README](plugins/mcps/README.md) |
 
@@ -58,8 +58,8 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | skill(24)| share:files/streams/pipes/ports · context:gh-research/search-fetch/brain-md · herdr:herdr-core/herdr-app/herdr-dev/herdr-ops/herdr-chat · evo:adr/spec/refine/gov · dev:lint/ship/tlm/audit/mcp2cli/runtime/uv-tool · office:officecli |
 | MCP(2)| 0.1.1 |
 | LSP(6)| ty · typescript-language-server · rust-analyzer · gopls · PSES · rumdl(键名=LSP 本名) |
-| hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
-| 工具箱| harness-call:lint/graph/trace/adr/release + OTLP 遥测(HC_TELEMETRY 三态开关)|
+| hook(7)| bash-fix(PreToolUse Windows 前缀)· md-guard/comment-hint/tool-hint-post(PostToolUse)· tool-hint-fail(PostToolUseFailure)· flow-guard(Edit/Write 边界)· runtime-detect(SessionStart 探测+健康告警) |
+| 工具箱| harness-call:lint/graph/trace/release/flow + OTLP 遥测(HC_TELEMETRY 开关;缺省端点 /api/harness_call)|
 
 ## 环境前提
 

@@ -33,13 +33,13 @@ paths:
 - **新写必有参照**:凡新建文件/新起实现,先找业界参照(gh-mcp 先例研究 / 仓内同形文件)——零参照自创须在决策笔记记原因;参照优先级:仓内标准形 > 业界先例 > 自创
 - **参照必有规则**:参照不是抄形——选中的参照须转成可执行规则或声明(relations kind / hook / rule / 测试),抄回来但没门把守 = 参照流失;先例:md-guard 就是从 herdr-ccoe 三坑判例转成的 deny hook
 - **规则必有标准**:每条规则必须能判定合规——判定物是标准(测试断言/lint 违例输出/门槛数值/触发语),说不出"怎么算违反"的规则是愿望不是规则;标准写进规则正文或挂 relations 声明,不另养文档
-- **标准必须验证合规**:标准定了就要跑——规则生效当轮即造违例确认能红(判例纪律),合规态持续由 lint 六面/测试/ship 门回验;规则长期零触发 = 标准失真,回炉重写(spec verify 节)
+- **标准必须验证合规**:标准定了就要跑——规则生效当轮即造违例确认能红(判例纪律),合规态持续由 lint 五面/测试/ship 门回验;规则长期零触发 = 标准失真,回炉重写(spec verify 节)
 - **参照必有记录**:参照落 vault(brain-md research 笔记)或决策笔记"备选/参照"节——带可回溯的出处(repo/链接/commit),口说无凭;下次同域新写先查既有参照记录(搜索三层),不重复研究
 - **参照必有准入门槛**:参照不是搜到什么算什么——repo 参照须过门槛:星数与本域量级匹配(通用工具 ≥1k、领域工具 ≥100 或官方出品)、近半年有 push(活着)、issue 处理可见(修过 bug 非僵尸);Bing 结果按标题-查询相关性筛,弱相关不采;同类至少对照 2-3 个再选头部,单样本无对照不成参照;门槛不过 = 降级为线索继续搜,不硬凑
 - **检索过程合规**:research 节点过程可追——检索词、命中 repo 数、入选/淘汰名单与理由落 vault research 笔记(结构:门槛→命中→对照→选中);零记录的"找到就好"检索 = 下轮重做
-- **写完必有验证**:写完即验,不留"待验"——代码:红绿测试 + lint 六面 + graph STALE;skill:evals 用例对触发语;hook:实弹载荷三形(命中/放行/fail-open);文档:relations 门把守。验证结果进提交信息,不进事后补验
+- **写完必有验证**:写完即验,不留"待验"——代码:红绿测试 + lint 五面 + graph STALE;skill:evals 用例对触发语;hook:实弹载荷三形(命中/放行/fail-open);文档:relations 门把守。验证结果进提交信息,不进事后补验
 - **验证必有流程**:验证也是流程节点不是散动作——ship 五门(tests/lint/graph/validate/gitleaks)flow DAG 收口,门门有结果行;单门深挖走各自 skill,聚合裁定走 ship 报告卡;验证未过 flow 不许 done
-- **改 relations 引擎(lint.rs/relations.rs)后**:新门先造违例确认能红再绿;`harness-call lint` 六面 + `cargo test` 连跑
+- **改 relations 引擎(lint.rs/relations.rs)后**:新门先造违例确认能红再绿;`harness-call lint` 五面 + `cargo test` 连跑
 - **skill 变更走 harness-call release**:版本 bump 四面同步(plugin.json/marketplace/README/CHANGELOG)一条命令,不手工
 - **SKILL.md 正文 ≤90 行**:细节外移 references/(官方渐进三层);references/ 文件必须被正文引用(孤儿门把守)
 - **插件命令面变更**:src + setup 部署脚本 + README 三面同轮看(graph 边把门);命令摊平形(harness-call <cmd> 直达,无大命令前缀)

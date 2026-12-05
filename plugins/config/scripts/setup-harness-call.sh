@@ -8,7 +8,7 @@
 #      项目级记忆归档 + gitignore 会话实体
 # 二进制子命令面(摊平形):harness-call(渲染)/ hook <name>
 #   (bash-fix/md-guard/comment-hint/tool-hint-fail/tool-hint-post/
-#    runtime-detect/session-archive)/ trace / graph / lint / release / flow
+#    runtime-detect)/ trace / graph / lint / release / flow
 # 遥测端点独立 org:HC_OTEL_ENDPOINT > OTEL_EXPORTER_OTLP_ENDPOINT >
 #   缺省 /api/harness_call(有缺省兜底,env 无注入需求);
 #   HC_TELEMETRY=off 关闭,缺省开。
@@ -82,10 +82,8 @@ EOF
 chmod +x "$deploy_dir/harness-call-render.sh"
 
 # ── 4. settings 接线(仅 statusline;保留其余字段;幂等)──
-# SessionEnd(session-archive)不再写全局 settings:0.3.4 起由 plugin.json 插件
-# 注册面接管(`bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh session-archive`),
-# 路径跨机恒稳,免 ~/.local/bin PATH 依赖。老版本 setup 写进 settings 的
-# SessionEnd 残留条目在此撤除(幂等)。
+# SessionEnd 残留撤除:transcript 由 CC 原生自持(~/.claude/projects/),
+# 历史分析走遥测,hook 不再注册(幂等)。
 content="{}"
 [ -f "$settings_file" ] && content=$(cat "$settings_file")
 cmd="bash $deploy_dir/harness-call-render.sh"
@@ -95,7 +93,6 @@ printf '%s' "$content" | jq --indent 2 \
   'del(.hooks.SessionEnd) + { "statusLine": { "type": "command", "command": $cmd, "padding": 1 } }' \
   > "$tmp_file" && mv "$tmp_file" "$settings_file"
 echo "statusline 已切 harness-call(Rust 单二进制):$cmd"
-echo "SessionEnd 会话归档 = 插件注册面(plugin.json,0.3.4 起);settings 残留已清"
 
 # ── 5. 项目级记忆归档(autoMemoryDirectory → <项目>/.claude/memory)──
 # 全局设置只能一个路径,记忆跟项目走必须每项目落 settings.local.json;
@@ -120,23 +117,9 @@ else
   echo "记忆归档已配(本项目),跳过"
 fi
 
-# ── 6. 会话归档实体不进 git(gitignore 条目;幂等 + 去重)──
-# autocrlf 检出的 .gitignore 行尾是 CRLF,直接 grep -qx 匹配不上带 \r 的行
-# (harness-plugins 实抓:同条目重复追加 6 次)。先剥 \r 再查,且清掉历史重复。
+# ── 6. gitignore 操作数据条目(幂等 + 去重;autocrlf CRLF 判例先剥 \r 再 grep -qx)──
 if [ -d .git ] && [ -f .gitignore ]; then
-  if tr -d '\r' < .gitignore | grep -qx '.claude/sessions/\*.jsonl'; then
-    if [ "$(tr -d '\r' < .gitignore | grep -cx '.claude/sessions/\*.jsonl')" -gt 1 ]; then
-      dedup="$(mktemp)"
-      tr -d '\r' < .gitignore | awk 'NR==1 || $0 != prev { print } { prev = $0 }' > "$dedup"
-      printf '%s\n' "$(cat "$dedup")" > .gitignore
-      rm -f "$dedup"
-      echo "已去重 .gitignore 的 sessions 条目"
-    fi
-  else
-    printf '\n.claude/sessions/*.jsonl\n' >> .gitignore
-    echo "已加 .gitignore:.claude/sessions/*.jsonl"
-  fi
-  # hook runlog / 版本缓存 / statusline 哨兵等操作数据(0.3.24 起落项目态)
+  # hook runlog / 版本缓存 / statusline 哨兵等操作数据(项目态)
   if ! tr -d '\r' < .gitignore | grep -qx '.claude/state/'; then
     printf '.claude/state/\n' >> .gitignore
     echo "已加 .gitignore:.claude/state/"

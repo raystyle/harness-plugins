@@ -59,7 +59,7 @@ fn main() {
         Some("lint") => {
             let sp = telemetry::start("lint")
                 .attr("args", &args.join(" "));
-            // evo lint 摊平:harness-call lint(六面把门)
+            // evo lint 摊平:harness-call lint(五面把门)
             let code = harness_call::evo::run_lint();
             sp.attr("exit", &code.to_string()).finish();
             std::process::exit(code);

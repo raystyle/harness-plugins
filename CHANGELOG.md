@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.5.0** — session-archive hook 退役(CC 原生 transcript+遥测替代);lint 六面→五面
+
 - **0.4.9** — runtimes.json 探测清单去 ctxs
 
 - **0.4.8** — CC 原生遥测配置内置:plugin.json env 预设(开关+三内容闸+endpoint 环境变量覆盖形);全生命周期遥测零手工配置
@@ -202,6 +204,8 @@
 
 ## evo
 
+- **0.3.1** — gov/refine/spec session 面退役同步(trace 指 CC 原生路径)
+
 - **0.3.0** — 子agent四角色(agents/)+skill-eval工作流(workflows/)+流程skill执行器分派表
 
 - **0.2.14** — spec SKILL 补全节增先例对照先行(gh-mcp 检索同域规则纪律;eval #4 偏差修)
@@ -231,6 +235,8 @@
 - **0.2.2** — 循环启动器落位:adr=内圈发令(需求落地即转);gov=外圈(治理铺路首次点火);spec=回验节拍(paths 触碰/纠正再现/周期 30 天);README 循环图升级
 
 ## dev
+
+- **0.10.4** — lint/ship 五面同步
 
 - **0.10.3** — runtime-audit 四原语同步
 

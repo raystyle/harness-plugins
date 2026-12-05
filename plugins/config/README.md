@@ -1,6 +1,6 @@
 # config — 开发环境面合一插件
 
-dev-fix hook(Windows 修复)+ statusline(状态栏六行 + HOOK 运行态,三平台)+ runtime-detect(SessionStart 环境探测)+ session-archive(会话归档)+ 六 LSP + evo 工具子命令(流程 SKILL 在 dev 插件)。核心是一个 Rust 单二进制 **harness-call**。
+dev-fix hook(Windows 修复)+ statusline(状态栏六行 + HOOK 运行态,三平台)+ runtime-detect(SessionStart 环境探测)+ 六 LSP + evo 工具子命令(流程 SKILL 在 dev 插件)。核心是一个 Rust 单二进制 **harness-call**。
 
 ## 快速开始
 
@@ -26,7 +26,7 @@ HOOK 行合并态:静态三源清单(全局/项目级 settings + 已启用插件
 
 ### hook 派发
 
-plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEnd)统一指 `hook.sh <name>` 薄壳,实现在 harness-call 单二进制内。hook.sh 解析序:预部署稳定位 → 仓内 target(开发态)→ 二进制缺失时静默放行(首装窗口零伤害)。
+plugin.json 五注册(SessionStart / PreToolUse / PostToolUse / PostToolUseFailure + flow-guard 的 Edit/Write 面)统一指 `hook.sh <name>` 薄壳,实现在 harness-call 单二进制内。hook.sh 解析序:预部署稳定位 → 仓内 target(开发态)→ 二进制缺失时静默放行(首装窗口零伤害)。
 
 | hook | 事件 | 行为 | 平台 |
 |-----|------|------|------|
@@ -37,7 +37,6 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 | tool-hint-fail | PostToolUseFailure(Bash\|WebFetch\|WebSearch) | Bash:反斜杠路径/PowerShell 语法/pwsh 优先/python·pip 失败且无 uv → 提示 uv-tool skill;WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch 本地引擎,绕 claude.ai 域名安检) | 同上 |
 | tool-hint-post | PostToolUse(Bash) | 成功也轻提示:powershell(5.1)→ pwsh 优先;python/pip 系命令且无 uv → uv-tool skill(三平台) | 同上 |
 | runtime-detect | SessionStart(startup) | 探测 PATH 编程环境 additionalContext 注入(agent 开工即知本机有什么);探测清单外置 runtimes.json,版本 6h 缓存;原语命令装了但引擎缺位时健康告警;环境快照面:目录型变量(CARGO_HOME/RUSTUP_HOME/GOPATH 等)指向已删目录时点名(壳孵自退役前环境,注册值已新重启即愈) | 三平台 |
-| session-archive | SessionEnd | transcript 增量镜像到 `<项目>/.claude/sessions/` + INDEX.md(字节游标 + 前缀校验);`HC_SESSION_ARCHIVE=0` 可关 | 三平台 |
 
 退出纪律(fail-open,吸收自 [itsthecsguy/ratchet](https://github.com/itsthecsguy/ratchet) 的 exit discipline):内部错误/panic/未知载荷一律 exit 0 空输出,绝不挡工具调用。每次运行落会话 jsonl(`<项目根>/.claude/state/`,0.3.24 起操作数据项目自持(0.3.26:bash-hint pwsh 优先 + herdr 两件进 setup 附属检测与 runtimes 清单);项目根定位失败 = 原子暴露:stderr 一行 + 零写入,绝不落全局),即状态栏 HOOK 行的数据源。
 
@@ -47,7 +46,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 
 - `harness-call trace <session.jsonl> [--limit N]`:意图轨迹(CSI/OSC 剥离,四组数 + 每文件意图时间线)——evo 循环第 2 步自省的数据面
 - `harness-call graph [health|deps <路径>]`:事实源→派生物边表(项目自持 `.claude/evo.json`,进 git),STALE=0 才许验收——四相图依赖咬合的把门器
-- `harness-call lint`:六面把门——skills 头 / sessions 对账 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康、MCP 归属、术语文风)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
+- `harness-call lint`:五面把门——skills 头 / memory 指针 / evo 配置 / **relations**(声明式跨文件一致性:插件版本对齐、文档记载、目录完整、md 链接、agent 上下文健康、MCP 归属、术语文风)/ **alint 外部门**(`.alint.yml` 规则集,warning+ 计红;binary 缺位警不阻门)
 - `harness-call flow <start|next|done|fail|status>`:DAG 任务流程控制——模板在项目 `.claude/evo.json` flows.*(adr/spec/refine/gov/ship 六流),状态落 `.claude/flows.db`;deps 未齐 `done` 被拒(loop 型 skill 防乱序/跳步)
 - `harness-call release <plugin> <ver> [note]`:版本 bump 三面同步(plugin.json 唯一版本源 / README 表 / CHANGELOG)
 

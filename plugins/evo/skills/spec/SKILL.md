@@ -73,7 +73,7 @@ paths:
 改进信号源(持续):
 
 - **git 提交线**:`git log --follow <文件> | grep -iE 'fix|revert|hack'` ——反复修同类 = rule 没拦住
-- **对话轨迹线**:`harness-call trace .claude/sessions/<id>.jsonl` ——用户纠正 = 规则内容更新信号
+- **对话轨迹线**:`harness-call trace ~/.claude/projects/<项目slug>/<会话id>.jsonl` ——用户纠正 = 规则内容更新信号(CC 原生 transcript)
 - **先例对照线**:先例演化(上游 rules 更新)= 我们的规则也该跟
 
 晋级判据(数字化):用户明示 +5 / 同型 ≥3 次 +3 / 30 天内 +2 / 30 天无证据软忘 -2;≥3 分才动规则。

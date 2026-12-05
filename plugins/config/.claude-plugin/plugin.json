@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + session-archive 会话归档 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
+  "description": "开发环境合一:Windows 修复 hook(bash-fix/bash-hint)+ statusline 状态栏 + runtime-detect 环境探测 + 六 LSP(typescript/python/rust/go/powershell/markdown)+ evo 工具(trace/graph/lint),统一由 Rust 单二进制 harness-call 提供,fail-open。",
   "env": {
     "CLAUDE_CODE_ENABLE_TELEMETRY": "1",
     "OTEL_EXPORTER_OTLP_ENDPOINT": "${OTEL_CC_ENDPOINT:-http://lan-linux:5080/api/cc_telemetry}",
@@ -80,17 +80,6 @@
           }
         ],
         "matcher": "Edit|Write|MultiEdit"
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh session-archive",
-            "timeout": 10,
-            "type": "command"
-          }
-        ]
       }
     ],
     "SessionStart": [
@@ -200,5 +189,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.9"
+  "version": "0.5.0"
 }

@@ -10,7 +10,7 @@ description: Full-project compliance scan for directory structure, files, and do
 ## 门栈(四道门,按序跑)
 
 ```bash
-harness-call lint          # 六面:skills/sessions/memory/evo/relations/alint(relations = evo.json 声明的跨文件一致性)
+harness-call lint          # 五面:skills/memory/evo/relations/alint(relations = evo.json 声明的跨文件一致性)
 alint check                    # 仓级结构门:.alint.yml(105 规则族:文件存在/命名/内容/配置值/跨文件关系/CI 钉扎)
 rumdl check .                  # markdown 结构门(91 规则,项目自持 .rumdl.toml 豁免)
 harness-call graph         # 事实源→派生物 STALE 边(未同步的账)

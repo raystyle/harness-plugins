@@ -15,8 +15,8 @@ description: Govern a project by the current plugin shape — inventory the repo
 |---|---|---|
 | `tools/intent-trace.*` 意图轨迹 | `harness-call trace <session.jsonl>` | 消融(四组数一致) |
 | `tools/system-graph.*` 依赖图 | `harness-call graph [health\|deps <路径>]` | 消融:机制同,边表按仓重种 `.claude/evo.json`(进 git) |
-| `tools/system-lint.*` 体系检查 | `harness-call lint`(六面:内置 relations 十五类 + alint 外部门) | **按查拆分**:插件已覆盖的消融;仓专属检查平移为声明式 relations,不养本地 mjs |
-| `hooks/archive-session` + 补漏脚本 | config 插件 session-archive hook(plugin.json 注册)+ `harness-call hook session-archive` 手动补漏 | 消融:settings 删本地注册 |
+| `tools/system-lint.*` 体系检查 | `harness-call lint`(五面:内置 relations 十五类 + alint 外部门) | **按查拆分**:插件已覆盖的消融;仓专属检查平移为声明式 relations,不养本地 mjs |
+| `hooks/archive-session` + 补漏脚本 | 已退役:CC 原生 transcript(~/.claude/projects/)+ 遥测分析(tlm) | 消融:settings 删本地注册,历史分析指路遥测 |
 | `hooks/guard-dangerous` 危险命令拦截 | Claude Code 原生 `permissions.deny`(settings.json) | 消融:模式转 deny 列表,零 hook 零 node |
 | `hooks/verify-evidence` / `adr-trigger` 提醒类 | 插件 skill 的 description 触发面(adr/spec/lint) | 消融:提醒语义弱,触发面已覆盖 |
 | 本地 statusline 脚本 | config 插件 harness-call 渲染(setup 接线) | 消融 |
@@ -43,9 +43,7 @@ description: Govern a project by the current plugin shape — inventory the repo
 
 ## 战役判例(实弹积累)
 
-- **对拍是插件质量第二数据源**:首役(herdr-ccoe,42cb8f1)抓 memory CR 假阳性;二役(pve-mcp,5087697)抓非 assistant 行混入 18 条重复事件、INDEX 四列形、短 id 孤儿——每消融一个仓,插件被真实语料压一遍
-- **INDEX 双形**:两列(日期|session)与四列(短id|日期|原因|文件)都存在;短 id 是前 8 位,孤儿匹配须前缀
-- **旧仓可能没有 INDEX**(旧版 hook):session-archive 接管后自动建,先手补
+- **对拍是插件质量第二数据源**:首役(herdr-ccoe,42cb8f1)抓 memory CR 假阳性;二役(pve-mcp,5087697)抓非 assistant 行混入 18 条重复事件——每消融一个仓,插件被真实语料压一遍
 - **本机态 vs 克隆态**:凡依赖 gitignore 实体的对账,无实体环境(CI)只提示不阻门
 
 ## 三面治理(hook / 文档 / 结构)

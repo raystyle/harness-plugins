@@ -23,7 +23,7 @@ pub fn run_graph(args: &[String]) -> i32 {
     graph::graph_entry(args.first().map(String::as_str), args.get(1).map(String::as_str))
 }
 
-/// 直达入口:harness-call lint(六面把门)
+/// 直达入口:harness-call lint(五面把门)
 pub fn run_lint() -> i32 {
     lint::lint_entry()
 }
