@@ -20,7 +20,7 @@ paths:
 - **证据五概念(评估维)**:验收=需求满足的可判证明(开工前定形态、收工执行,不是装饰是节点产物);评估=产物好坏分级(evals 管 skill 面;RSI 三级管体系面——task gain 单轮/retained gain 留存/improver gain 机制改进,自评必报级防吹);性能=资源维度量化(benchmark 开发面受控测量+tlm 生产面真实流量,两面);AB 对照=改动的因果归因(A=改前基线 B=改后,其余变量钉死;gov 对拍/refine 基线回验/参照选型通用形)。16 概念三维正交(structure×time×evidence)
 - **递归自进化(RSI)定位**:本体系=harness-level persistent self-improvement(refine 改代码/spec 规则/memory 判例/vault 知识四留存面),md-guard 判例→引擎化=已发生的 improver gain;改自己机制时门不许改坏(md-guard deny+fail-open 是 RSI 安全面对应物)
 - **裁判选手分离**:写与验不同体——编排/门在主会话(harness-call flow),执行派子 agent(Agent tool:fork 带上下文实现 / Explore 只读验证);大块实现进 worktree(EnterWorktree,主工作区不被污染);验证节点派只读子 agent 独立裁决,收轮门=程序验(lint);同一体既写又自验 = 既当裁判又当选手,禁
-- **子 agent 反孤岛**:派单必给足上下文——任务意图(为什么,非仅做什么)、关联文件路径与行号、相关判例(vault 链接)、验收标准(怎么算完成)、边界(什么不做);fresh 子 agent(general-purpose)尤须全量自包含 brief,fork 继承上下文也须点明本轮焦点;孤岛任务 = 子 agent 猜上下文,产出对不上验收——brief 写不全不开工
+- **子 agent 上下文双向纪律**:隔离的是**上下文窗口,不是任务知识**——方向一(入,反孤岛):派单给足任务上下文(意图/文件路径行号/判例 vault 链接/验收标准/边界),fork 继承上下文也点明焦点,brief 写不全不开工;方向二(出,反污染):子 agent 在隔离窗口干活**就是为了保护主会话全局上下文**——海量工具噪音/试错过程/中间读物留在子窗口,只回传结论与产物引用,不让执行细节污染编排上下文;两个方向不矛盾:任务知识全进,执行噪音全留
 - **graph 喂子 agent 上下文**:graph 不只是审计图,是子 agent 的上下文供给器——派单 brief 的关联文件/影响面来自 `graph deps <路径>`(污点反查)、code_anchor 锚位(结构定位)、evo.json 边表(事实源→派生物链);子 agent 拿到的不是"改这个文件"而是"这是它在体系图里的位置与波及面"——闭环:graph 定位 → 子 agent 执行 → 门验 → 产物回锚 vault,全链可溯
 - **流程吸收原生工作流**:flow 只做编排语义(节点/deps/边界/门),执行器用 Claude 原生能力(Agent 子 agent/worktree/后台任务)不另造;跨机器编排归 herdr hc。分工:flow=编,harness=执
 - **命名按类分风格**:流程 skill = 单词动作(adr/spec/refine/gov/ship/lint/tlm/runtime,禁止复合);工具 skill = kebab-case(brain-md/search-fetch/gh-research,域缩写判例保留:ctxs/mcp2cli);产品域 skill = `<产品>-<名>`(herdr-*/officecli);改名破坏触发习惯与 marketplace 连续性,仅违例归正不批量改名
