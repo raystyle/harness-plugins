@@ -255,6 +255,60 @@
           "**"
         ]
       }
+    },
+    "audit": {
+      "scope": {
+        "deps": [],
+        "read": [
+          "**"
+        ]
+      },
+      "instrument": {
+        "deps": [
+          "scope"
+        ],
+        "read": [
+          "**"
+        ],
+        "write": [
+          "harness-plugins/audit/**"
+        ]
+      },
+      "classify": {
+        "deps": [
+          "instrument"
+        ],
+        "read": [
+          "**"
+        ],
+        "write": [
+          "harness-plugins/audit/**"
+        ]
+      },
+      "gaps": {
+        "deps": [
+          "classify"
+        ],
+        "write": [
+          "harness-plugins/audit/**"
+        ]
+      },
+      "chaos": {
+        "deps": [
+          "gaps"
+        ],
+        "read": [
+          "**"
+        ]
+      },
+      "report": {
+        "deps": [
+          "chaos"
+        ],
+        "write": [
+          "harness-plugins/audit/**"
+        ]
+      }
     }
   },
   "lint": {

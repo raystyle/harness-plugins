@@ -676,6 +676,17 @@ fn runtime_detect(v: &Value) -> Result<(Option<String>, Option<String>), String>
         lines.push("### 健康告警(装了但不可用,按提示修)".into());
         lines.extend(health_notes);
     }
+    // MCP 探测独立于 PATH 命令面(远程服务不在 PATH);每个端点一次轻握手
+    let mut mcp_notes: Vec<String> = Vec::new();
+    for (c, probe, hint) in HEALTH_PROBES.iter().filter(|(c, _, _)| c.starts_with("mcp:")) {
+        if let Some(note) = mcp_health_probe(probe) {
+            mcp_notes.push(format!("- {c}{note} → 修:{hint}"));
+        }
+    }
+    if !mcp_notes.is_empty() {
+        lines.push("### MCP 健康(agent 撞墙前点名)".into());
+        lines.extend(mcp_notes);
+    }
     let env_notes = env_snapshot_notes();
     if !env_notes.is_empty() {
         lines.push("### 环境快照漂移(变量指向已删目录;注册值已新时重启会话即愈)".into());
@@ -698,6 +709,8 @@ fn runtime_detect(v: &Value) -> Result<(Option<String>, Option<String>), String>
 // 健康探测面:(命令, 轻量子命令, 缺失时的修复 hint)。
 // agent-primitives 五原语的引擎依赖(s5/ClickHouse/tailcat)缺位时,
 // 命令在但不可用——探测首行输出非 usage/正常退出 → 点名 + hint 排错。
+// MCP 探测:HTTP 端点轻量 initialize 握手(200 = 活);servo-fetch stdio 形
+// 不在此面(本机二进制,--version 已由版本探测覆盖)。
 const HEALTH_PROBES: &[(&str, &str, &str)] = &[
     ("files", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
     ("streams", "--version", "uv tool install --force git+https://github.com/raystyle/agent-primitives.git;s5 引擎缺位时查 s5 服务"),
@@ -707,7 +720,49 @@ const HEALTH_PROBES: &[(&str, &str, &str)] = &[
     ("hc", "--help", "herdr-core 未正常响应——查 ~/.herdr/ 配置与 herder 服务状态"),
     ("alint", "--version", "cargo install alint 或 curl -fsSL https://alint.org/install.sh | bash(harness-call lint 的外部门;缺位时 relations 面照常把门"),
     ("gh-mcp", "--version", "uv tool install git+https://github.com/raystyle/gh-mcp(context 插件本地 stdio 形;远程 HTTP 形走 GH_MCP_HOST 环境变量,无需本地装"),
+    ("mcp:gh-mcp", "http://${GH_MCP_HOST:-100.64.0.4}:8080/mcp", "gh-mcp 远程服务不可达——查 lan-linux 容器与服务状态"),
+    ("mcp:openobserve", "${OPENOBSERVE_URL:-http://100.64.0.4:5080}/api/${OPENOBSERVE_ORG:-default}/mcp", "openobserve MCP 不可达——查 OO 容器(5080)与 .env 凭据"),
+    ("mcp:brain-md", "http://${BRAIN_MD_HOST:-lan-linux2}:3000/mcp", "brain-md vault 不可达——查 lan-linux2 容器 ccoe-brain(3000)"),
 ];
+
+// MCP 健康探测:POST initialize 轻握手。cmd 形 mcp:<name>,probe 是端点模板
+// (env 展开后 curl);非 2xx/连不上 = 异常点名。与命令探测共用 hint 道。
+fn mcp_health_probe(endpoint_tpl: &str) -> Option<String> {
+    // 展开 ${VAR:-default}
+    let mut ep = endpoint_tpl.to_string();
+    while let Some(s) = ep.find("${") {
+        let Some(e) = ep[s..].find('}').map(|i| s + i) else { break };
+        let inner = &ep[s + 2..e];
+        let (var, default) = inner.split_once(":-").unwrap_or((inner, ""));
+        let val = std::env::var(var).unwrap_or_else(|_| default.to_string());
+        ep = format!("{}{}{}", &ep[..s], val, &ep[e + 1..]);
+    }
+    let extra: Option<String> = if ep.contains(":8080/mcp") {
+        std::env::var("GH_MCP_BEARER_TOKEN").ok().map(|t| format!("Authorization: Bearer {t}"))
+    } else if ep.contains(":5080") {
+        std::env::var("OPENOBSERVE_AUTH_TOKEN").ok().map(|t| format!("Authorization: {t}"))
+    } else {
+        None
+    };
+    let mut args: Vec<String> = vec!["-s".into(), "-o".into(), "/dev/null".into(),
+        "-w".into(), "%{http_code}".into(), "-m".into(), "4".into(),
+        "-X".into(), "POST".into(), ep.clone(),
+        "-H".into(), "Content-Type: application/json".into(),
+        "-H".into(), "Accept: application/json, text/event-stream".into()];
+    if let Some(h) = extra {
+        args.push("-H".into());
+        args.push(h);
+    }
+    args.push("-d".into());
+    args.push(r#"{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"probe","version":"1.0"}}}"#.into());
+    let out = std::process::Command::new("curl").args(&args).output().ok()?;
+    let code = String::from_utf8_lossy(&out.stdout).trim().to_string();
+    if code.starts_with('2') || code == "405" || code == "406" {
+        None // 2xx 或方法语义码 = 服务活着
+    } else {
+        Some(format!(" 异常(HTTP {code})"))
+    }
+}
 
 // 环境快照面:目录型变量指向已删目录(壳从退役前环境孵出,注册面已新、
 // 会话继承旧值——本会话早些时候 CARGO_HOME=D:\ohmyenv\cargo 判例)。

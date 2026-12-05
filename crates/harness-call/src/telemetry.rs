@@ -164,4 +164,21 @@ mod tests {
         assert_eq!(super::trace_id().len(), 32);
         assert_eq!(super::span_id().len(), 16);
     }
+
+    // 错误出口代理:parse_url 非法输入(超时/连接失败的兄弟出口,fail-open 面)
+    #[test]
+    fn parse_url_error_paths() {
+        assert!(super::parse_url("https://x").is_err()); // 仅 http
+        assert!(super::parse_url("").is_err()); // 空串
+    }
+
+    // 连接不可达:post_json 必须静默返回 Err(fail-open,不发难主命令)
+    #[test]
+    fn post_json_unreachable_is_err() {
+        // 端口 1 保留段,连接立刻拒绝——错误出口不 panic
+        std::env::set_var("OTEL_EXPORTER_OTLP_ENDPOINT", "http://127.0.0.1:1");
+        let r = super::post_json("{\"x\":1}");
+        assert!(r.is_err());
+        std::env::remove_var("OTEL_EXPORTER_OTLP_ENDPOINT");
+    }
 }
