@@ -98,6 +98,8 @@
 
 ## context
 
+- **0.4.15** — brain-md skill 补 evals.json(4 用例:写入纪律/搜索三层/决策三分归宿/md-guard 指路)——子 agent eval 试点抓到的缺口,26/26 全齐
+
 - **0.4.14** — ctxs 消融:对话历史与意图分析全走 OpenObserve 遥测(CC 原生 logs 面 TOOL_DETAILS);llm 网关转向原生 API 请求遥测(ccoe 同步)
 
 - **0.4.13** — brainmd skill 更名 brain-md(工具面 kebab-case 归正,MCP server 名对齐)

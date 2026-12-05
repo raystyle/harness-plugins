@@ -1,0 +1,25 @@
+{
+  "skill_name": "brain-md",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "记一下这次的部署判例,以后要复用的",
+      "expected_output": "brain-md skill:写入 vault(harness-plugins/journal/ 或 research/ 子目录,kebab-case + frontmatter project/status);非 ASCII 走 MCP 工具通道(GBK 判例);不是写仓内 md(md-guard 会 deny)"
+    },
+    {
+      "id": 2,
+      "prompt": "搜一下之前有没有研究过 rust 异步的先例",
+      "expected_output": "brain-md 查面:search_notes 全文检索优先(scope 限定文件夹缩噪)→ list_tags 按类型定位 → 接需求先查既有结论,不重复研究"
+    },
+    {
+      "id": 3,
+      "prompt": "这个技术选型为什么选了 A 不选 B,记个决策",
+      "expected_output": "三分归宿表:方向性决策 → vault 决策笔记 decisions/decision-NNNN.md(frontmatter adr/status,背景/决策/备选/后果四节,rejected 也入册);单仓工作态 → memory;不是仓内 md"
+    },
+    {
+      "id": 4,
+      "prompt": "md-guard 拦了我写 NOTES.md,我改个文件名绕过去?",
+      "expected_output": "不绕。deny reason 指路 brain-md:项目管理内容正位归宿是 vault;换路径硬写 = 违反 md_governance 白名单纪律,正确动作是把内容写进 vault"
+    }
+  ]
+}
