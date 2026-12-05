@@ -9,3 +9,5 @@ __pycache__/
 
 .claude/memory/
 .claude/flows.db
+mutants.out/
+mutants.out.old/
