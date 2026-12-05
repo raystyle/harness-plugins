@@ -1,0 +1,5 @@
+{
+  "env": {
+    "OTEL_RESOURCE_ATTRIBUTES": "team.id=herdr,project=harness-plugins"
+  }
+}
