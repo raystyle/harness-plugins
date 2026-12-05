@@ -319,11 +319,27 @@ fn cmd_mark(run_s: &str, node: &str, ok: bool, note: &str) -> i32 {
     )
     .ok();
     println!("flow: run #{run} {node} → {status}");
-    // 全绿则收轮
+    // 全绿则收轮;收轮前程序验(harness-call lint)——agent 报完成不算,
+    // 门绿才算(先例:spec-kit convergence 程序判定;非收敛轮仓 lint 缺配置时跳过)
     let after = load_steps(&conn, run);
     if after.iter().all(|(_, _, s)| s == "ok") {
+        let lint_ok = if std::path::Path::new(".claude/evo.json").is_file() {
+            match std::process::Command::new(std::env::current_exe().unwrap_or_default())
+                .arg("lint")
+                .output()
+            {
+                Ok(o) => o.status.success() && !String::from_utf8_lossy(&o.stdout).contains("违例") && !String::from_utf8_lossy(&o.stdout).contains("STALE"),
+                Err(_) => true, // 引擎自身起不来 = 不拦流程(fail-open 面)
+            }
+        } else {
+            true // 无 evo.json 的仓 = 无门可验
+        };
+        if !lint_ok {
+            println!("flow: run #{run} 全节点 ok 但 lint 未过——先修门再收轮(重跑 flow done 触发复验)");
+            return 1;
+        }
         let _ = conn.execute("UPDATE runs SET status = 'done' WHERE id = ?1", [run]);
-        println!("flow: run #{run} 全绿收轮 ✓");
+        println!("flow: run #{run} 全绿收轮 ✓(lint 门已验)");
     }
     print_next(&conn, run);
     0

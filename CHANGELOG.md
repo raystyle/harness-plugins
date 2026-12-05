@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.6** — flow 收轮门程序验:全绿收轮前自动跑 lint,门红拒收轮(agent 报完成不算)
+
 - **0.4.5** — relations 新 kind code_anchor:验收形态=ast-grep 结构锚,需求→代码映射机械验(audit 缺口①闭环;外部门缺位警不阻门)
 
 - **0.4.4** — MCP 健康探测(3 server 握手探针,SessionStart 点名,auth 头判例)+ telemetry 错误出口测试(补 2);audit run28 缺口④⑤闭环
@@ -181,6 +183,8 @@
 - **0.1.0** — 四域原语首发
 
 ## evo
+
+- **0.2.13** — adr skill 补裁判/选手分离节(子 agent 执行+worktree 隔离+只读验证);规则块新增两条
 
 - **0.2.12** — 引用面同步 brain-md(skill 名归正)
 

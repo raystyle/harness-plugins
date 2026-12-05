@@ -54,9 +54,11 @@ description: Requirement-driven implementation process with precedent research. 
 
 方向性决定(选了谁、为什么、否决了谁)记**决策笔记**进 vault(brain-md skill,brain.md MCP):`<项目名>/decision-NNNN.md`,frontmatter `adr: true / title: <slug> / status: accepted|rejected / date / tags`,正文背景/决策/备选方案/后果四节;rejected 也入册。流程编排(状态门/DAG)归 `harness-call flow`,内容零记录——决策内容只住 vault。用户确认后落笔;实现细节不进决策笔记,归代码与提交信息。
 
-## 流程控制(harness-call flow)
+## 流程控制(harness-call flow 编排,子 agent 执行)
 
 非平凡需求开轮受 DAG 门:`harness-call flow start adr` → 各相完成 `flow done <run> <步名>`(research 含 2-B 三线、pitfalls、implement、decision)→ 全绿收轮。先例研究未走完三线不许进实现(deps 门)。模板在 `.claude/evo.json` flows.adr(无则按本节手工步走并留档 vault)。
+
+**裁判/选手分离**(写验不同体):编排与门在主会话(flow 状态),执行交子 agent——implement 大块改动派 Agent(fork)在 worktree(EnterWorktree)做,主会话不被污染;验证节点(测试/lint 深查)派只读子 agent 独立裁决,验者不写、写者不自验。收轮门 = 主会话跑 harness-call lint(程序验,agent 报完成不算)。
 
 ## 循环启动器(adr 是入口)
 

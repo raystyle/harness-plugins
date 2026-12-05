@@ -309,6 +309,49 @@
           "harness-plugins/audit/**"
         ]
       }
+    },
+    "lint": {
+      "run": {
+        "deps": [],
+        "read": [
+          "**"
+        ],
+        "write": []
+      },
+      "adjudicate": {
+        "deps": [
+          "run"
+        ],
+        "write": [
+          "**"
+        ]
+      }
+    },
+    "tlm": {
+      "stream": {
+        "deps": [],
+        "read": [
+          "**"
+        ],
+        "write": []
+      },
+      "analyze": {
+        "deps": [
+          "stream"
+        ],
+        "write": [
+          "harness-plugins/audit/**"
+        ]
+      },
+      "fix": {
+        "deps": [
+          "analyze"
+        ],
+        "write": [
+          "crates/**",
+          "plugins/**"
+        ]
+      }
     }
   },
   "lint": {
