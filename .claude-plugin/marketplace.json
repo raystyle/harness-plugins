@@ -42,7 +42,7 @@
       "description": "开发运维五 skill:lint(项目合规扫描四道门)、ship(封版检测五门+gitleaks 全历史密钥扫+报告卡)、tlm(生产遥测:OTel SDK + openobserve 查询)、mcp2cli(MCP 服务器原生化 CLI)、runtime(本机运行时审计:winget 前置+五面)。循环与治理(adr/spec/refine/gov)在 evo 插件;工具在 config 插件 harness-call。",
       "name": "dev",
       "source": "./plugins/dev",
-      "version": "0.9.5"
+      "version": "0.9.6"
     },
     {
       "category": "productivity",
