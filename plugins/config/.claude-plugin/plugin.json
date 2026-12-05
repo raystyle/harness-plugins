@@ -59,6 +59,16 @@
           }
         ],
         "matcher": "Edit|Write|MultiEdit"
+      },
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh flow-guard",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit"
       }
     ],
     "SessionEnd": [
@@ -179,5 +189,5 @@
   },
   "name": "config",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.1"
+  "version": "0.4.2"
 }

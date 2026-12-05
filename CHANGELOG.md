@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.2** — flow-guard hook:流程期文件边界(节点 write glob 外 deny);六流程模板升对象形;evo-governance 规则块补流程边界/参照门槛/检索合规三面
+
 - **0.4.1** — comment-hint hook(PostToolUse Edit|Write|MultiEdit:注释历史轨迹噪音提示);flows.db 迁 .claude/;.adrs 目录退役
 
 - **0.4.0** — adr 命令面退役(内容迁 brain-md vault,流程编排留 flow;main 分支/lib 模块/governance②面/adr_structure 声明全清;deny reason 指路 vault)

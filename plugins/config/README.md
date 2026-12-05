@@ -32,6 +32,7 @@ plugin.json 四注册(SessionStart / PreToolUse / PostToolUseFailure / SessionEn
 |-----|------|------|------|
 | bash-fix | PreToolUse(Bash) | chcp/UTF-8 环境前缀 + MSYS 路径保护 + venv 条件激活 | Windows(`cfg!(windows)` 守卫,他台零开销放行) |
 | md-guard | PreToolUse(Edit\|Write\|MultiEdit) | 项目稳定约束编辑时点门:.md 目标不在各仓 `.claude/evo.json` `md_governance.allow` 白名单 → deny(与 lint relations 同源同数据;无声明仓 no-op;fail-open 只护内部错,白名单未命中 = deny 本职;路径归一判例:反斜杠→正斜杠再剥仓相对) | 三平台 |
+| flow-guard | PreToolUse(Edit\|Write\|MultiEdit) | 流程期文件边界门:flow 运行中,待完成节点 write glob 之外的文件改动 → deny(节点声明:对象形 `{"deps":[],"write":["glob"]}`;全项目级流程 write=`**`;无流程/数组形节点放行) | 三平台 |
 | comment-hint | PostToolUse(Edit\|Write\|MultiEdit) | 注释纪律轻提示:代码注释含日期戳/迁移叙事/退役注记等历史轨迹 → 提示重写为当前 WHY(历史归 git 提交信息不归注释);非代码文件不触发 | 三平台 |
 | tool-hint-fail | PostToolUseFailure(Bash\|WebFetch\|WebSearch) | Bash:反斜杠路径/PowerShell 语法/pwsh 优先/python·pip 失败且无 uv → 提示 uv-tool skill;WebFetch/WebSearch 失败 → 提示改走 search-fetch skill(servo-fetch 本地引擎,绕 claude.ai 域名安检) | 同上 |
 | tool-hint-post | PostToolUse(Bash) | 成功也轻提示:powershell(5.1)→ pwsh 优先;python/pip 系命令且无 uv → uv-tool skill(三平台) | 同上 |
