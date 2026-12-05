@@ -216,6 +216,8 @@
 
 ## dev
 
+- **0.9.9** — tlm 重定位:OpenObserve 开发接入指南(SDK 选型/配置/接入/分析);触发语扩'遥测怎么接/SDK 配置'向;三信号分形节
+
 - **0.9.8** — tlm 程序化分析道:mcp2cli 绑定 openobserve(cc_telemetry org),invoke --args-json 嵌套形,structuredContent 提取;RSI 量化/loop AB 查询样例
 
 - **0.9.7** — tlm query-tools 二判:MCP SearchSQL 吞 type 参数恒路由 logs(traces 检索走 REST URL 参数道);ingest 三坑(retention/单位/压实延迟)入档;GetLatestTraces 退役

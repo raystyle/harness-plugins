@@ -1,19 +1,19 @@
 ---
 name: tlm
-description: Production telemetry for improving a running project — instrument it with the OTel SDK, ship logs/metrics/traces to OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes. Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule drafting (spec skill).
+description: OpenObserve integration guide — pick the right OTel SDK per language, configure OTLP export (endpoint/headers/env), ship logs/metrics/traces into OpenObserve, then query real traffic to find slow paths, error hotspots, and regressions and turn them into fixes; also serves self-reflection telemetry (loop AB / RSI quantification via mcp2cli). Use when the user says 生产环境、线上问题、慢查询、错误率、性能回退、埋点、接入遥测、接入 OpenObserve、遥测分析、遥测怎么接、SDK 配置、instrument production, analyze real traffic, or when a project has (or is about to have) real users and needs data-driven improvement. Do not use for dev-time benchmarking without production traffic (local baseline runs belong to the project's own verify/test step) or for rule drafting (spec skill).
 ---
 
-# tlm — 生产环境遥测接入与分析(telemetry)
+# tlm — OpenObserve 开发接入指南(遥测 SDK 开发、配置、接入、分析)
 
-用**真实流量数据**驱动项目改进:项目跑在生产(或类生产的真实负载)后,接入遥测 → 查询线上行为 → 定位慢路径、错误热点、性能回退 → 产出修复清单。定位是生产环境分析改进,不是开发期基准测试(本地基线归项目自己的验证步骤)。
+本 skill 是 **OpenObserve 的开发接入指南**:怎么给项目选 OTel SDK、配环境变量、接进 OpenObserve,然后查询真实流量驱动改进。覆盖生产遥测与自省遥测(AB/RSI 量化)两场景;开发期基准测试不在此(归项目验证步骤)。
 
 闭环三步,数据说话:
 
 ```text
-接入(埋点,一次性)→ 分析(线上真实流量查询)→ 改进(修复清单进开发流程)
+接入(SDK+配置,一次性)→ 分析(真实流量查询)→ 改进(修复清单进开发流程)
 ```
 
-## 1. 接入(项目埋点,一次性)
+## 1. 接入(OpenObserve 开发接入)
 
 各语言用 OTel 标准 SDK(OTLP http/protobuf),零私有依赖:
 
@@ -40,7 +40,9 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 埋点成本超过价值时不埋——遥测服务于改进,不是义务。
 
-## 2. 分析(线上真实流量查询)
+本仓三信号分形(接入后在哪查):CC 会话遥测 = logs/metrics 进 `cc_telemetry` org;harness-call 开发 span = traces 进 default org;各服务生产指标 = metrics 进 default org。
+
+## 2. 分析(真实流量查询)
 
 查询工具来自 openobserve-mcp 远程 MCP(注册面在 mcps 插件)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
 
