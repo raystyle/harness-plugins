@@ -52,7 +52,7 @@ description: Requirement-driven implementation process with precedent research. 
 
 ## 5. 决策留档(brain-md vault)
 
-方向性决定(选了谁、为什么、否决了谁)记**决策笔记**进 vault(brainmd skill,brain.md MCP):`<项目名>/decision-NNNN.md`,frontmatter `adr: true / title: <slug> / status: accepted|rejected / date / tags`,正文背景/决策/备选方案/后果四节;rejected 也入册。流程编排(状态门/DAG)归 `harness-call flow`,内容零记录——决策内容只住 vault。用户确认后落笔;实现细节不进决策笔记,归代码与提交信息。
+方向性决定(选了谁、为什么、否决了谁)记**决策笔记**进 vault(brain-md skill,brain.md MCP):`<项目名>/decision-NNNN.md`,frontmatter `adr: true / title: <slug> / status: accepted|rejected / date / tags`,正文背景/决策/备选方案/后果四节;rejected 也入册。流程编排(状态门/DAG)归 `harness-call flow`,内容零记录——决策内容只住 vault。用户确认后落笔;实现细节不进决策笔记,归代码与提交信息。
 
 ## 流程控制(harness-call flow)
 

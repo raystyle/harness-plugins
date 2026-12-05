@@ -19,4 +19,4 @@ gov 治理消融是循环的**驱动器**:目标项目的本地重合工具被�
 
 - 工具:`harness-call trace/graph/flow/lint`(config 插件)+ git
 - 研究:gh-mcp(context 插件)
-- 决策留档:brain-md vault(brainmd skill,context 插件)——流程编排走 flow,内容零 db
+- 决策留档:brain-md vault(brain-md skill,context 插件)——流程编排走 flow,内容零 db

@@ -84,6 +84,8 @@
 
 ## context
 
+- **0.4.13** — brainmd skill 更名 brain-md(工具面 kebab-case 归正,MCP server 名对齐)
+
 - **0.4.12** — brainmd skill 补触发面(何时写/何时查)、目录归档(类型子目录 decisions/prds/plans/research/journal)、搜索三层(search scope→tags→list)、双链实弹判例(wikilink→backlinks→graph_view)
 
 - **0.4.11** — brainmd skill:三分归宿表升 vault 为项目管理正位(PRD/计划/决策/研究/追踪);description 触发面扩项目管理内容
@@ -171,6 +173,8 @@
 - **0.1.0** — 四域原语首发
 
 ## evo
+
+- **0.2.12** — 引用面同步 brain-md(skill 名归正)
 
 - **0.2.11** — skill 首节业界对照行去出处引用(纯词源行)
 

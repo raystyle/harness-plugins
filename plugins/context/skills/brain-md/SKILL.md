@@ -1,9 +1,9 @@
 ---
-name: brainmd
+name: brain-md
 description: Second-brain vault (brain.md MCP on lan-linux2:3000) for project-management and knowledge notes — PRDs, plans, decisions (decision-NNNN), research, tracking, cross-project experience — as Markdown with git audit, search and bidirectional wikilinks. Use when the user says 记笔记、写进大脑、第二大脑、vault、笔记仓、查笔记、写回 vault, when md-guard denies an Edit/Write on a non-whitelist .md (the deny reason points here), when starting a requirement that will span sessions (search vault first), or when any project-management content (PRD/plan/research/tracking) or directional decision should be persisted. Do not use for single-repo working state (.claude/memory) or in-repo compliance docs (README/CHANGELOG/CLAUDE.md whitelist).
 ---
 
-# brainmd — 第二大脑 vault(brain.md MCP)
+# brain-md — 第二大脑 vault(brain.md MCP)
 
 brain.md = Obsidian 兼容 .md 知识仓 + MCP 工具面 + git autocommit 审计。一个实例多项目共享(vault A 形:每项目一个子文件夹树,跨项目 wikilink),部署真源在 [herdr-ccoe](https://github.com/raystyle/herdr-ccoe) `ccoe_cli/infra/brain/`。MCP 注册在 mcps 插件(`brain-md`,远程 http)。
 
@@ -26,7 +26,7 @@ brain.md = Obsidian 兼容 .md 知识仓 + MCP 工具面 + git autocommit 审计
 
 | 内容 | 归宿 | 判据 |
 |---|---|---|
-| 项目知识/研究结论/计划/PRD/追踪/跨项目经验 | **vault(brainmd)** | 跨会话跨项目存活,值得被搜到 |
+| 项目知识/研究结论/计划/PRD/追踪/跨项目经验 | **vault(brain-md)** | 跨会话跨项目存活,值得被搜到 |
 | 方向性决策(为什么这么设计) | **vault 决策笔记** `decisions/decision-NNNN.md` | rejected 也入册;refine 回验"后果"节 |
 | 单仓工作态(判例/进行中) | `.claude/memory` | 仓内私事,session 探测面 |
 
