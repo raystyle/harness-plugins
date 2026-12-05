@@ -4,6 +4,8 @@
 
 ## config
 
+- **0.4.5** — relations 新 kind code_anchor:验收形态=ast-grep 结构锚,需求→代码映射机械验(audit 缺口①闭环;外部门缺位警不阻门)
+
 - **0.4.4** — MCP 健康探测(3 server 握手探针,SessionStart 点名,auth 头判例)+ telemetry 错误出口测试(补 2);audit run28 缺口④⑤闭环
 
 - **0.4.3** — hint 规则配置化 hints.json(uv 词表/文案、shell legacy/hint、ps_cmdlets、comment_noise_words;插件包带+部署位覆盖;判定逻辑留引擎)

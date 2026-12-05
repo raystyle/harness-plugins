@@ -397,6 +397,61 @@ pub(super) fn adr_governance(rel: &Value, out: &mut Vec<String>) {
     }
 }
 
+// code_anchor:需求→代码映射的机械验——验收形态写成 ast-grep 结构模式,
+// lint 时跑仓验命中数(零命中 = 验收失败;结构匹配,文本误报在 AST 层消失)。
+// 声明形:
+// {"kind":"code_anchor","why":"决策笔记验收形态",
+//  "anchors":[{"pattern":"telemetry::start($NAME)","lang":"rust",
+//              "paths":["crates/**"],"min_hits":5}]}
+// ast-grep 是外部门(同 alint 模式):binary 缺位警不阻门。
+pub(super) fn code_anchor(rel: &Value, out: &mut Vec<String>) {
+    let Some(anchors) = rel.get("anchors").and_then(|a| a.as_array()) else { return };
+    if anchors.is_empty() {
+        return;
+    }
+    for a in anchors {
+        let pattern = a.get("pattern").and_then(|p| p.as_str()).unwrap_or("");
+        let lang = a.get("lang").and_then(|l| l.as_str()).unwrap_or("rust");
+        let min = a.get("min_hits").and_then(|m| m.as_u64()).unwrap_or(1) as usize;
+        let paths: Vec<String> = a
+            .get("paths")
+            .and_then(|p| p.as_array())
+            .map(|p| p.iter().filter_map(|x| x.as_str().map(String::from)).collect())
+            .unwrap_or_else(|| vec![".".into()]);
+        if pattern.is_empty() {
+            continue;
+        }
+        let mut cmd = std::process::Command::new("ast-grep");
+        cmd.arg("-p").arg(pattern).arg("--lang").arg(lang).arg("--json");
+        for p in &paths {
+            cmd.arg(p);
+        }
+        let Ok(o) = cmd.output() else {
+            eprintln!("  warn: ast-grep 未装(装:scoop install main/ast-grep 或 cargo install ast-grep);code_anchor 面跳过");
+            return;
+        };
+        if !o.status.success() {
+            let err = String::from_utf8_lossy(&o.stderr);
+            if err.contains("not found") || err.contains("无法") {
+                eprintln!("  warn: ast-grep 不在 PATH;code_anchor 面跳过");
+                return;
+            }
+            out.push(format!(
+                "relations/code_anchor: 模式 `{pattern}` 执行失败(ast-grep):{}",
+                err.lines().next().unwrap_or("?")
+            ));
+            continue;
+        }
+        let s = String::from_utf8_lossy(&o.stdout);
+        let hits = s.matches("\"text\"").count(); // JSON 输出每命中一节点
+        if hits < min {
+            out.push(format!(
+                "relations/code_anchor: 模式 `{pattern}` 命中 {hits} < 要求 {min}(验收形态缺锚——需求未落地或映射错位)"
+            ));
+        }
+    }
+}
+
 // md_governance:项目稳定约束——仓内 md 文件集合 ⊆ 白名单。
 // 声明形(lint 与 hook md-guard 同源同数据,单一事实源):
 // {"kind":"md_governance","allow":["README.md","CHANGELOG.md","CLAUDE.md",

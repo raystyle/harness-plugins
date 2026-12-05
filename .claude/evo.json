@@ -543,6 +543,36 @@
           "plugins/**/*.md"
         ],
         "exclude": []
+      },
+      {
+        "kind": "code_anchor",
+        "why": "决策验收形态=结构锚(audit 缺口①闭环)",
+        "anchors": [
+          {
+            "pattern": "telemetry::start($NAME)",
+            "lang": "rust",
+            "paths": [
+              "crates"
+            ],
+            "min_hits": 5
+          },
+          {
+            "pattern": "\"permissionDecision\"",
+            "lang": "rust",
+            "paths": [
+              "crates"
+            ],
+            "min_hits": 3
+          },
+          {
+            "pattern": "std::panic::catch_unwind($$$)",
+            "lang": "rust",
+            "paths": [
+              "crates"
+            ],
+            "min_hits": 1
+          }
+        ]
       }
     ],
     "alint": {
