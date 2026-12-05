@@ -156,6 +156,8 @@
 
 ## herdr
 
+- **0.4.0** — herdr-chat 并入 herdr-core(手册+交流配方合一,触发面归一;六 evals 合并)
+
 - **0.3.3** — herdr-chat 五原语改四原语,ctxs 退役注记(历史检索走遥测)
 
 - **0.3.2** — herdr-ops 布局层级 ASCII 框线换缩进列表

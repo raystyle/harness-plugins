@@ -44,7 +44,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 |------|------|--------|------|
 | [share](plugins/share/README.md) | 0.1.8 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
 | [context](plugins/context/README.md) | 0.4.17 | 先例研究 gh-research + 网页检索 search-fetch + 第二大脑 brain-md + 三远程 MCP | [README](plugins/context/README.md) |
-| [herdr](plugins/herdr/README.md) | 0.3.3 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
+| [herdr](plugins/herdr/README.md) | 0.4.0 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.5.0 | dev-fix hook + statusline(harness-call)+ runtime-detect + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.3.1 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
 | [dev](plugins/dev/README.md) | 0.10.4 | lint(合规)+ tlm(生产遥测)+ mcp2cli | [README](plugins/dev/README.md) |
@@ -55,7 +55,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 
 | 面 | 清单 |
 |------|------|
-| skill(24)| share:files/streams/pipes/ports · context:gh-research/search-fetch/brain-md · herdr:herdr-core/herdr-app/herdr-dev/herdr-ops/herdr-chat · evo:adr/spec/refine/gov · dev:lint/ship/tlm/audit/mcp2cli/runtime/uv-tool · office:officecli |
+| skill(23)| share:files/streams/pipes/ports · context:gh-research/search-fetch/brain-md · herdr:herdr-core/herdr-app/herdr-dev/herdr-ops · evo:adr/spec/refine/gov · dev:lint/ship/tlm/audit/mcp2cli/runtime/uv-tool · office:officecli |
 | MCP(2)| 0.1.1 |
 | LSP(6)| ty · typescript-language-server · rust-analyzer · gopls · PSES · rumdl(键名=LSP 本名) |
 | hook(7)| bash-fix(PreToolUse Windows 前缀)· md-guard/comment-hint/tool-hint-post(PostToolUse)· tool-hint-fail(PostToolUseFailure)· flow-guard(Edit/Write 边界)· runtime-detect(SessionStart 探测+健康告警) |

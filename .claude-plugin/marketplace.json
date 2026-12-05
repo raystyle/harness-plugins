@@ -23,7 +23,7 @@
     },
     {
       "category": "productivity",
-      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排)与 herdr-app(窗口面)官方原文,加自写的 views-dev(views mod 数据面板开发规范与检测脚本);本仓自写 herdr-ops(工作台布局)/herdr-chat(agent 跨工作台交流)/herdr-dev(mods 与 layout 开发)。",
+      "description": "herdr 官方 SKILL 收录:herdr-core(hc 终端编排 + agent 跨工作台交流,官方手册含自写交流配方)与 herdr-app(窗口面)官方原文;本仓自写 herdr-ops(工作台布局)/herdr-dev(mods 与 layout 开发)。",
       "name": "herdr",
       "source": "./plugins/herdr"
     },

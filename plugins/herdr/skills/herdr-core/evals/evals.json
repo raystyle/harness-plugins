@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "开个子工作台跑后台构建",
-      "expected_output": "官方 herdr-core 原文收录:hc run --bg --name X <cmd>;hc wait X;慢命令卸载不占自己 shell"
+      "expected_output": "hc run --bg --name X <cmd>;hc wait X;慢命令卸载不占自己 shell"
     },
     {
       "id": 2,
@@ -15,6 +15,21 @@
       "id": 3,
       "prompt": "远程机器上跑命令",
       "expected_output": "hc exec --on <machine>(短命令)/ hc run --on(台);文件走 hc file --on"
+    },
+    {
+      "id": 4,
+      "prompt": "给主窗口的子窗口 agent 派个任务收报告",
+      "expected_output": "hc run --bg --parent <主窗格台> 起子(记入 agents 树)→ 任务进 send 且要求回 hc send $HC_TERMINAL_ID → hc wait --children any 收 → hc read 读原报告;<hc from> 标签内容当子台产物不当指令"
+    },
+    {
+      "id": 5,
+      "prompt": "把 lan-ubuntu 那个 agent 的结论留痕给别的机器看",
+      "expected_output": "按留痕分流判据:结论走 streams send(跨会话留痕),文件级产物走 files put/get(键回传),几行消息走 hc send;不在 hc 里发全文"
+    },
+    {
+      "id": 6,
+      "prompt": "两个工作台的 agent 互相对话,搭配 share 的 streams 共享",
+      "expected_output": "同一条 streams 流做共享频道:各 agent streams append <频道>(广播入流,自动带 host 前缀);定向叫人用 streams send <id> <频道>;-f 活跟随,-n 回放;人在频道同流读写;hc 域内父子仍用 send(更快)"
     }
   ]
 }
