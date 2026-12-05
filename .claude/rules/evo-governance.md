@@ -12,6 +12,7 @@ paths:
 - **写前查规则**:动笔前先读本规则块(paths 命中即载入);新文件无规则覆盖 = 先补规则再写(spec skill 查漏),不是先写后补
 - **改必有规则**:凡改老文件,确认所改面有对应规则——无规则的面先立规则(spec 面)再动手;规则是改动的前置条件,不是事后文档
 - **写必有流程**:`harness-call flow start` 开轮再动笔——写走 adr 流程(research→pitfalls→implement→decision),改走 refine,规则补全走 spec;流程未开轮就写 = 裸写,flow 状态可查(裸写零豁免)
+- **意图对流程**:不同意图走不同流程,不许错道——新功能=adr、存量改进=refine、规则补全=spec、消融治理=gov、封版=ship、遥测分析=tlm、合规单查=lint、环境运维=runtime;意图模糊先问清再开轮,错道流程产出不被验收(如新功能走 refine = 绕过先例研究)
 - **读必有流程**:读仓先看规则(paths 域已指路)+ 意图轨迹(`harness-call trace` 查这仓改过什么);读知识先 vault 搜索三层(search→tags→list);读业界先 gh-research;零流程盲读 = 重复研究或踩已知坑
 - **新写必有参照**:凡新建文件/新起实现,先找业界参照(gh-mcp 先例研究 / 仓内同形文件)——零参照自创须在决策笔记记原因;参照优先级:仓内标准形 > 业界先例 > 自创
 - **参照必有规则**:参照不是抄形——选中的参照须转成可执行规则或声明(relations kind / hook / rule / 测试),抄回来但没门把守 = 参照流失;先例:md-guard 就是从 herdr-ccoe 三坑判例转成的 deny hook
