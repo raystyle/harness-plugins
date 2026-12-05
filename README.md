@@ -5,13 +5,13 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | 插件 | 能力 |
 |------|------|
 | share | 多机协作四域原语:文件交付 / 持久流消息 / 实时字节管道 / 端口映射 |
-| context | 对话历史检索(ctxs)+ 先例研究(gh-research skill)+ gh-mcp MCP(含 graph 知识图)|
+| context | 先例研究(gh-research)+ 网页检索(search-fetch)+ 第二大脑(brain-md)+ gh-mcp/servo-fetch/brain-md MCP |
 | herdr | herdr-core / herdr-app 官方 SKILL 收录 + views-dev 数据面板开发规范 |
 | config | statusline 状态栏 + 四 hook + 六 LSP + harness-call 工具箱(lint/graph/trace/adr/release/遥测)|
 | evo | 进化循环:adr(先例实现)→ spec(规则规范)→ refine(存量改进)+ gov(治理消融驱动)|
 | dev | lint(合规四道门)+ tlm(生产遥测)+ mcp2cli(CLI 使用) |
 
-上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,五入口 files/streams/ctxs/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署)、openobserve-mcp(遥测查询,OTel)。
+上游依赖:[raystyle/agent-primitives](https://github.com/raystyle/agent-primitives)(uv 包 `agent-primitives`,四入口 files/streams/ports/pipes)。远程 MCP:[raystyle/gh-mcp](https://github.com/raystyle/gh-mcp)(检索七工具 + graph 知识图三件套,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet 部署)、openobserve-mcp(遥测查询,OTel)。
 
 ## 安装
 
@@ -43,7 +43,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 | 插件 | 版本 | 一句话 | 文档 |
 |------|------|--------|------|
 | [share](plugins/share/README.md) | 0.1.7 | 多机协作四域:files / streams / pipes / ports | [README](plugins/share/README.md) |
-| [context](plugins/context/README.md) | 0.4.13 | 对话历史检索 ctxs + 先例研究(gh-research skill)+ gh-mcp 远程 MCP | [README](plugins/context/README.md) |
+| [context](plugins/context/README.md) | 0.4.14 | 先例研究 gh-research + 网页检索 search-fetch + 第二大脑 brain-md + 三远程 MCP | [README](plugins/context/README.md) |
 | [herdr](plugins/herdr/README.md) | 0.3.2 | herdr-core / herdr-app 官方 SKILL 收录 + views-dev | [README](plugins/herdr/README.md) |
 | [config](plugins/config/README.md) | 0.4.7 | dev-fix hook + statusline(harness-call)+ runtime-detect + session-archive + 六 LSP + 工具箱 | [README](plugins/config/README.md) |
 | [evo](plugins/evo/README.md) | 0.2.13 | 进化循环:adr/spec/refine 递归自进化三步 | [README](plugins/evo/README.md) |
@@ -55,7 +55,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 
 | 面 | 清单 |
 |------|------|
-| skill(19)| share:files/streams/pipes/ports · context:ctxs/gh-research · herdr:herdr-core/herdr-app/views-dev · evo:adr/spec/refine/gov · dev:lint/tlm/mcp2cli · office:officecli |
+| skill(24)| share:files/streams/pipes/ports · context:gh-research/search-fetch/brain-md · herdr:herdr-core/herdr-app/herdr-dev/herdr-ops/herdr-chat · evo:adr/spec/refine/gov · dev:lint/ship/tlm/audit/mcp2cli/runtime/uv-tool · office:officecli |
 | MCP(2)| 0.1.1 |
 | LSP(6)| ty · typescript-language-server · rust-analyzer · gopls · PSES · rumdl(键名=LSP 本名) |
 | hook(4)| bash-fix(PreToolUse Windows 前缀)· bash-hint(PostToolUseFailure 纠偏)· runtime-detect(SessionStart 探测+健康告警)· session-archive(SessionEnd 归档) |
@@ -63,9 +63,9 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude.com/docs/en/pl
 
 ## 环境前提
 
-- share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,五命令 files/streams/ctxs/ports/pipes)
+- share/context 的命令须在 PATH(安装:`uv tool install git+https://github.com/raystyle/agent-primitives.git`,四命令 files/streams/ports/pipes)
 - config 的 statusline 需 Rust 工具链(`rustup` 装 cargo,Windows/macOS/Linux 三平台),构建由 setup.sh 自动完成;无 Rust 环境可投放预构建 `scripts/bin/harness-call`
-- 引擎依赖按域:files/streams 基于 s5,pipes/ports 基于 tailcat,ctxs 基于 ClickHouse chdb llm 库(证书 `CTX_URL/CTX_CERT/CTX_KEY/CTX_CA`,ssh 道兜底);缺位时 structured error 指路
+- 引擎依赖按域:files/streams 基于 s5,pipes/ports 基于 tailcat;ctxs 已退役(对话历史与意图分析走 OpenObserve 遥测,CC 原生 logs 面)
 - context 插件两个远程 MCP 的连接变量见 [context README](plugins/context/README.md#客户端配置装插件即接);变量放 `~/.claude/settings.json` 的 `env` 里,不进本仓
 - 各语言项目遥测:OTel 标准 SDK(OTLP http/protobuf)推 openobserve,`OTEL_EXPORTER_OTLP_ENDPOINT=$OPENOBSERVE_URL/api/<org>`;ingest 凭据见 [ohmymcp](https://github.com/raystyle/ohmymcp) 仓 `services/openobserve/clients/otlp.env` 模板
 - herdr 插件的 herdr-core / herdr-app 两份 SKILL 为官方原文逐字收录,运行时手册以 `hc --skill` / `herdr-app --skill` 为准;`views-dev` 为本仓自写,脚本需 Python ≥3.10
@@ -80,7 +80,7 @@ Cargo.toml + Cargo.lock           仓根 workspace(monorepo:Rust CLI + 插件市
 LICENSE                           MIT
 plugins/<插件>/README.md          每插件自持文档
 plugins/share/skills/             files / streams / pipes / ports
-plugins/context/skills/           ctxs + gh-research + search-fetch
+plugins/context/skills/           gh-research + search-fetch + brain-md
 plugins/herdr/skills/             herdr-core / herdr-app(官方原文)+ ops/chat/dev(自写)
 plugins/evo/skills/               adr + spec + refine(自进化三步)+ gov(治理驱动)
 plugins/dev/skills/               lint + ship + tlm + mcp2cli + runtime + uv-tool

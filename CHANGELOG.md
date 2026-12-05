@@ -96,6 +96,8 @@
 
 ## context
 
+- **0.4.14** — ctxs 消融:对话历史与意图分析全走 OpenObserve 遥测(CC 原生 logs 面 TOOL_DETAILS);llm 网关转向原生 API 请求遥测(ccoe 同步)
+
 - **0.4.13** — brainmd skill 更名 brain-md(工具面 kebab-case 归正,MCP server 名对齐)
 
 - **0.4.12** — brainmd skill 补触发面(何时写/何时查)、目录归档(类型子目录 decisions/prds/plans/research/journal)、搜索三层(search scope→tags→list)、双链实弹判例(wikilink→backlinks→graph_view)

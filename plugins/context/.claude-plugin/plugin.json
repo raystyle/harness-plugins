@@ -3,12 +3,11 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "上下文检索:ctxs skill(已结束请求与历史对话检索)+ gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。",
+  "description": "上下文检索:gh-research skill(官方原文收录:gh-mcp 八检索工具 + graph 知识图三件套的先例研究流程)+ 远程 MCP gh-mcp。对话历史与意图分析走 OpenObserve 遥测(dev 插件 tlm skill;CC 原生遥测 logs 面)。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/context",
   "keywords": [
     "agent",
     "context",
-    "history",
     "search",
     "github",
     "mcp"
@@ -16,5 +15,5 @@
   "license": "MIT",
   "name": "context",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.13"
+  "version": "0.4.14"
 }

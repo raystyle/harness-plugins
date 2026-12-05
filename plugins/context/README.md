@@ -1,18 +1,14 @@
 # context — 上下文检索插件
 
-对话历史检索(ctxs skill)+ 只读 GitHub 检索(gh-mcp 远程 MCP,八检索工具 + graph 知识图三件套)。遥测查询(openobserve)在 dev 插件。
+只读 GitHub 检索(gh-research skill + gh-mcp 远程 MCP)+ 网页搜索抓取(search-fetch skill + servo-fetch MCP)。对话历史与意图分析走 OpenObserve 遥测(CC 原生遥测 logs 面,查询见 dev 插件 tlm skill;ctxs/ClickHouse 形已退役)。
 
-## skills(2)
+## skills(3)
 
 | skill | 来源 | 用途 |
 |-------|------|------|
-| ctxs | 本仓(命令真源在 agent-primitives) | 已结束请求与历史对话检索 |
-| search-fetch | 本仓(命令真源 servo-fetch) | 网页搜索与抓取:Bing 搜索(JS ETL 提链接)→ 网页正文(Readability);SPA 渲染/截图/全站爬 |
+| search-fetch | 本仓(命令真源 servo-fetch) | 网页搜索与抓取:Bing 搜索(JS ETL 提链接)→ 网页正文(Readability);SPA 渲染/截图/全站爬;CLI+MCP 双命令面 |
 | gh-research | [gh-mcp 仓](https://github.com/raystyle/gh-mcp)官方原文逐字收录 | gh-mcp 十一工具的先例研究流程:定位(搜索)→ 理解(阅读)→ 分析(graph 知识图);含测试套件分析与错误指引 |
-
-## ctxs skill
-
-查已结束的请求与历史对话:`ls [agent]` 看请求头行,`ls <request_id>` 看单请求全链,`search` 跨请求全文检索。命令来自 agent-primitives(`uv tool install`,见 [share README](../share/README.md)),底层引擎为 ClickHouse chdb llm 库。
+| brain-md | 本仓(vault 在 lan-linux2) | 第二大脑 vault:跨项目知识/决策/研究笔记(brain.md MCP) |
 
 ## 远程 MCP(私有网络部署,[ohmymcp](https://github.com/raystyle/ohmymcp) fleet)
 

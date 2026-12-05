@@ -42,8 +42,9 @@ for name, p in listed.items():
         fail.append(f'{name}: marketplace 列出但 {mp} 不存在')
         continue
     d = json.load(io.open(mp, encoding='utf-8'))
-    if d.get('version') != p.get('version'):
-        fail.append(f"{name}: marketplace 版本 {p.get('version')} != plugin.json {d.get('version')}")
+    # 版本单源:marketplace 条目不带 version(官方形),plugin.json 是唯一版本源
+    if p.get('version') is not None:
+        fail.append(f"{name}: marketplace 条目不应带 version(版本单源 plugin.json,官方形)")
     if d.get('description') != p.get('description'):
         fail.append(f'{name}: marketplace description 与 plugin.json 不一致')
     if d.get('license') != 'MIT':
