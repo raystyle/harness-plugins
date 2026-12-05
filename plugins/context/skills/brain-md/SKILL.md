@@ -1,6 +1,6 @@
 ---
 name: brain-md
-description: Second-brain vault (brain.md MCP on lan-linux2:3000) for project-management and knowledge notes — PRDs, plans, decisions (decision-NNNN), research, tracking, cross-project experience — as Markdown with git audit, search and bidirectional wikilinks. Use when the user says 记笔记、写进大脑、第二大脑、vault、笔记仓、查笔记、写回 vault, when md-guard denies an Edit/Write on a non-whitelist .md (the deny reason points here), when starting a requirement that will span sessions (search vault first), or when any project-management content (PRD/plan/research/tracking) or directional decision should be persisted. Do not use for single-repo working state (.claude/memory) or in-repo compliance docs (README/CHANGELOG/CLAUDE.md whitelist).
+description: Second-brain vault (brain.md MCP on lan-linux2:3000) for project-management and knowledge notes — PRDs, plans, decisions (decision-NNNN), research, tracking, cross-project experience — as Markdown with git audit, search and bidirectional wikilinks. Use when the user says 记笔记、写进大脑、第二大脑、vault、笔记仓、查笔记、写回 vault、复盘一下、沉淀经验、总结经验, when md-guard denies an Edit/Write on a non-whitelist .md (the deny reason points here), when starting a requirement that will span sessions (search vault first), or when any project-management content (PRD/plan/research/tracking) or directional decision should be persisted. Do not use for single-repo working state (.claude/memory) or in-repo compliance docs (README/CHANGELOG/CLAUDE.md whitelist).
 ---
 
 # brain-md — 第二大脑 vault(brain.md MCP)
@@ -34,7 +34,7 @@ brain.md = Obsidian 兼容 .md 知识仓 + MCP 工具面 + git autocommit 审计
 
 `<项目名>/` 下五个类型子目录:
 
-- `decisions/` 决策笔记 decision-NNNN.md(frontmatter adr/status)
+- `decisions/` 决策笔记 decision-NNNN.md(frontmatter adr/status;正文背景/决策/备选/后果四节,rejected 也入册)
 - `prds/` 需求文档 prd-<slug>.md
 - `plans/` 计划 plan-<slug>.md(flow 拆解的产物面)
 - `research/` 研究结论 research-<slug>.md(先例研究产出)
