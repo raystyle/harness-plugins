@@ -44,7 +44,7 @@ OTEL_EXPORTER_OTLP_HEADERS="Authorization=Basic <b64>,stream-name=<项目名>"
 
 查询工具来自 openobserve-mcp 远程 MCP(注册面在 mcps 插件)。**schema-first**:先 `StreamList` 定位流,`StreamSchema` 看字段(大小写敏感,UDS 优先),再写 SQL。
 
-工具选择与 SearchSQL traces 已知坑见 [references/query-tools.md](references/query-tools.md)。
+工具选择与 SearchSQL traces 已知坑见 [references/query-tools.md](references/query-tools.md);程序化分析(CI/脚本,不进 MCP 会话)见 [references/mcp2cli.md](references/mcp2cli.md)。
 
 验证式写作:写完先小窗口小 `size` 跑一遍(`start_time`/`end_time` 微秒时间戳,不在 SQL 里写时间谓词),报错读信息修,同错两现或三试不过就停下带错误给用户。
 
