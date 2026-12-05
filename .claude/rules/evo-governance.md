@@ -14,6 +14,9 @@ paths:
 - **写必有流程**:`harness-call flow start` 开轮再动笔——写走 adr 流程(research→pitfalls→implement→decision),改走 refine,规则补全走 spec;流程未开轮就写 = 裸写,flow 状态可查(裸写零豁免)
 - **读必有流程**:读仓先看规则(paths 域已指路)+ 意图轨迹(`harness-call trace` 查这仓改过什么);读知识先 vault 搜索三层(search→tags→list);读业界先 gh-research;零流程盲读 = 重复研究或踩已知坑
 - **新写必有参照**:凡新建文件/新起实现,先找业界参照(gh-mcp 先例研究 / 仓内同形文件)——零参照自创须在决策笔记记原因;参照优先级:仓内标准形 > 业界先例 > 自创
+- **参照必有规则**:参照不是抄形——选中的参照须转成可执行规则或声明(relations kind / hook / rule / 测试),抄回来但没门把守 = 参照流失;先例:md-guard 就是从 herdr-ccoe 三坑判例转成的 deny hook
+- **规则必有标准**:每条规则必须能判定合规——判定物是标准(测试断言/lint 违例输出/门槛数值/触发语),说不出"怎么算违反"的规则是愿望不是规则;标准写进规则正文或挂 relations 声明,不另养文档
+- **标准必须验证合规**:标准定了就要跑——规则生效当轮即造违例确认能红(判例纪律),合规态持续由 lint 六面/测试/ship 门回验;规则长期零触发 = 标准失真,回炉重写(spec verify 节)
 - **参照必有记录**:参照落 vault(brainmd research 笔记)或决策笔记"备选/参照"节——带可回溯的出处(repo/链接/commit),口说无凭;下次同域新写先查既有参照记录(搜索三层),不重复研究
 - **写完必有验证**:写完即验,不留"待验"——代码:红绿测试 + lint 六面 + graph STALE;skill:evals 用例对触发语;hook:实弹载荷三形(命中/放行/fail-open);文档:relations 门把守。验证结果进提交信息,不进事后补验
 - **验证必有流程**:验证也是流程节点不是散动作——ship 五门(tests/lint/graph/validate/gitleaks)flow DAG 收口,门门有结果行;单门深挖走各自 skill,聚合裁定走 ship 报告卡;验证未过 flow 不许 done
