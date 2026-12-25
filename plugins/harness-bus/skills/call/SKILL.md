@@ -48,17 +48,23 @@ iii call engine::functions::list --json '{"search":"resize"}'   # 搜索
 iii call -n ccoe <fn> --help                         # 参数真名与 required
 ```
 
-## 已装函数速查(ccoe 域,全要 -n ccoe)
+## 已装函数速查(全表面 ~440 函数 / 31 worker;回归 2026-12-25 实弹)
+
+**五主 worker(ccoe 域,全要 -n ccoe):**
 
 | worker | 函数面 | 用途 |
 |---|---|---|
 | herdr | `herdr::read::ls/get/screen/wait/machines/status/...` + `herdr::write::send/run/exec/file/handoff/...`(23)+ 私有 `herdr::on-event` | mesh 中控(终端/机器/派单收报) |
-| note | `note::search/get/create/update/list/tags::*/graph/backlinks/...`(19)+ 私有 `note::on-changed` | 知识库(笔记/研究/追踪) |
+| note | `note::search/get/create/update/list/tags::*/graph/backlinks/vault::list/...`(19)+ 私有 `note::on-changed` | 知识库(笔记/研究/追踪;vault 实测 iii-dev/precedents) |
 | grok | `grok::run`(阻塞单轮:prompt 或 messages)/ `grok::start/status/stop/sessions::list`(会话)+ 私有事件两个 | 研究员(两种入参都支持 `model/cwd/session_id/always_approve`) |
-| memory | `memory::save/get/recall/list/pin/supersede/bank::*/rule::*/...`(20) | 跨会话记忆 |
-| directory | `directory::skills::list/get/download`、`directory::registry::workers::list/info`、`directory::search_functions`(42) | 能力发现与技能下载 |
+| memory | `memory::save/get/recall/list/pin/supersede/bank::*/rule::*/...`(20) | 跨会话记忆(list 要 bank;无 bank 时 bank_not_found,先 `bank::list`) |
+| directory | `directory::skills::list(40)/get/download`、`directory::agents/kits/system-prompts::*`、`directory::registry::workers/kits::*`、`directory::search_functions`(42) | 能力发现与技能下载 |
 
-引擎域函数(default,免 -n):`engine::functions::*`、`engine::workers::list`、`engine::observers::list`、`compose::*`、`observability::*`。
+**其余 ccoe 域 worker(挑读函数实测过):** harness(ask 会话,`harness::status` 要 `session_id`)· kanban(boards/activity/agent,project 实测空)· shell(`fs::ls` 等远端文件面+exec)· fp(函数式原语 batch/pipe 系列,要 `value` 参)· state(CAS 键值,`list` 要 `scope`)· secrets(凭据管理)· coder(代码检索)· judge(evaluate)· router(`models::list` 路由模型表)· provider(openai/anthropic/deepseek 图像等)· document(detect/ocr/to-markdown)· ui-runtime(open/close/fence,private 拒)· session/queue/http/context/cron/mcp-server/rbac-proxy
+
+**default 域(免 -n):** `engine::functions::*`、`engine::workers::list`、`engine::logs::list`、`configuration::list`、`observability::*`、`sandbox::*`(沙箱文件/执行面,18 函数)。
+
+**两类坑(回归实测):** ①私有函数直 call 报 FORBIDDEN(ui-runtime::fence/cron::on-tick)——只能 observe;②远端文件面(shell/document/provider 的路径参)在 worker 所在 pod 解析,本机路径形 `C:/...` 报 not found,传 `/...` 前注意 Git Bash 会 mangle 为 `C:/Program Files/Git/...`——用 `//` 前缀或 `--json` 传参防转。
 
 ## observe(事件面)
 
