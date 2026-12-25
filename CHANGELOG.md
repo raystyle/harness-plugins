@@ -11,6 +11,7 @@
 
 ## harness-bus
 
+- **0.3.0** — call skill 新增「编排」节(grok 调研实测):单条 call 阻塞语义、非阻塞三形(exec_bg+事件泵 / durable::publish 队列 / 会话形)、fp::pipe/batch 引擎侧变换四限(不嵌套/shell 拒/preview 8000/外层 timeout)、bash 调度器形与 III_CALL_DEFAULTS、持久反应必须驻留 worker 的边界
 - **0.2.0** — call skill 回归更新(2026-12-25 全表面实弹):速查表扩至 ~440 函数/31 worker(五主 worker 详表 + 26 worker 概览 + default 域清单);新坑入册——私有函数 FORBIDDEN(ui-runtime::fence/cron::on-tick 只能 observe)、远端文件面路径在 pod 解析(Git Bash mangle 防转:双斜杠前缀或 --json 传参);memory bank_not_found 判例(list 先 bank::list);note 返回 MCP content 包装形;harness::status 要 session_id
 - **0.1.0** — 第一个版本:iii-cli skill(舰队使用面——连接 :80 铁律/-n ccoe 命名域/call 五硬规则含参数真名反例/三平台引号差异/observe 事件面/已装函数速查 herdr 23·note 19·grok 7·memory 20·directory 42);专注函数使用,worker 开发面后置
 

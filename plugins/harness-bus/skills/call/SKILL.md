@@ -75,6 +75,21 @@ iii observe -n ccoe note::on-changed --once         # 知识库变更
 
 事件源是私有函数(只能 observe 不能 call);`--filter` 按事件字段过滤,`--once` 取一批即返。持续监听属程序化编排(脚本),会话内单批够用。
 
+## 编排(不写 worker 的能力边界)
+
+`iii call` 单条是**阻塞**的(CLI 等返回或超时;超时 CLI 先断,worker 侧结果拿不到)。非阻塞与编排按需求选层:
+
+| 需求 | 用 | 形态 |
+|---|---|---|
+| 流程串接 | bash 当调度器,逐步 `iii call` | 自己拆 `.value` 信封再喂下一步;隐参走 `III_CALL_DEFAULTS`(键=命名空间,如 `ccoe.fp::size.value`) |
+| 引擎侧变换链 | `fp::pipe`(依赖链)/ `fp::batch`(并行) | 一次调用串纯函数;**不能嵌套**(pipes do not nest);shell/coder 被拒(需 harness fs scope);只返 preview(≤8000 字符),全量要直调 |
+| 副作用 | `shell::exec` / `state::set` / `iii::durable::publish` / `compose::add` | 直调即达;exec 的 stdin 是 JSON 字段非进程 stdin,timeout_ms 超时杀进程返回 `timed_out: true` |
+| 非阻塞长任务 | `shell::exec_bg` + observe `shell::on-job-finished` | 后台执行,完成事件泵通知 |
+| 队列(发布即走) | `iii::durable::publish`(topic+data) | 返回 receipt;消费方异步;`queue::define` 定义函数队列(重试/并发/fifo) |
+| 有状态会话 | `grok::start`/`harness::spawn` 等会话形 | 起完拿 id,轮询或收事件 |
+
+**做不到的(必须写驻留 worker)**:进程退出后仍持续的反应——cron 定时、state 变更响应、队列消费。CLI 的 observe 随进程退出即拆订阅,`engine::observers::*` 无 CLI 持久注册口;这类要 worker 里 `iii.observe` 常驻注册。CLI 也无脚本/REPL/exec 子命令。
+
 ## 边界
 
 - 本 skill 专注函数使用(call/observe);worker 开发(Rust SDK/装配/部署)另行成 skill,不在本面
