@@ -1,5 +1,5 @@
 // statusline 渲染:stdin JSON(CC 传入)→ 六行状态。
-// L1 Model/Ctx/Time │ L2 MCP │ L3 LSP │ L4 Git │ L5 Cron │ L6 HOOK
+// L1 Model/Ctx/Time │ L2 Git │ L3 Cron │ L4 HOOK
 use crate::gitinfo;
 use crate::util;
 use serde_json::Value;
@@ -8,8 +8,6 @@ use std::fmt::Write as _;
 const R: &str = "\x1b[0m";
 const C_MODEL: &str = "\x1b[36m";
 const C_TIME: &str = "\x1b[37m";
-const C_MCP: &str = "\x1b[35m";
-const C_LSP: &str = "\x1b[33m";
 const C_GIT: &str = "\x1b[34m";
 const C_DIR: &str = "\x1b[37m";
 const C_KEY: &str = "\x1b[2m";
@@ -20,19 +18,38 @@ pub fn render() {
     let Some(raw) = util::read_stdin() else {
         return;
     };
+    if std::env::var("HC_DEBUG").ok().as_deref() == Some("1") {
+        let cwd = std::env::var("CLAUDE_PROJECT_DIR")
+            .or_else(|_| std::env::var("PWD"))
+            .unwrap_or_default();
+        if let Some(root) = crate::util::project_root(&cwd) {
+            let dir = root.join(".claude/state");
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = std::fs::write(dir.join("statusline-payload.json"), &raw);
+        }
+    }
     let Ok(j) = serde_json::from_str::<Value>(&raw) else {
         return;
     };
-    let model = j.get("model").and_then(|m| m.as_str()).unwrap_or("").to_string();
+    let model = j
+        .get("model")
+        .and_then(|m| m.get("display_name"))
+        .and_then(|n| n.as_str())
+        .unwrap_or("").to_string();
     let cwd = j.get("workspace").and_then(|w| w.get("current_dir")).and_then(|c| c.as_str()).unwrap_or("").to_string();
-    let duration_ms = j.get("duration_ms").and_then(|d| d.as_i64()).unwrap_or(0);
-    let ctx_pct = j
-        .get("context")
-        .and_then(|c| c.get("used_percentage"))
-        .and_then(|p| p.as_i64())
+    let duration_ms = j
+        .get("cost")
+        .and_then(|c| c.get("total_duration_ms"))
+        .and_then(|d| d.as_i64())
         .unwrap_or(0);
-    let ctx_used = j.get("context").and_then(|c| c.get("used_tokens")).and_then(|t| t.as_i64()).unwrap_or(0);
-    let ctx_total = j.get("context").and_then(|c| c.get("total_tokens")).and_then(|t| t.as_i64()).unwrap_or(0);
+    let cw = j.get("context_window").cloned().unwrap_or(serde_json::json!({}));
+    let ctx_pct = cw.get("used_percentage").and_then(|p| p.as_f64()).unwrap_or(0.0);
+    let ctx_used = cw
+        .get("current_usage")
+        .and_then(|u| u.get("input_tokens"))
+        .and_then(|t| t.as_i64())
+        .unwrap_or(0);
+    let ctx_total = cw.get("context_window_size").and_then(|t| t.as_i64()).unwrap_or(0);
 
     let mut out = String::new();
     let sep = format!(" {C_KEY}│{R} ");
@@ -49,13 +66,6 @@ pub fn render() {
     );
     let _ = writeln!(out, "{line1}");
 
-    // ── L2/L3: MCP / LSP(从 session 的 mcp_servers/lsp_servers 字段)──
-    if let Some(mcp) = server_names(&j, "mcp_servers") {
-        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
-    }
-    if let Some(lsp) = server_names(&j, "lsp_servers") {
-        let _ = writeln!(out, "{C_KEY}LSP:{R} {C_LSP}{}{R}", lsp.join("·"));
-    }
 
     // ── L4: Branch/Tag/Staged/Modified/Untracked │ Dir ──
     let cwd_disp = cwd.replace('\\', "/");
@@ -88,32 +98,19 @@ pub fn render() {
     print!("{out}");
 }
 
-fn server_names(j: &Value, key: &str) -> Option<Vec<String>> {
-    let arr = j.get(key).and_then(|v| v.as_array())?;
-    let names: Vec<String> = arr
-        .iter()
-        .filter_map(|s| s.get("name").and_then(|n| n.as_str()).map(String::from))
-        .collect();
-    if names.is_empty() {
-        None
-    } else {
-        Some(names)
-    }
-}
-
-fn ctx_colors(pct: i64) -> (&'static str, &'static str) {
-    if pct >= 80 {
+fn ctx_colors(pct: f64) -> (&'static str, &'static str) {
+    if pct >= 80.0 {
         ("\x1b[31m", "\x1b[31m")
-    } else if pct >= 60 {
+    } else if pct >= 60.0 {
         ("\x1b[33m", "\x1b[33m")
     } else {
         ("\x1b[32m", "\x1b[32m")
     }
 }
 
-fn ctx_bar(pct: i64, c_f: &'static str) -> String {
-    let pct = pct.clamp(0, 100);
-    let filled = (pct / 10) as usize;
+fn ctx_bar(pct: f64, c_f: &'static str) -> String {
+    let pct = pct.clamp(0.0, 100.0);
+    let filled = (pct / 10.0) as usize;
     let mut s = String::new();
     let _ = write!(s, "{c_f}");
     for _ in 0..filled {
