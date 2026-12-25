@@ -88,7 +88,26 @@ iii observe -n ccoe note::on-changed --once         # 知识库变更
 | 队列(发布即走) | `iii::durable::publish`(topic+data) | 返回 receipt;消费方异步;`queue::define` 定义函数队列(重试/并发/fifo) |
 | 有状态会话 | `grok::start`/`harness::spawn` 等会话形 | 起完拿 id,轮询或收事件 |
 
-**做不到的(必须写驻留 worker)**:进程退出后仍持续的反应——cron 定时、state 变更响应、队列消费。CLI 的 observe 随进程退出即拆订阅,`engine::observers::*` 无 CLI 持久注册口;这类要 worker 里 `iii.observe` 常驻注册。CLI 也无脚本/REPL/exec 子命令。
+**做不到的(必须写驻留 worker)**:进程退出后仍持续的反应——cron 定时、state 变更响应、队列消费。CLI 的 observe 随进程退出即拆订阅,`engine::observers::*` 无 CLI 持久注册口;这类要 worker 里 `iii.observe` 常驻注册,或走 code-runner 脚本形(下节)。CLI 也无脚本/REPL/exec 子命令。
+
+## 脚本 worker(code-runner,已部署)
+
+**写 JS/Python 脚本即 worker,不写 Rust 不上 pod**:
+
+```bash
+# 一次性跑(沙箱:V8 isolate/CPython-WASM,无网络无 fs 无 npm/pip 包)
+iii call -n ccoe code-runner::run lang=node code='return 2 + 2'   # → result: 4
+# 保活 runtime:keep=true 返回 runtime_id,同 globals/scratch 复用
+# 发布成持久总线函数(outlives runtime,全舰队可调)
+iii call -n ccoe code-runner::register_function function_id=demo::greet lang=node   source='export async function handler(p) { return { hi: p.name } }' description="一句话"
+iii call -n ccoe demo::greet name=iii        # → { "hi": "iii" }
+iii call -n ccoe code-runner::teardown namespace=demo   # 拆(或按 runtime_id)
+```
+
+- 脚本内有 **`iii` 全局**:`await iii.call({function_id, payload})` 调总线任何函数、`iii.observe(source, target)` 事件驱动、`iii.registerFunction(id, handler)` runtime 内临时函数——**持久反应(cron/state/队列)可用 code-runner 脚本承载**,不必写 Rust worker
+- source 形:node 是 `export async function handler(payload)`,python 是 `def handler(payload)`
+- 输出帽:result 32KB / stdout+stderr 16KB(超限整体替换成标记,不截断);`result` 直接回返回值
+- 失败语义:脚本报错是响应(exit_code/stderr)不是总线错误;只有基建错(超时/资源杀)才报 error
 
 ## 边界
 
