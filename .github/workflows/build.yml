@@ -1,0 +1,39 @@
+name: build
+# 三平台编译门禁 + 插件校验
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.3.1
+      - run: cargo build --release
+      - run: cargo test --release
+      - name: upload binary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: harness-call-${{ matrix.os }}
+          path: |
+            target/release/harness-call
+            target/release/harness-call.exe
+          if-no-files-found: ignore
+
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.3.1
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code@latest
+      - name: Validate plugins
+        run: claude plugin validate plugins/config

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
+  "description": "私有 Claude Code 插件市场(单插件):config(statusline 状态栏 + hook 基建,Rust 单二进制 harness-call,fail-open)。",
+  "metadata": {
+    "description": "私有 Claude Code 插件市场(单插件):config(statusline 状态栏 + hook 基建,Rust 单二进制 harness-call,fail-open)。"
+  },
+  "name": "harness-plugins",
+  "owner": {
+    "name": "raystyle"
+  },
+  "plugins": [
+    {
+      "category": "productivity",
+      "description": "statusline 状态栏 + hook 基建(bash-fix 路径修复/tool-hint 提示三面),Rust 单二进制 harness-call,fail-open。",
+      "name": "config",
+      "source": "./plugins/config"
+    }
+  ]
+}

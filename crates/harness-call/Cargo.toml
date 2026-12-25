@@ -1,0 +1,9 @@
+[package]
+name = "harness-call"
+description = "statusline renderer + hook dispatcher for Claude Code (single binary, fail-open)"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde_json = "1"

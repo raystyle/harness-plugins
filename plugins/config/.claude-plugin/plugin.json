@@ -1,0 +1,65 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "statusline 状态栏 + hook 基建(bash-fix 路径修复/tool-hint 提示三面),Rust 单二进制 harness-call,fail-open。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/config",
+  "keywords": [
+    "config",
+    "hook",
+    "statusline",
+    "rust"
+  ],
+  "license": "MIT",
+  "name": "config",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.1.0",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-post",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-edit",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-fail",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh bash-fix",
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ]
+  }
+}
