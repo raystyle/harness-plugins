@@ -8,3 +8,7 @@
 ## harness-bash-hooks
 
 - **0.1.0** — 第一个版本:Bash hook 四注册(bash-fix Windows 盘符路径修复/tool-hint-post 提示/tool-hint-fail 修复提示/tool-hint-edit 注释纪律),派发由共享二进制 harness-call,fail-open;本地 debug 日志 HC_DEBUG=1
+
+## harness-iii
+
+- **0.1.0** — 第一个版本:iii-cli skill(舰队使用面——连接 :80 铁律/-n ccoe 命名域/call 五硬规则含参数真名反例/三平台引号差异/observe 事件面/已装函数速查 herdr 23·note 19·grok 7·memory 20·directory 42);专注函数使用,worker 开发面后置

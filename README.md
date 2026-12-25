@@ -1,11 +1,12 @@
-# harness-plugins — 状态栏与 Bash hook 双插件
+# harness-plugins — 状态栏 · Bash hook · iii 总线插件
 
-harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugins) 插件市场仓:两个插件共享一个 Rust 单二进制 harness-call,fail-open。
+harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugins) 插件市场仓:三个插件:状态栏、Bash hook 面与 iii 总线使用。
 
 | 插件 | 能力 |
 |------|------|
 | harness-statusline | statusline 状态栏(Model/Ctx 色阶条/Time/MCP/LSP/Git/Cron/HOOK 渲染) |
 | harness-bash-hooks | Bash hook 面:bash-fix(Windows 盘符路径修复)+ tool-hint 提示三面 |
+| harness-iii | iii 总线使用:iii-cli skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
 
 ## 安装
 
@@ -13,6 +14,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugin
 /plugin marketplace add raystyle/harness-plugins
 /plugin install harness-statusline@harness-plugins
 /plugin install harness-bash-hooks@harness-plugins
+/plugin install harness-iii@harness-plugins
 ```
 
 装后跑一次 setup(构建二进制 + statusline 接线;升版重跑即刷新):
@@ -26,11 +28,12 @@ hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`H
 ## 仓库结构
 
 ```text
-.claude-plugin/marketplace.json   市场清单(双插件)
+.claude-plugin/marketplace.json   市场清单(三插件)
 .github/workflows/build.yml        CI(三平台编译+测试 / 插件校验+shellcheck)
 crates/harness-call/               Rust 单二进制(statusline 渲染 + hook 派发)
 plugins/harness-statusline/        状态栏插件(渲染 + setup)
 plugins/harness-bash-hooks/        Bash hook 插件(四注册)
+plugins/harness-iii/               iii 总线使用插件(iii-cli skill)
 ```
 
 ## 升版纪律

@@ -1,0 +1,75 @@
+---
+name: iii-cli
+description: "iii bus fleet usage — call functions (herdr mesh, note knowledge base, grok research, memory, directory), observe event sources, wrapper and quoting rules per platform (zsh/bash/pwsh). Fleet facts: III_URL must be explicit ws://iii-engine.ts.d3fend.cn:80, namespace ccoe needs -n, long functions need --timeout-ms. Use when the user says iii、总线、调 worker、iii call、iii observe、派单给 grok、查 note 知识库, or an agent must operate herdr mesh / note / grok / memory / directory functions over the iii bus. Do not use for writing a new worker (iii-worker skill)."
+---
+
+# iii-cli — iii 总线使用(舰队实况)
+
+一句话:**iii CLI 即总线 CLI**——所有 worker、agent、工具都是引擎上的函数(`service::name`),`iii call` 直调任何函数,`iii observe` 订阅事件。官方通用手册(权威参考,引用不照抄):`iii call -n ccoe directory::skills::get id=iii`。
+
+## 连接(头号坑)
+
+**III_URL 必须显式 `ws://iii-engine.ts.d3fend.cn:80`**——不带端口会默认 49134,必超时:
+
+```bash
+export III_URL="ws://iii-engine.ts.d3fend.cn:80"   # bash/zsh
+setx III_URL "ws://iii-engine.ts.d3fend.cn:80"     # Windows(新进程生效)
+```
+
+未设 env 时可用 `--engine ws://iii-engine.ts.d3fend.cn:80` 单次调用覆盖。会话早于 env 设置时(进程继承旧环境),shell `export` 或新终端取用户 env 再导。
+
+## wrapper 与平台差异
+
+两台机已配 wrapper(自动对 `call`/`observe`/`trigger` 补 `-n ccoe`,已有 `-n` 不动):Mac zsh 的 `~/.zshrc` / Mac bash 的 `~/.bashrc` / Win pwsh 的 `iii-wrapper.ps1` 加 `$PROFILE`。**Claude Code 内置 bash 无 wrapper**——显式 `-n ccoe` 是最稳形,本文示例一律带。
+
+**引号规则(最高频平台坑)**:Win cmd 吃嵌套引号和双横线开头的词;JSON 单引号形(`--json '{"a":1}'`)在 pwsh 失效。安全形:
+
+- bash/zsh: `iii call -n ccoe <fn> key="带空格 值"` 与 `--json '{"search":"x"}'` 原样
+- pwsh: kv 引号可省,payload 走 `--json '{\"search\":\"x\"}'` 转义形
+- cmd: payload 参数用文件或 pwsh 中转,不嵌套引号
+
+## call 语法与五条硬规则
+
+```bash
+iii call -n ccoe <fn> [key=value ...] [--json '<obj>'] [--timeout-ms N]
+```
+
+1. **参数真名先查**(`--help`,实测错误基线最高频):`terminal=` 不是 `t=`;`name=` 不是 `key=`;doc 写读要 `version=`;检索函数是 `query=` 不是 `statement=`。跑了才知道参数错 = 白跑一次,先 `iii call -n ccoe <fn> --help` 再调
+2. **value 先试 JSON**:`lines=50` / `labels='{"env":"prod"}'`(对象/数组/布尔按 JSON 字面量)
+3. **--json 与 kv 浅合并**:同键 kv 胜;`--json '{"search":"relate"}'` 做复杂检索
+4. **长函数必须 --timeout-ms**(默认 30000):`grok::run`/`herdr::write::handoff` 这类 5-10 分钟任务给 `--timeout-ms 600000`;带流函数默认不限,显式设了才受制
+5. **报错读尾**:`function_not_found` 报错尾行是 `It is registered in namespace(s): ccoe.`——漏 `-n ccoe` 的自愈指路;`invocation_failed` 带根因与 stacktrace 尾行
+
+## 发现面
+
+```bash
+iii call engine::functions::list                    # 全函数清单(默认域)
+iii call engine::functions::list --json '{"search":"resize"}'   # 搜索
+iii call -n ccoe <fn> --help                         # 参数真名与 required
+```
+
+## 已装函数速查(ccoe 域,全要 -n ccoe)
+
+| worker | 函数面 | 用途 |
+|---|---|---|
+| herdr | `herdr::read::ls/get/screen/wait/machines/status/...` + `herdr::write::send/run/exec/file/handoff/...`(23)+ 私有 `herdr::on-event` | mesh 中控(终端/机器/派单收报) |
+| note | `note::search/get/create/update/list/tags::*/graph/backlinks/...`(19)+ 私有 `note::on-changed` | 知识库(笔记/研究/追踪) |
+| grok | `grok::run`(阻塞单轮:prompt 或 messages)/ `grok::start/status/stop/sessions::list`(会话)+ 私有事件两个 | 研究员(两种入参都支持 `model/cwd/session_id/always_approve`) |
+| memory | `memory::save/get/recall/list/pin/supersede/bank::*/rule::*/...`(20) | 跨会话记忆 |
+| directory | `directory::skills::list/get/download`、`directory::registry::workers::list/info`、`directory::search_functions`(42) | 能力发现与技能下载 |
+
+引擎域函数(default,免 -n):`engine::functions::*`、`engine::workers::list`、`engine::observers::list`、`compose::*`、`observability::*`。
+
+## observe(事件面)
+
+```bash
+iii observe -n ccoe herdr::on-event --once          # mesh 事件批次(状态变化/报告/心跳)
+iii observe -n ccoe note::on-changed --once         # 知识库变更
+```
+
+事件源是私有函数(只能 observe 不能 call);`--filter` 按事件字段过滤,`--once` 取一批即返。持续监听属程序化编排(脚本),会话内单批够用。
+
+## 边界
+
+- 本 skill 专注函数使用(call/observe);worker 开发(Rust SDK/装配/部署)另行成 skill,不在本面
+- 官方通用语义(observe 深机制/Enqueue/observer 契约/TS SDK)→ 官方底稿 `directory::skills::get id=iii`,本 skill 不复述

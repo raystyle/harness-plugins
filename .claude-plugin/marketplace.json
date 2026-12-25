@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面),共享 Rust 单二进制 harness-call,fail-open。",
+  "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面)+ harness-iii(iii 总线使用),Rust 单二进制与 iii CLI,fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面),共享 Rust 单二进制 harness-call,fail-open。"
+    "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面)+ harness-iii(iii 总线使用),Rust 单二进制与 iii CLI,fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -20,6 +20,12 @@
       "description": "Bash hook 面:bash-fix(Windows 盘符反斜杠路径修复)+ tool-hint 提示三面(命令后提示/失败修复提示/注释纪律),Rust 单二进制 harness-call 派发,fail-open。",
       "name": "harness-bash-hooks",
       "source": "./plugins/harness-bash-hooks"
+    },
+    {
+      "category": "productivity",
+      "description": "iii 总线使用 skill:iii-cli(舰队使用面——连接 :80 铁律/-n ccoe 命名域/call 五硬规则/三平台引号差异/observe 事件面/已装函数速查 herdr/note/grok/memory/directory)。",
+      "name": "harness-iii",
+      "source": "./plugins/harness-iii"
     }
   ]
 }
