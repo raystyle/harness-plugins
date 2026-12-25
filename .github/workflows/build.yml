@@ -37,3 +37,6 @@ jobs:
         run: npm install -g @anthropic-ai/claude-code@latest
       - name: Validate plugins
         run: claude plugin validate plugins/config
+      - name: Shellcheck
+        run: |
+          find . -name '*.sh' -not -path './target/*' -print0 | xargs -0 -n1 shellcheck

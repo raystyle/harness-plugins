@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# harness-call 部署器:构建 + 部署 + statusline 接线。
+# harness-call 部署器(harness-statusline 插件):构建 + 部署 + statusline 接线。
 # 用法:装好 config 插件后跑一次(升版后重跑)。
 #   bash plugins/config/scripts/setup-harness-call.sh
 set -euo pipefail
@@ -30,7 +30,7 @@ fi
 
 # ── 2. 部署 ──
 cp -f "$exe" "$bin_dir/harness-call"
-echo "二进制已部署:$bin_dir/harness-call($("$bin_dir/harness-call" version 2>/dev/null || echo "?))"
+echo "二进制已部署:$bin_dir/harness-call($("$bin_dir/harness-call" version 2>/dev/null || echo '?')"
 
 # ── 3. statusline 接线(幂等;保留 settings 其余字段)──
 render_entry="$bin_dir/harness-call-render.sh"

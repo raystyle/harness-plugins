@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场(单插件):config(statusline 状态栏 + hook 基建,Rust 单二进制 harness-call,fail-open)。",
+  "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面),共享 Rust 单二进制 harness-call,fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场(单插件):config(statusline 状态栏 + hook 基建,Rust 单二进制 harness-call,fail-open)。"
+    "description": "私有 Claude Code 插件市场:harness-statusline(状态栏)+ harness-bash-hooks(Bash hook 面),共享 Rust 单二进制 harness-call,fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -11,9 +11,15 @@
   "plugins": [
     {
       "category": "productivity",
-      "description": "statusline 状态栏 + hook 基建(bash-fix 路径修复/tool-hint 提示三面),Rust 单二进制 harness-call,fail-open。",
-      "name": "config",
-      "source": "./plugins/config"
+      "description": "statusline 状态栏:Model/Ctx 色阶进度条/Time/MCP/LSP/Git(Branch+Tag+N/计数/Dir)/Cron/HOOK 渲染,Rust 单二进制 harness-call。setup 一次接线,升版重跑即刷新。",
+      "name": "harness-statusline",
+      "source": "./plugins/harness-statusline"
+    },
+    {
+      "category": "productivity",
+      "description": "Bash hook 面:bash-fix(Windows 盘符反斜杠路径修复)+ tool-hint 提示三面(命令后提示/失败修复提示/注释纪律),Rust 单二进制 harness-call 派发,fail-open。",
+      "name": "harness-bash-hooks",
+      "source": "./plugins/harness-bash-hooks"
     }
   ]
 }
