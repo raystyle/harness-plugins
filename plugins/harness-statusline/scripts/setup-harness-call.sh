@@ -11,19 +11,39 @@ settings_file="$HOME/.claude/settings.json"
 mkdir -p "$bin_dir"
 
 # ── 1. 构建 ──
-crate_dir="$plugin_root/../../crates/harness-call"
+# crate 寻址三序:插件目录在仓结构内(开发态)> marketplace 克隆(缓存安装态)> 仓库根(手动开发)。
+# 找不到源码时若部署位已有二进制则沿用并告警(不静默失败也不瞎覆盖),全无则报错退出。
 exe=""
-if command -v cargo >/dev/null 2>&1; then
-  echo "── cargo build --release ──"
-  (cd "$crate_dir/../.." && cargo build --release --quiet)
-  exe="$(cd "$crate_dir/../.." && pwd)/target/release/harness-call"
+repo_root=""
+for candidate in \
+  "$plugin_root/../.." \
+  "$HOME/.claude/plugins/marketplaces/harness-plugins" \
+  "$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." 2>/dev/null && pwd)"; do
+  if [ -f "$candidate/crates/harness-call/Cargo.toml" ]; then
+    repo_root="$candidate"
+    break
+  fi
+done
+if [ -n "$repo_root" ]; then
+  if ! command -v cargo >/dev/null 2>&1; then
+    echo "setup: 有源码但无 cargo——装 Rust(rustup)后重跑" >&2
+    [ -f "$bin_dir/harness-call" ] && echo "setup: 沿用现有二进制 $("$bin_dir/harness-call" version 2>/dev/null)" >&2
+    exit 1
+  fi
+  echo "── cargo build --release(源:$repo_root)──"
+  (cd "$repo_root" && cargo build --release --quiet)
+  exe="$repo_root/target/release/harness-call"
 else
   # 预投放二进制(仓内 scripts/bin/<triple>/)
   for pre in "$plugin_root/scripts/bin/"*/harness-call; do
     [ -f "$pre" ] && exe="$pre" && break
   done
   if [ -z "$exe" ]; then
-    echo "setup: 无 cargo 且无预投放二进制——装 Rust(rustup)后重跑,或投放产物到 scripts/bin/<triple>/" >&2
+    if [ -f "$bin_dir/harness-call" ]; then
+      echo "setup: 无源码无预投放——沿用现有二进制 $("$bin_dir/harness-call" version 2>/dev/null)" >&2
+      exit 0
+    fi
+    echo "setup: 无 cargo 无源码无预投放——装 Rust(rustup)后重跑,或投放产物到 scripts/bin/<triple>/" >&2
     exit 1
   fi
 fi
