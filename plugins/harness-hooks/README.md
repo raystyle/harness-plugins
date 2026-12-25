@@ -1,6 +1,6 @@
-# harness-bash-hooks — Bash hook 面
+# harness-hooks — hook 面
 
-Bash 域的四个 hook(实现由 Rust 单二进制 harness-call 派发,fail-open):
+四个 hook(Bash 域三个 + 文件编辑域一个)(实现由 Rust 单二进制 harness-call 派发,fail-open):
 
 | hook | 事件 | 行为 |
 |-----|------|------|
@@ -13,6 +13,6 @@ Bash 域的四个 hook(实现由 Rust 单二进制 harness-call 派发,fail-open
 
 ## 二进制依赖
 
-hook.sh 解析序:预部署稳定位 `~/.config/harness-plugins/bin/harness-call`([harness-statusline](../harness-statusline/README.md) 的 setup 部署)→ 仓内 target(开发态)→ 缺失静默放行。只装本插件时跑一次本目录 `setup.sh`(转发 harness-statusline 的部署器)。
+hook.sh 解析序:预部署稳定位 `~/.config/harness-plugins/bin/harness-call`([harness-line](../harness-line/README.md) 的 setup 部署)→ 仓内 target(开发态)→ 缺失静默放行。只装本插件时跑一次本目录 `setup.sh`(转发 harness-line 的部署器)。
 
 调试:`HC_DEBUG=1`(hook 派发落 `<项目根>/.claude/state/hook-debug.log`)。

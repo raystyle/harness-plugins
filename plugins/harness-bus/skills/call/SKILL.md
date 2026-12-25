@@ -1,9 +1,9 @@
 ---
-name: iii-cli
-description: "iii bus fleet usage — call functions (herdr mesh, note knowledge base, grok research, memory, directory), observe event sources, wrapper and quoting rules per platform (zsh/bash/pwsh). Fleet facts: III_URL must be explicit ws://iii-engine.ts.d3fend.cn:80, namespace ccoe needs -n, long functions need --timeout-ms. Use when the user says iii、总线、调 worker、iii call、iii observe、派单给 grok、查 note 知识库, or an agent must operate herdr mesh / note / grok / memory / directory functions over the iii bus. Do not use for writing a new worker (iii-worker skill)."
+name: call
+description: "iii bus function calling — call functions (herdr mesh, note knowledge base, grok research, memory, directory), observe event sources, wrapper and quoting rules per platform (zsh/bash/pwsh). Fleet facts: III_URL must be explicit ws://iii-engine.ts.d3fend.cn:80, namespace ccoe needs -n, long functions need --timeout-ms. Use when the user says iii、总线、调 worker、iii call、iii observe、派单给 grok、查 note 知识库, or an agent must operate herdr mesh / note / grok / memory / directory functions over the iii bus. Do not use for writing a new worker (iii-worker skill)."
 ---
 
-# iii-cli — iii 总线使用(舰队实况)
+# call — iii 总线函数调用(舰队实况)
 
 一句话:**iii CLI 即总线 CLI**——所有 worker、agent、工具都是引擎上的函数(`service::name`),`iii call` 直调任何函数,`iii observe` 订阅事件。官方通用手册(权威参考,引用不照抄):`iii call -n ccoe directory::skills::get id=iii`。
 

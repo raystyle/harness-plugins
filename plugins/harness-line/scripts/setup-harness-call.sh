@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# harness-call 部署器(harness-statusline 插件):构建 + 部署 + statusline 接线。
+# harness-call 部署器(harness-line 插件):构建 + 部署 + statusline 接线。
 # 用法:装好 config 插件后跑一次(升版后重跑)。
 #   bash plugins/config/scripts/setup-harness-call.sh
 set -euo pipefail

@@ -4,7 +4,7 @@
     "name": "raystyle"
   },
   "description": "Bash hook 面:bash-fix(Windows 盘符反斜杠路径修复)+ tool-hint 提示三面(命令后提示/失败修复提示/注释纪律),Rust 单二进制 harness-call 派发,fail-open。",
-  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-bash-hooks",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-hooks",
   "keywords": [
     "bash",
     "hooks",
@@ -12,7 +12,7 @@
     "path"
   ],
   "license": "MIT",
-  "name": "harness-bash-hooks",
+  "name": "harness-hooks",
   "repository": "https://github.com/raystyle/harness-plugins",
   "version": "0.1.0",
   "hooks": {

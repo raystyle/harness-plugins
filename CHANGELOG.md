@@ -1,14 +1,18 @@
 # Changelog
 
-## harness-statusline
+## harness-line
 
 - **0.1.1** — setup crate 寻址三序:缓存安装态(无 crates/)回退 marketplace 克隆;无源码时沿用现有二进制并告警,不静默跳过(Mac 实弹:构建失败后部署位残留 0.8.4 旧件);shellcheck SC2086 修
 - **0.1.0** — 第一个版本:statusline 渲染器(Model/Ctx 色阶条/Time/MCP/LSP/Git Tag+N/Dir/Cron/HOOK 行),setup 构建部署 harness-call 二进制 + statusLine 接线
 
-## harness-bash-hooks
+## harness-hooks
 
 - **0.1.0** — 第一个版本:Bash hook 四注册(bash-fix Windows 盘符路径修复/tool-hint-post 提示/tool-hint-fail 修复提示/tool-hint-edit 注释纪律),派发由共享二进制 harness-call,fail-open;本地 debug 日志 HC_DEBUG=1
 
-## harness-iii
+## harness-bus
 
 - **0.1.0** — 第一个版本:iii-cli skill(舰队使用面——连接 :80 铁律/-n ccoe 命名域/call 五硬规则含参数真名反例/三平台引号差异/observe 事件面/已装函数速查 herdr 23·note 19·grok 7·memory 20·directory 42);专注函数使用,worker 开发面后置
+
+## 仓库级
+
+- **命名统一** — 插件三件改名:harness-statusline → harness-line(缩写)、harness-bash-hooks → harness-hooks(去 Bash 域限定,hook 面含 Edit/Write 域)、harness-iii → harness-bus(能力域风格)+ skill iii-cli → call(动作名,与插件名不重叠)

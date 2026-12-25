@@ -1,26 +1,26 @@
-# harness-plugins — 状态栏 · Bash hook · iii 总线插件
+# harness-plugins — 状态栏 · hook · iii 总线插件
 
 harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugins) 插件市场仓:三个插件:状态栏、Bash hook 面与 iii 总线使用。
 
 | 插件 | 能力 |
 |------|------|
-| harness-statusline | statusline 状态栏(Model/Ctx 色阶条/Time/MCP/LSP/Git/Cron/HOOK 渲染) |
-| harness-bash-hooks | Bash hook 面:bash-fix(Windows 盘符路径修复)+ tool-hint 提示三面 |
-| harness-iii | iii 总线使用:iii-cli skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
+| harness-line | statusline 状态栏(Model/Ctx 色阶条/Time/MCP/LSP/Git/Cron/HOOK 渲染) |
+| harness-hooks | Bash hook 面:bash-fix(Windows 盘符路径修复)+ tool-hint 提示三面 |
+| harness-bus | iii 总线使用:call skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
 
 ## 安装
 
 ```text
 /plugin marketplace add raystyle/harness-plugins
-/plugin install harness-statusline@harness-plugins
-/plugin install harness-bash-hooks@harness-plugins
-/plugin install harness-iii@harness-plugins
+/plugin install harness-line@harness-plugins
+/plugin install harness-hooks@harness-plugins
+/plugin install harness-bus@harness-plugins
 ```
 
 装后跑一次 setup(构建二进制 + statusline 接线;升版重跑即刷新):
 
 ```bash
-bash ~/.claude/plugins/cache/harness-plugins/harness-statusline/<版本>/scripts/setup.sh
+bash ~/.claude/plugins/cache/harness-plugins/harness-line/<版本>/scripts/setup.sh
 ```
 
 hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`HC_DEBUG=1`(hook 派发落 `<项目根>/.claude/state/hook-debug.log`)。
@@ -31,9 +31,9 @@ hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`H
 .claude-plugin/marketplace.json   市场清单(三插件)
 .github/workflows/build.yml        CI(三平台编译+测试 / 插件校验+shellcheck)
 crates/harness-call/               Rust 单二进制(statusline 渲染 + hook 派发)
-plugins/harness-statusline/        状态栏插件(渲染 + setup)
-plugins/harness-bash-hooks/        Bash hook 插件(四注册)
-plugins/harness-iii/               iii 总线使用插件(iii-cli skill)
+plugins/harness-line/        状态栏插件(渲染 + setup)
+plugins/harness-hooks/        Bash hook 插件(四注册)
+plugins/harness-bus/               iii 总线调用插件(call skill)
 ```
 
 ## 升版纪律

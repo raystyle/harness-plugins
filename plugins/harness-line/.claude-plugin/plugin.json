@@ -4,14 +4,14 @@
     "name": "raystyle"
   },
   "description": "statusline 状态栏:Model/Ctx 色阶进度条/Time/MCP/LSP/Git(Branch+Tag+N/计数/Dir)/Cron/HOOK 渲染,Rust 单二进制 harness-call。setup 一次接线,升版重跑即刷新。",
-  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-statusline",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-line",
   "keywords": [
     "statusline",
     "status",
     "rust"
   ],
   "license": "MIT",
-  "name": "harness-statusline",
+  "name": "harness-line",
   "repository": "https://github.com/raystyle/harness-plugins",
   "version": "0.1.1"
 }

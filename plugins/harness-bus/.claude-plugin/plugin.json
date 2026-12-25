@@ -1,0 +1,18 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "iii 总线使用 skill(call):连接 :80 铁律/-n ccoe 命名域/call 五硬规则/三平台引号差异/observe 事件面/已装函数速查。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-bus",
+  "keywords": [
+    "iii",
+    "bus",
+    "worker",
+    "cli"
+  ],
+  "license": "MIT",
+  "name": "harness-bus",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.1.0"
+}

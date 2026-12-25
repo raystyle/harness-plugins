@@ -1,6 +1,6 @@
-# harness-iii — iii 总线使用
+# harness-bus — iii 总线使用
 
-单 skill **iii-cli**:iii CLI 即总线 CLI——`iii call` 直调引擎上任何函数,`iii observe` 订阅事件源。
+单 skill **call**:iii CLI 即总线 CLI——`iii call` 直调引擎上任何函数,`iii observe` 订阅事件源。
 
 | 面 | 要点 |
 |---|---|

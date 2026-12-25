@@ -1,6 +1,6 @@
-# harness-statusline — 状态栏
+# harness-line — 状态栏
 
-statusline 状态栏渲染器,Rust 单二进制 **harness-call**(与 [harness-bash-hooks](../harness-bash-hooks/README.md) 共享同一二进制)。
+statusline 状态栏渲染器,Rust 单二进制 **harness-call**(与 [harness-hooks](../harness-hooks/README.md) 共享同一二进制)。
 
 ## 渲染面
 
@@ -13,7 +13,7 @@ statusline 状态栏渲染器,Rust 单二进制 **harness-call**(与 [harness-ba
 ## 快速开始
 
 ```bash
-bash plugins/harness-statusline/scripts/setup.sh
+bash plugins/harness-line/scripts/setup.sh
 ```
 
 setup 做:cargo 构建 → 二进制落 `~/.config/harness-plugins/bin/harness-call` → statusLine 接线(升版免改 settings,重跑 setup 即刷新)。
