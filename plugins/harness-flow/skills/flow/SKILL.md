@@ -5,7 +5,7 @@ description: "Development task flow over the .flow/ graph — plan tasks as a di
 
 # flow — 开发任务流程(.flow/ 任务图 × Task 工具)
 
-一句话:**单次开发任务 = 一张有向有环图**——计划时定 `NEXT` 执行序(树/DAG),执行中发现的新工作回连 `BACK` 边(环)指回已完节点;`.flow/` markdown 库是图真相(含回连与 why),Task 工具(TaskCreate/TaskUpdate)是执行驱动(Goal 行进度/任务面板)。
+一句话:**单次开发任务 = 一张有向有环图**——计划时定 `NEXT` 执行序(树/DAG),执行中发现的新工作回连 `BACK` 边(环)指回已完节点;`.flow/` markdown 库是图真相与执行驱动(含回连与 why);Task 工具(TaskCreate/TaskUpdate)只记录进度——Goal 行/任务面板给人看。
 
 ## 数据模型
 
@@ -36,7 +36,7 @@ write_cypher statement="CREATE (:Task {name: 'impl-core', title: '核心实现',
 write_cypher statement="MATCH (a:Task {name:'impl-core'}), (b:Task {name:'add-tests'}) CREATE (a)-[:NEXT]->(b)"
 ```
 
-同时 TaskCreate 对应 CC 任务(并行块),`addBlockedBy` 对齐依赖——**图是结构真相,Task 工具是执行面板**。
+同时 TaskCreate 对应 CC 任务(并行块)记录进度——`addBlockedBy` 对齐图依赖,Goal 行实时显示 done/total。**图是结构与执行真相,Task 工具只记录进度**。
 
 ### 2. 按图执行
 
