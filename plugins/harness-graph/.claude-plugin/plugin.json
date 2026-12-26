@@ -16,7 +16,7 @@
   "repository": "https://github.com/raystyle/harness-plugins",
   "version": "0.1.5",
   "mcpServers": {
-    "cypher": {
+    "mdgraph": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [
