@@ -11,6 +11,7 @@
 
 ## harness-hooks
 
+- **0.3.0** — hook 面重构:基础 hook 架构落地。四个基础 hook 挂点(tool-hint-pre/post/fail/edit),iii-guard 与 bash-fix 降级为 tool-hint-pre 的规则集(rules/tool-hint-pre.json 配置驱动:deny 两规则 + win_paths_to_forward_slash 改写规则);规则查找序 = 插件目录 → 编译内嵌默认(include_str 兜底,规则文件丢失不裸奔);条件面 tool/command_has_word/command_contains/not_contains/flag_num_ge/platform,不做通用 DSL
 - **0.2.0** — 新 hook iii-guard(PreToolUse/Bash deny 门):iii call --timeout-ms ≥120000(长阻塞占工具槽,CLI 先断 worker 结果拿不到)与 iii observe 无 --once(永不退流订阅)两条 deny,文案指路非阻塞三形(run_in_background / Monitor / 引擎侧 exec_bg·durable::publish·会话形);crate 0.2.0
 - **0.1.0** — 第一个版本:Bash hook 四注册(bash-fix Windows 盘符路径修复/tool-hint-post 提示/tool-hint-fail 修复提示/tool-hint-edit 注释纪律),派发由共享二进制 harness-call,fail-open;本地 debug 日志 HC_DEBUG=1
 

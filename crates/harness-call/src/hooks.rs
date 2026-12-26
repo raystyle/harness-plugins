@@ -36,12 +36,11 @@ fn dispatch(name: &str) -> HookResult {
     };
     debug_log(name, &raw);
     match name {
-        "bash-fix" => bash_fix(&v),
-        "iii-guard" => iii_guard(&v),
+        "tool-hint-pre" => tool_hint_pre(&v),
         "tool-hint-post" => tool_hint_post(&v),
         "tool-hint-fail" => tool_hint_fail(&v),
         "tool-hint-edit" => comment_hint(&v),
-        _ => Err(format!("unknown hook: {name}(合法:bash-fix | iii-guard | tool-hint-post | tool-hint-fail | tool-hint-edit)")),
+        _ => Err(format!("unknown hook: {name}(合法:tool-hint-pre | tool-hint-post | tool-hint-fail | tool-hint-edit)")),
     }
 }
 
@@ -75,31 +74,10 @@ fn debug_log(name: &str, detail: &str) {
         });
 }
 
-// ── bash-fix:PreToolUse(Bash),Windows 修复 ──
-// 盘符反斜杠路径(X:\)在 Git Bash 会被 mangle → 改写为正斜杠;只有 Windows 生效。
-fn bash_fix(v: &Value) -> HookResult {
-    if !cfg!(windows) {
-        return Ok((None, None));
-    }
-    let Some(cmd) = v.get("tool_input").and_then(|t| t.get("command")).and_then(|c| c.as_str()) else {
-        return Ok((None, None));
-    };
-    let fixed = fix_win_paths(cmd);
-    if fixed == cmd {
-        return Ok((None, None));
-    }
-    let out = json!({
-        "hookSpecificOutput": {
-            "hookEventName": "PreToolUse",
-            "permissionDecision": "allow",
-            "updatedInput": { "command": fixed }
-        }
-    });
-    Ok((Some(out.to_string() + "\n"), None))
-}
-
-// D-backslash paths -> forward slashes: on seeing X: followed by a slash,
-// translate every backslash inside the path segment (until whitespace/quote) to '/'.
+// 盘符反斜杠路径(X:\)在 Git Bash 会被 mangle → 改写为正斜杠;由 tool-hint-pre 的
+// bash-fix-win-paths 规则驱动(rewrite_win_paths 执行)。
+// X: followed by a slash: translate every backslash inside the path segment
+// (until whitespace/quote) to '/'.
 pub fn fix_win_paths(cmd: &str) -> String {
     let bytes = cmd.as_bytes();
     let mut out = String::with_capacity(cmd.len());
@@ -151,58 +129,135 @@ fn utf8_len(b: u8) -> usize {
     }
 }
 
-// ── tool-hint-post:PostToolUse(Bash),成功也轻提示 ──
-// ── iii-guard:PreToolUse(Bash)——iii 阻塞错形门 ──
-// iii call 单条阻塞占用工具槽(120s 工具超时还会打成后台僵尸,worker 侧结果拿不到);
-// iii observe 无 --once 是永不退的流。两条都 deny,指路非阻塞形。
-fn iii_guard(v: &Value) -> HookResult {
-    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
-    if tool != "Bash" {
-        return Ok((None, None));
-    }
-    let Some(cmd) = v.get("tool_input").and_then(|t| t.get("command")).and_then(|c| c.as_str()) else {
-        return Ok((None, None));
-    };
-    let is_iii_call = crate::util::has_word(cmd, "iii") && cmd.contains(" call ");
-    let is_iii_observe = crate::util::has_word(cmd, "iii") && cmd.contains(" observe");
-    if !is_iii_call && !is_iii_observe {
-        return Ok((None, None));
-    }
-    // 规则 1:iii call --timeout-ms >= 120000 = 长阻塞占槽
-    if is_iii_call {
-        if let Some(ms) = cli_timeout_ms(cmd) {
-            if ms >= 120_000 {
-                let reason = format!(
-                    "iii call --timeout-ms {ms} 是长阻塞形:前台占死工具槽,CLI 超时先断,worker 侧结果拿不到"
-                );
-                return Ok((deny_iii(reason, cmd), None));
-            }
+// ── tool-hint-pre:PreToolUse(Bash)——规则集驱动门 ──
+// 基础 hook:iii-guard / bash-fix 是它的规则(plugins/harness-hooks/rules/tool-hint-pre.json)。
+// 规则查找:CLAUDE_PLUGIN_ROOT/rules/ → 内嵌默认;文件坏/缺 → fail-open 空输出。
+#[derive(serde::Deserialize)]
+struct PreRule {
+    name: String,
+    kind: String, // deny | rewrite
+    when: PreWhen,
+    #[serde(default)]
+    message: String,
+    #[serde(default)]
+    action: String,
+}
+
+#[derive(serde::Deserialize)]
+struct PreWhen {
+    tool: String,
+    #[serde(default)]
+    command_has_word: Option<String>,
+    #[serde(default)]
+    command_contains: Option<String>,
+    #[serde(default)]
+    not_contains: Option<String>,
+    #[serde(default)]
+    flag_num_ge: Option<FlagNumGe>,
+    #[serde(default)]
+    platform: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+struct FlagNumGe {
+    flag: String,
+    min: u64,
+}
+
+fn tool_hint_pre(v: &Value) -> HookResult {
+    let rules = load_pre_rules();
+    for r in &rules {
+        if !rule_matches(r, v) {
+            continue;
         }
-    }
-    // 规则 2:iii observe 无 --once = 永不退的流订阅
-    if is_iii_observe && !cmd.contains("--once") {
-        return Ok((deny_iii(
-            "iii observe 不带 --once 是持续流订阅:进程永不退出,工具槽僵尸".to_string(), cmd), None));
+        match r.kind.as_str() {
+            "deny" => return Ok((Some(deny_pre(&r.message)), None)),
+            "rewrite" if r.action == "win_paths_to_forward_slash" => {
+                if let Some(out) = rewrite_win_paths(v) {
+                    return Ok((Some(out), None));
+                }
+            }
+            _ => {}
+        }
     }
     Ok((None, None))
 }
 
-// 提取命令里所有 --timeout-ms N(含融合形 --timeout-ms=N);取最大值判长阻塞。
-fn cli_timeout_ms(cmd: &str) -> Option<u64> {
+fn load_pre_rules() -> Vec<PreRule> {
+    // 优先插件目录规则;文件缺/坏 → 内嵌默认集(与 rules/tool-hint-pre.json 同步维护)
+    let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
+    let text = std::env::var("CLAUDE_PLUGIN_ROOT")
+        .ok()
+        .map(|root| std::path::Path::new(&root).join("rules/tool-hint-pre.json"))
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .unwrap_or_else(|| fallback.to_string());
+    #[derive(serde::Deserialize)]
+    struct RulesFile {
+        rules: Vec<PreRule>,
+    }
+    serde_json::from_str(&text)
+        .or_else(|_| serde_json::from_str(fallback))
+        .map(|f: RulesFile| f.rules)
+        .unwrap_or_default()
+}
+
+fn rule_matches(r: &PreRule, v: &Value) -> bool {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if !r.when.tool.is_empty() && tool != r.when.tool {
+        return false;
+    }
+    let cmd = v
+        .get("tool_input")
+        .and_then(|t| t.get("command"))
+        .and_then(|c| c.as_str())
+        .unwrap_or("");
+    if let Some(w) = &r.when.command_has_word {
+        if !crate::util::has_word(cmd, w) {
+            return false;
+        }
+    }
+    if let Some(s) = &r.when.command_contains {
+        if !cmd.contains(s.as_str()) {
+            return false;
+        }
+    }
+    if let Some(s) = &r.when.not_contains {
+        if cmd.contains(s.as_str()) {
+            return false;
+        }
+    }
+    if let Some(f) = &r.when.flag_num_ge {
+        match cli_timeout_flag(cmd, &f.flag) {
+            Some(n) if n >= f.min => {}
+            _ => return false,
+        }
+    }
+    if let Some(p) = &r.when.platform {
+        let is_win = cfg!(windows);
+        if (p == "windows") != is_win {
+            return false;
+        }
+    }
+    true
+}
+
+// 提取指定旗标的数值(含融合形 --flag=N);命令里多处出现取最大。
+fn cli_timeout_flag(cmd: &str, flag: &str) -> Option<u64> {
+    let fused = format!("{flag}=");
     let mut max: Option<u64> = None;
     let toks: Vec<&str> = cmd.split_whitespace().collect();
     let mut i = 0;
     while i < toks.len() {
         let t = toks[i];
-        let val = if let Some(rest) = t.strip_prefix("--timeout-ms=") {
+        let val = if let Some(rest) = t.strip_prefix(&fused) {
             Some(rest.to_string())
-        } else if t == "--timeout-ms" {
+        } else if t == flag {
             toks.get(i + 1).map(|s| s.to_string())
         } else {
             None
         };
-        if let Some(v) = val {
-            if let Ok(n) = v.trim().parse::<u64>() {
+        if let Some(s) = val {
+            if let Ok(n) = s.trim().parse::<u64>() {
                 max = Some(max.map_or(n, |m: u64| m.max(n)));
             }
         }
@@ -211,18 +266,41 @@ fn cli_timeout_ms(cmd: &str) -> Option<u64> {
     max
 }
 
-fn deny_iii(reason: String, _cmd: &str) -> Option<String> {
+fn deny_pre(message: &str) -> String {
+    json!({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": message
+        }
+    })
+    .to_string()
+        + "\n"
+}
+
+// bash-fix 动作执行器:盘符反斜杠路径改写正斜杠(仅 Windows 规则会路由到这里)
+fn rewrite_win_paths(v: &Value) -> Option<String> {
+    if !cfg!(windows) {
+        return None;
+    }
+    let cmd = v
+        .get("tool_input")
+        .and_then(|t| t.get("command"))
+        .and_then(|c| c.as_str())?;
+    let fixed = fix_win_paths(cmd);
+    if fixed == cmd {
+        return None;
+    }
     Some(
         json!({
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": format!(
-                    "iii 阻塞错形被拦:{reason}。非阻塞替代:① Bash run_in_background 跑本命令(完成即通知,不占槽)② Monitor 工具 watch 终态(watch 工具形)③ 引擎侧无状态形:shell::exec_bg + observe shell::on-job-finished、iii::durable::publish(队列,发完即走)、grok::start 等会话形(起完拿 id 轮询/收事件)。要持续监听事件流属程序化编排,写常驻脚本跑,不在会话内。"
-                )
+                "permissionDecision": "allow",
+                "updatedInput": { "command": fixed }
             }
-        }).to_string() + "
-",
+        })
+        .to_string()
+            + "\n",
     )
 }
 
@@ -350,30 +428,41 @@ mod tests {
     }
 
     #[test]
-    fn iii_guard_rules() {
+    fn pre_rules_deny_and_pass() {
+        // 规则集走内嵌默认(测试环境无 CLAUDE_PLUGIN_ROOT)
         // 长阻塞 --timeout-ms >= 120000 → deny
         let v = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
-        let r = iii_guard(&v).unwrap();
+        let r = tool_hint_pre(&v).unwrap();
         assert!(r.0.unwrap().contains("deny"));
         // 正常短超时 → 放行
         let v2 = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe herdr::read::status --timeout-ms 30000"}});
-        let r2 = iii_guard(&v2).unwrap();
+        let r2 = tool_hint_pre(&v2).unwrap();
         assert!(r2.0.is_none());
         // observe 无 --once → deny
         let v3 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event"}});
-        let r3 = iii_guard(&v3).unwrap();
+        let r3 = tool_hint_pre(&v3).unwrap();
         assert!(r3.0.unwrap().contains("deny"));
         // observe 带 --once → 放行
         let v4 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event --once"}});
-        let r4 = iii_guard(&v4).unwrap();
+        let r4 = tool_hint_pre(&v4).unwrap();
         assert!(r4.0.is_none());
     }
 
     #[test]
-    fn cli_timeout_extract() {
-        assert_eq!(cli_timeout_ms("iii call --timeout-ms 900000 x"), Some(900000));
-        assert_eq!(cli_timeout_ms("iii call --timeout-ms=600000 x"), Some(600000));
-        assert_eq!(cli_timeout_ms("iii call x"), None);
-        assert_eq!(cli_timeout_ms("iii call --timeout-ms 100 --timeout-ms 500 x"), Some(500));
+    fn flag_extract() {
+        assert_eq!(cli_timeout_flag("iii call --timeout-ms 900000 x", "--timeout-ms"), Some(900000));
+        assert_eq!(cli_timeout_flag("iii call --timeout-ms=600000 x", "--timeout-ms"), Some(600000));
+        assert_eq!(cli_timeout_flag("iii call x", "--timeout-ms"), None);
+        assert_eq!(cli_timeout_flag("iii call --timeout-ms 100 --timeout-ms 500 x", "--timeout-ms"), Some(500));
+    }
+
+    #[test]
+    fn pre_rules_parse() {
+        // 内嵌默认规则文件可解析且含三规则
+        let rules = load_pre_rules();
+        let names: Vec<&str> = rules.iter().map(|r| r.name.as_str()).collect();
+        assert!(names.contains(&"iii-guard-timeout"));
+        assert!(names.contains(&"iii-guard-observe"));
+        assert!(names.contains(&"bash-fix-win-paths"));
     }
 }

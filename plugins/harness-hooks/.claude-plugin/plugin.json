@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "hook 面:iii-guard(iii 阻塞错形门:长超时 call/无 --once observe → deny 并指路非阻塞形)+ bash-fix(Windows 盘符路径修复)+ tool-hint 提示三面,Rust 单二进制 harness-call,fail-open。",
+  "description": "hook 面:四个基础 hook(tool-hint-pre 规则集门[PreToolUse]+ tool-hint-post/fail/edit 提示三面),规则文件驱动(rules/tool-hint-pre.json:iii-guard deny 两规则 + bash-fix 路径改写),Rust 单二进制 harness-call,fail-open。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-hooks",
   "keywords": [
     "bash",
@@ -14,7 +14,7 @@
   "license": "MIT",
   "name": "harness-hooks",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "hooks": {
     "PostToolUse": [
       {
@@ -54,17 +54,8 @@
       {
         "hooks": [
           {
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh iii-guard",
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-pre",
             "timeout": 10,
-            "type": "command"
-          }
-        ],
-        "matcher": "Bash"
-      },
-      {
-        "hooks": [
-          {
-            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh bash-fix",
             "type": "command"
           }
         ],

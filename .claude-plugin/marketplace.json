@@ -17,7 +17,7 @@
     },
     {
       "category": "productivity",
-      "description": "Bash hook 面:bash-fix(Windows 盘符反斜杠路径修复)+ tool-hint 提示三面(命令后提示/失败修复提示/注释纪律),Rust 单二进制 harness-call 派发,fail-open。",
+      "description": "hook 面:四个基础 hook(tool-hint-pre 规则集门[iii-guard deny 两规则 + bash-fix 路径改写,配置文件驱动]+ tool-hint 三面提示),Rust 单二进制 harness-call,fail-open。",
       "name": "harness-hooks",
       "source": "./plugins/harness-hooks"
     },
