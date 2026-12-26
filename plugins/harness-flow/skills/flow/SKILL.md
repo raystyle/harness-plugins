@@ -17,13 +17,17 @@ description: "Development task flow over the .flow/ graph — plan tasks as a di
 
 ## 工作流四步
 
-### 1. 建图(首跑先 mkdir)
+### 1. 建图(首跑先 mkdir;复杂需求先 plan)
 
 ```bash
 mkdir -p .flow   # 首次使用;库随任务完结可整目录清掉
 ```
 
-理解需求 → 拆任务 → 一次性建图(参考 ralph 判例:N 个任务并行 tool_use 块种子化,单次模型往返):
+- **简单流程**(任务清楚):直接拆任务建图
+- **复杂需求**:先进 plan mode(EnterPlanMode)——探索代码库 → 写计划 → 用户批准;批准后的计划步骤即 Task 节点,计划文件里的任务清单与图一对一
+- **规格先行**(用户给了 spec 或需要 spec):先建 `(:Task {kind:'spec'})` 节点收规格(验收标准进 text),后续任务 NEXT 挂它;实现任务以 spec 为唯一真相,完成即对照验收
+
+一次性建图(参考 ralph 判例:N 个任务并行 tool_use 块种子化,单次模型往返):
 
 ```text
 write_cypher statement="CREATE (:Task {name: 'impl-core', title: '核心实现', status: 'planned', text: '一句话'}),
@@ -43,6 +47,18 @@ read_cypher statement="MATCH (t:Task {status:'planned'}) WHERE NOT EXISTS { MATC
 ```
 
 每个任务:TaskUpdate `in_progress` → 图同步 `SET status:'active'` → 干活 → 完成时**双写**:`TaskUpdate completed` + `SET status:'done'`。
+
+**执行方式按任务规模选**:
+
+- **主会话直做**:小改动/需要上下文的活(改动文件 ≤3、依赖会话积累的理解)
+- **子代理(Agent 工具)委派**:独立可隔离的活(格式转换/批量修改/独立模块实现/只读调查)——传完整上下文(文件路径+行号+验收标准),图与 TaskCreate 留主会话(子代理无 Task 工具),子代理返回结果即对照验收;Explore 子代理做前置调查,general-purpose 做独立实现
+- **并行**:图上无依赖关系的多个 planned 任务 → 单条消息内多个 Agent 并行块(fork 同型),互不阻塞
+
+**TDD 任务**(`kind:'tdd'` 或涉及测试的任务):执行序内循环 = 先写失败测试(red)→ 最小实现转绿(green)→ 重构(refactor);每个循环点是一个 Task 节点或节点内步骤,不跳过 red 直接写实现:
+
+```text
+write_cypher statement="CREATE (:Task {name: 'tdd-auth', title: 'auth 模块 TDD', kind: 'tdd', status: 'planned', text: '红绿重构循环:失败测试→实现→重构,每循环一次提交'})"
+```
 
 ### 3. 回连(环语义)
 

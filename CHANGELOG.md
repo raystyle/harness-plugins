@@ -49,6 +49,7 @@
 
 ## harness-flow
 
+- **0.3.0** — flow skill 方法论集成:①建图前置复杂需求走 plan mode(计划步骤=Task 节点);②spec 节点(kind:spec 收验收标准,实现任务对照验收);③TDD 任务(kind:tdd,红绿重构内循环,不跳 red);④子代理委派纪律(隔离活给 Agent 并行,图与 TaskCreate 留主会话)
 - **0.2.0** — flow skill 补「库操作」节(与 research skill 同构):读写形(全图状态/可执行任务/回连链/批量建图)+ 归档规约 + 边界坑(单进程/WAL/name 纪律)
 - **0.1.0** — 新插件:harness-graph 拆分的 flow 域。flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清);flow skill = Task 工具 × 任务图:有向有环(NEXT 计划序 + BACK 执行后回连带 why),双写纪律(图是结构真相,Task 工具是执行面板),回连查询即计划偏差复盘
 
