@@ -166,6 +166,7 @@ struct FlagNumGe {
 
 fn tool_hint_pre(v: &Value) -> HookResult {
     let rules = load_pre_rules();
+    let mut hint: Option<&PreRule> = None;
     for r in &rules {
         if !rule_matches(r, v) {
             continue;
@@ -177,8 +178,23 @@ fn tool_hint_pre(v: &Value) -> HookResult {
                     return Ok((Some(out), None));
                 }
             }
+            "hint" => {
+                if hint.is_none() {
+                    hint = Some(r);
+                }
+            }
             _ => {}
         }
+    }
+    // hint:放行 + additionalContext(不 deny 不改写,软提示)
+    if let Some(r) = hint {
+        let out = json!({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "additionalContext": r.message
+            }
+        });
+        return Ok((Some(out.to_string() + "\n"), None));
     }
     Ok((None, None))
 }
@@ -482,6 +498,32 @@ mod tests {
         assert!(r4.0.is_none());
         match prev {
             Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
+            None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
+        }
+        let _ = std::fs::remove_dir_all(&t);
+    }
+
+    #[test]
+    fn pre_rules_hint_kind() {
+        // hint 规则:放行 + additionalContext 软提示
+        let t = std::env::temp_dir().join("hc-rules-hint");
+        let _ = std::fs::remove_dir_all(&t);
+        std::fs::create_dir_all(t.join("rules")).unwrap();
+        std::fs::write(
+            t.join("rules/tool-hint-pre.json"),
+            r#"{"rules":[{"name":"t-hint-clamp","kind":"hint","when":{"tool":"Bash","flag_num_ge":{"flag":"--timeout","min":600001}},"message":"use run_in_background"}]}"#,
+        )
+        .unwrap();
+        let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
+        std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
+        let v = json!({"tool_name": "Bash", "tool_input": {"command": "pytest --timeout 900000"}});
+        let r = tool_hint_pre(&v).unwrap();
+        let out = r.0.unwrap();
+        assert!(out.contains("additionalContext"));
+        assert!(out.contains("use run_in_background"));
+        assert!(!out.contains("deny"));
+        match prev {
+            Some(x) => std::env::set_var("CLAUDE_PLUGIN_ROOT", x),
             None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
         }
         let _ = std::fs::remove_dir_all(&t);

@@ -22,7 +22,7 @@ bash 域 hook 挂点注册 + bash-fix 规则宿主;**hook 规范正文在此**�
 ```
 
 - 条件面:`tool` / `command_has_word`(整词匹配)/ `command_contains` / `not_contains` / `flag_num_ge{flag,min}`(旗标数值阈值)/ `platform`(windows)
-- `kind: deny` → PreToolUse deny + message;`kind: rewrite` → updatedInput(内置动作名,如 `win_paths_to_forward_slash`,不做字符串模板 DSL)
+- `kind: deny` → PreToolUse deny + message;`kind: rewrite` → updatedInput(内置动作名,如 `win_paths_to_forward_slash`,不做字符串模板 DSL);`kind: hint` → 放行 + additionalContext 软提示(不 deny 不改写,指路 skill 纪律)
 
 ### 规则发现面与优先级
 
