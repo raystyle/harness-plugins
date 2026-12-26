@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线调用),Rust 单二进制与 iii CLI,fail-open。",
+  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线)+ harness-graph(项目图数据笔记,relate markdown 图),fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线调用),Rust 单二进制与 iii CLI,fail-open。"
+    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线)+ harness-graph(项目图数据笔记,relate markdown 图),fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -26,6 +26,12 @@
       "description": "iii 总线使用 skill(call):连接 :80 铁律/-n ccoe 命名域/call 五硬规则/三平台引号差异/observe 事件面/已装函数速查。",
       "name": "harness-bus",
       "source": "./plugins/harness-bus"
+    },
+    {
+      "category": "productivity",
+      "description": "项目图数据笔记:relate stdio MCP 挂项目根 .graph/(markdown 图存储,节点=笔记,关系=[[wikilink]])+ graph skill(Cypher 操作指导)。",
+      "name": "harness-graph",
+      "source": "./plugins/harness-graph"
     }
   ]
 }

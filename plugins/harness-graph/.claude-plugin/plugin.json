@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "项目图数据笔记:relate stdio MCP 挂项目根 .graph/(markdown 图存储,节点=笔记,关系=[[wikilink]])+ graph skill(Cypher 操作指导)。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
+  "keywords": [
+    "graph",
+    "relate",
+    "cypher",
+    "markdown"
+  ],
+  "license": "MIT",
+  "name": "harness-graph",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.1.0",
+  "mcpServers": {
+    "graph": {
+      "type": "stdio",
+      "command": "relate",
+      "args": ["serve", "--database", "${CLAUDE_PROJECT_DIR}/.graph", "--snapshot-format", "markdown", "--markdown-body-properties", "text", "--mcp", "stdio"]
+    }
+  }
+}

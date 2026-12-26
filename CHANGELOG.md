@@ -20,3 +20,7 @@
 ## 仓库级
 
 - **命名统一** — 插件三件改名:harness-statusline → harness-line(缩写)、harness-bash-hooks → harness-hooks(去 Bash 域限定,hook 面含 Edit/Write 域)、harness-iii → harness-bus(能力域风格)+ skill iii-cli → call(动作名,与插件名不重叠)
+
+## harness-graph
+
+- **0.1.0** — 第一个版本:relate stdio MCP 挂项目根 .graph/(markdown 图存储:节点=笔记/关系=[[wikilink]]/正文=text 属性)+ graph skill(读写形/建模套路/单进程边界);官方 relate v1.7.0 前提,CLI 兜底形
