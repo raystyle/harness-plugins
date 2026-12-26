@@ -524,6 +524,12 @@ mod tests {
         std::env::set_var("CLAUDE_PROJECT_DIR", env!("CARGO_MANIFEST_DIR").to_string() + "/../..");
         std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
         let sid = "test-session";
+        // 清 once 状态残留(上次测试运行落盘)
+        let state_dir = crate::util::project_root(env!("CARGO_MANIFEST_DIR").to_string().as_str())
+            .unwrap()
+            .join(".claude/state");
+        let _ = std::fs::remove_file(state_dir.join("hint-t-load-once-test-session"));
+        let _ = std::fs::remove_file(state_dir.join("hint-bash-skill-load-once-test-session"));
 
         // deny:长阻塞 call
         let v = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
