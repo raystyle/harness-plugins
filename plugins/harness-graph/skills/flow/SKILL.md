@@ -24,7 +24,7 @@ mkdir -p .flow   # 首次使用;库随任务完结可整目录清掉
 ```
 
 - **简单流程**(任务清楚):直接拆任务建图
-- **复杂需求**:先进 plan mode(EnterPlanMode)——探索代码库 → 写计划 → 用户批准;批准后的计划步骤即 Task 节点,计划文件里的任务清单与图一对一
+- **复杂需求**:先进 plan mode(EnterPlanMode)——探索代码库 → 写计划 → 用户批准;批准后的计划步骤即 Task 节点,计划文件里的任务清单与图一对一;探索阶段可委派 **investigator 子代理**(本插件 agents/,ds-cc-flash,只读)——返回任务拆分建议(name/验收/NEXT 序/风险),主会话据此建图
 - **陌生域(先例研究先行)**:涉及没做过的技术/不确定的设计决策时,先用 **research skill** 调研先例(gh 搜→沉淀 `.research/`),产出裁定后回来建图——研究的 `裁决` 章直接喂 Task 拆分;两库衔接:research 库记「为什么这么设计」,flow 库记「怎么执行」。例:要引入某个新库 → 先 research 调研(选型裁定)→ flow 建图实施
 - **规格先行**(用户给了 spec 或需要 spec):先建 `(:Task {kind:'spec'})` 节点收规格(验收标准进 text),后续任务 NEXT 挂它;实现任务以 spec 为唯一真相,完成即对照验收
 
@@ -49,7 +49,7 @@ read_cypher statement="MATCH (t:Task {status:'planned'}) WHERE NOT EXISTS { MATC
 
 每个任务:TaskUpdate `in_progress` → 图同步 `SET status:'active'` → 干活 → 完成时**双写**:`TaskUpdate completed` + `SET status:'done'`。
 
-**执行方式按任务规模选**:
+**执行方式按任务规模选**(图与 TaskCreate 永远留主会话——子代理无 Task 工具):
 
 - **主会话直做**:小改动/需要上下文的活(改动文件 ≤3、依赖会话积累的理解)
 - **子代理(Agent 工具)委派**:独立可隔离的活(格式转换/批量修改/独立模块实现/只读调查)——传完整上下文(文件路径+行号+验收标准),图与 TaskCreate 留主会话(子代理无 Task 工具),子代理返回结果即对照验收;Explore 子代理做前置调查,general-purpose 做独立实现

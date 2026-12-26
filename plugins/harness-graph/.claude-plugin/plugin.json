@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "图数据两库:research MCP 挂 .research/(先例调研沉淀,markdown 图存储,Requirement 为根)+ flow MCP 挂 .flow/(单次开发任务图,用完可清);双 skill:research(调研流程+库操作)与 flow(有向有环任务流程 × Task 工具)。",
+  "description": "图数据两库:research MCP 挂 .research/(先例调研沉淀)+ flow MCP 挂 .flow/(单次开发任务图);双 skill(research/flow)+ 双子代理编排(researcher 调研执行/investigator 建图前调查,ds-cc-flash)。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
   "keywords": [
     "graph",
@@ -16,7 +16,7 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "mcpServers": {
     "research": {
       "type": "stdio",
