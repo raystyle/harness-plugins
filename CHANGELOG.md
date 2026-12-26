@@ -2,6 +2,7 @@
 
 ## harness-graph
 
+- **0.6.1** — 编排定位升级:子代理从「可委派」改为默认——research 步骤 2-3 默认走 researcher,flow 建图前默认走 investigator(代码库相关任务)
 - **0.6.0** — 子代理编排:researcher(调研执行:gh 三层搜+沉淀图,步骤 2-3 整体委派)+ investigator(flow 建图前只读调查:任务拆分建议),均 ds-cc-flash;两 skill 接入编排段
 - **0.5.0** — 定局形:harness-research + harness-flow 合并为 harness-graph(一个插件,两 MCP[research/flow 各挂 .research//.flow/]+ 两 skill[research/flow])——图域一个安装选择单元
 

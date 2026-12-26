@@ -7,9 +7,9 @@ description: "Research library over the .research/ markdown graph store — two 
 
 调研工作流:gh 搜索业界先例(仓库/代码/提交/bug)→ 深度分析 → 沉淀为 `.research/` 查询图。**需求节点是图的根**——所有发现挂它下面,事后 `MATCH (r:Requirement)-[*1..2]->(n) WHERE r.id='X' RETURN n` 一次取回全部调研资产。
 
-## 执行编排
+## 执行编排(默认走子代理)
 
-步骤 2-3(gh 搜先例 + 沉淀节点)可整体委派 **researcher 子代理**(本插件 agents/,ds-cc-flash):主会话定研究目标与 Requirement 根节点 → researcher 执行搜索与沉淀 → 主会话收根(步骤 4-5:结构裁定与裁决回填留在主会话,需要全貌判断)。小调研(≤3 源)主会话直做更快。
+**默认**:步骤 2-3(gh 搜先例 + 沉淀节点)由 **researcher 子代理**执行(本插件 agents/,ds-cc-flash)。分工:主会话做步骤 0-1(需求转译 + 建 Requirement 根节点)与步骤 4-5(收根裁定,需要全貌判断)——中间的搜索与沉淀整体派给 researcher,完成后主会话验收(read_cypher 查图)再收根。例外:极小调研(单仓单问题)主会话直做。
 
 ## 流程五步
 
