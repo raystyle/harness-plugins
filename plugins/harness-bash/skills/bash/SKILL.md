@@ -17,7 +17,7 @@ description: "Bash tool discipline in Claude Code — classify commands before r
 | **长命令(≥10s)** | 构建 / 全量测试 / 安装依赖 / 大文件传输 | Bash 工具 `run_in_background: true`——完成即通知,不占槽 |
 | **永不退命令** | server / watch / tail -f / observe 流 | 前台必僵尸:改 Monitor 工具形(until-loop),或后台 + 通知 |
 
-**铁律**:预计超过 ~10 秒的命令一律 `run_in_background`。工具超时(默认 120s)会把前台命令打成后台僵尸——你既看不到结果又占着进程。
+**铁律**:预计超过 ~10 秒的命令一律 `run_in_background`。论据:①工具超时(默认 120s)会把前台命令打成后台僵尸——你既看不到结果又占着进程;②Bash 工具 timeout 硬顶 600000ms 且更大值被静默 clamp(testng 实测判例:`timeout: 900000` 读着像 15 分钟实为 10 分钟,而冷构建 8m17s)——显式加 timeout 不解决问题,后台无上限且完成即通知。
 
 ### 有状态 vs 无状态
 
@@ -44,8 +44,21 @@ Bash 工具参数 `run_in_background: true`:
 until grep -q 'listening on' server.log 2>/dev/null; do sleep 2; done; echo "ready"
 ```
 
-- 事件驱动:条件满足即通知,不烧轮询
-- 永不退的 server / tail -f:也起 Monitor 或后台,绝不裸前台
+**Monitor 三分形态**(按观察需求选):
+
+| 需求 | 形 |
+|---|---|
+| 一次性任务完成通知 | 不用 Monitor——`run_in_background`(完成推送) |
+| 已知终点的逐事件(如逐个测试文件出结果,套件跑完停) | Monitor + 发行后自动退出的命令 |
+| 持续监听(每次 ERROR 行都报) | Monitor + 不限界命令——但受生命周期约束(见下) |
+
+**Monitor 纪律**(官方语义):
+
+- 输出选择:每行 stdout = 一条会话消息——过滤选「你会采取行动的行」而非「只报喜」;禁止管道原始日志;事件过多会被**自动停止**(反压力,收得更紧再起)
+- 生命周期边界:**monitor 只在你工作期间可靠,回复用户后随时可能停(通常一分钟内)**——长时无人值守监听不靠 monitor,那是常驻脚本/引擎会话形的活(iii grok::start 等)
+- 主会话裸 sleep 被 block:条件等待就是 Monitor until-loop;后台 agent 内不能用 run_in_background,条件等待用前台有界 until 循环(在自身 timeout 内必结束)
+
+**并行任务技巧**(questdb 判例):两个独立任务(如 head/base 两 worktree 各跑探测)在**单次 shell 调用**里起 + `wait`——不用多工具调用占多槽。
 
 ## Windows / Git Bash 路径
 

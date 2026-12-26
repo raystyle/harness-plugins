@@ -14,7 +14,7 @@
   "license": "MIT",
   "name": "harness-bash",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "hooks": {
     "PreToolUse": [
       {
