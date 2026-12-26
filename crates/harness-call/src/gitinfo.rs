@@ -8,6 +8,8 @@ pub struct GitInfo {
     pub staged: usize,
     pub modified: usize,
     pub untracked: usize,
+    pub ahead: Option<usize>,
+    pub behind: Option<usize>,
 }
 
 pub fn get(cwd: &str) -> Option<GitInfo> {
@@ -28,10 +30,13 @@ pub fn get(cwd: &str) -> Option<GitInfo> {
     let mut staged = 0;
     let mut modified = 0;
     let mut untracked = 0;
+    let mut ahead = None;
+    let mut behind = None;
     for line in text.lines() {
         if let Some(rest) = line.strip_prefix("## ") {
-            // main...origin/main [ahead 1] → main
+            // main...origin/main [ahead 1] → main + ahead/behind
             branch = parse_branch_header(rest);
+            (ahead, behind) = parse_ahead_behind(rest);
             continue;
         }
         if line.len() < 2 {
@@ -59,7 +64,32 @@ pub fn get(cwd: &str) -> Option<GitInfo> {
         staged,
         modified,
         untracked,
+        ahead,
+        behind,
     })
+}
+
+/// `[ahead 1, behind 2]` → (Some(1), Some(2));无跟踪段 → (None, None)。
+pub fn parse_ahead_behind(s: &str) -> (Option<usize>, Option<usize>) {
+    let track = match s.split_once('[') {
+        Some((_, rest)) => rest.trim_end_matches(']').trim(),
+        None => return (None, None),
+    };
+    let mut ahead = None;
+    let mut behind = None;
+    for part in track.split(',') {
+        let part = part.trim();
+        if let Some(n) = part.strip_prefix("ahead ") {
+            if let Ok(v) = n.trim().parse::<usize>() {
+                ahead = Some(v);
+            }
+        } else if let Some(n) = part.strip_prefix("behind ") {
+            if let Ok(v) = n.trim().parse::<usize>() {
+                behind = Some(v);
+            }
+        }
+    }
+    (ahead, behind)
 }
 
 /// `git describe --tags`:精确 tag 直接给;"v0.2.3-4-g1a2b3c" → "v0.2.3+4"(落后计数)。
@@ -155,5 +185,17 @@ mod tests {
         assert_eq!(parse_branch_header("main...origin/main [ahead 1]"), "main");
         assert_eq!(parse_branch_header("main"), "main");
         assert_eq!(parse_branch_header("HEAD (no branch)"), "HEAD");
+    }
+
+    #[test]
+    fn ahead_behind() {
+        assert_eq!(parse_ahead_behind("main...origin/main [ahead 1]"), (Some(1), None));
+        assert_eq!(parse_ahead_behind("main...origin/main [behind 2]"), (None, Some(2)));
+        assert_eq!(
+            parse_ahead_behind("main...origin/main [ahead 1, behind 2]"),
+            (Some(1), Some(2))
+        );
+        assert_eq!(parse_ahead_behind("main...origin/main"), (None, None));
+        assert_eq!(parse_ahead_behind("main"), (None, None));
     }
 }

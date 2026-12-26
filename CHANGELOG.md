@@ -2,6 +2,7 @@
 
 ## harness-line
 
+- **0.4.0** — Git 行新增远端差集:Push ↑n(领先 origin)/Pull ↓n(落后 origin),解析 git status 分支头 [ahead N, behind N] 跟踪段;零新子进程(同一 git status 输出),无差集不显示,无上游分支不显示
 - **0.3.0** — statusline 新增 SKILL 行:本会话用过的 skill 按时序显示——读载荷 transcript_path 的会话转录 JSONL,扫 assistant 消息 name=="Skill" 的 tool_use 块取 input.skill 去重;gh 前例研究(CCometixLine ⭐3590 的 companion 桥/transcript 解析两路线对照)后选转录直读,零新组件
 - **0.2.0** — statusline 恢复 MCP 行(三源推导:全局/项目 settings mcpServers + 已启用插件的 .mcp.json 与 plugin.json mcpServers 字段);crate 0.2.0
 - **0.1.1** — setup crate 寻址三序:缓存安装态(无 crates/)回退 marketplace 克隆;无源码时沿用现有二进制并告警,不静默跳过(Mac 实弹:构建失败后部署位残留 0.8.4 旧件);shellcheck SC2086 修

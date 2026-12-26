@@ -78,6 +78,13 @@ pub fn render() {
     let cwd_disp = cwd.replace('\\', "/");
     if let Some(g) = gitinfo::get(&cwd) {
         let mut line4 = format!("{C_KEY}Branch:{R} {C_GIT}{}{R}", g.branch);
+        // 远端差集:↑ahead ↓behind(本地 tracking 数据,非实时 fetch)
+        if let Some(n) = g.ahead {
+            line4 = format!("{line4}{sep}{C_KEY}Push:{R} {C_GIT}↑{n}{R}");
+        }
+        if let Some(n) = g.behind {
+            line4 = format!("{line4}{sep}{C_KEY}Pull:{R} {C_GIT}↓{n}{R}");
+        }
         if let Some(t) = &g.tag {
             line4 = format!("{line4}{sep}{C_KEY}Tag:{R} {C_GIT}{t}{R}");
         }
