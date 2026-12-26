@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "研究文档库:research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,每次研究任务入档即索引)+ 双 skill:graph(操作/四结构)与 research(调研流程)。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-research",
+  "keywords": [
+    "research",
+    "relate",
+    "cypher",
+    "markdown"
+  ],
+  "license": "MIT",
+  "name": "harness-research",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.4.0",
+  "mcpServers": {
+    "research": {
+      "type": "stdio",
+      "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
+      "args": [
+        "serve",
+        "--database",
+        "${CLAUDE_PROJECT_DIR}/.research",
+        "--mcp",
+        "stdio"
+      ],
+      "env": {
+        "RELATE_SNAPSHOT_FORMAT": "markdown",
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text,定位,贡献,裁定;Pitfall=text,根因,fix,复发;Requirement=text,背景,方法,构成,裁决;File=text,机制,角色",
+        "RELATE_CHECKPOINT_INTERVAL_SECS": "60"
+      }
+    }
+  }
+}

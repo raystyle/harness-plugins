@@ -1,0 +1,37 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "开发任务流程:flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连)。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-flow",
+  "keywords": [
+    "flow",
+    "tasks",
+    "relate",
+    "cypher",
+    "markdown"
+  ],
+  "license": "MIT",
+  "name": "harness-flow",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.1.0",
+  "mcpServers": {
+    "flow": {
+      "type": "stdio",
+      "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
+      "args": [
+        "serve",
+        "--database",
+        "${CLAUDE_PROJECT_DIR}/.flow",
+        "--mcp",
+        "stdio"
+      ],
+      "env": {
+        "RELATE_SNAPSHOT_FORMAT": "markdown",
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text",
+        "RELATE_CHECKPOINT_INTERVAL_SECS": "60"
+      }
+    }
+  }
+}

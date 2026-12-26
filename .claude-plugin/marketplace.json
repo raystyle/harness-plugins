@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线)+ harness-graph(项目图数据笔记,relate markdown 图),fail-open。",
+  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bus(iii 总线)+ harness-graph(项目图数据笔记,relate markdown 图),fail-open。"
+    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -29,15 +29,21 @@
     },
     {
       "category": "productivity",
-      "description": "项目图数据笔记:relate stdio MCP 挂项目根 .graph/(markdown 图存储,节点=笔记,关系=[[wikilink]])+ graph skill(Cypher 操作指导)。",
-      "name": "harness-graph",
-      "source": "./plugins/harness-graph"
-    },
-    {
-      "category": "productivity",
       "description": "bash 域:tool-hint-pre 挂点(规则集门 + bash-fix 路径改写)+ bash skill(命令分类纪律:阻塞/非阻塞、有状态/无状态、run_in_background、Monitor watch)。hook 规范正文在此,其他插件经 rules/ 生效各自规则。",
       "name": "harness-bash",
       "source": "./plugins/harness-bash"
+    },
+    {
+      "category": "productivity",
+      "description": "研究文档库:research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ 双 skill:graph(操作/四结构)与 research(调研流程)。",
+      "name": "harness-research",
+      "source": "./plugins/harness-research"
+    },
+    {
+      "category": "productivity",
+      "description": "开发任务流程:flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连)。",
+      "name": "harness-flow",
+      "source": "./plugins/harness-flow"
     }
   ]
 }

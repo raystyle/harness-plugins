@@ -35,7 +35,16 @@
 
 - **命名统一** — 插件三件改名:harness-statusline → harness-line(缩写)、harness-bash-hooks → harness-hooks(去 Bash 域限定,hook 面含 Edit/Write 域)、harness-iii → harness-bus(能力域风格)+ skill iii-cli → call(动作名,与插件名不重叠)
 
+## harness-research
+
+- **0.4.0** — harness-graph 拆分改名:研究库独立成插件,MCP 键 mdgraph→research(全名 mcp__plugin_harness-research_research__*);库目录 .graph/research → .research/(数据文件级迁移);graph/research 两 skill 的工具名与路径同步;flow 域拆出(见 harness-flow)
+
+## harness-flow
+
+- **0.1.0** — 新插件:harness-graph 拆分的 flow 域。flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清);flow skill = Task 工具 × 任务图:有向有环(NEXT 计划序 + BACK 执行后回连带 why),双写纪律(图是结构真相,Task 工具是执行面板),回连查询即计划偏差复盘
+
 ## harness-graph
+
 
 - **0.3.2** — research skill 流程补第 0 步(需求理解与复述:原始诉求→专业研究目标,研究问题/范围/产出形三要素,可判定完成;跳过直接 gh 搜=对错误问题做正确研究)+ 收根三件(构成/裁决回填、status 翻面、任务索引查询:Requirement 根节点即归档索引条目)
 - **0.3.1** — 命名规范入册(业界三流对照:MADR/Rust RFC/Obsidian vault):文件名=name=kebab-case(MADR 0005 同款裁定),不加编号前缀(MADR 0006 use-names-as-identifier:图查询走 name,编号冗余),Repo 保留 owner/repo 斜杠形(gh 心智模型),label 目录大写与 Cypher 标签一致
