@@ -38,6 +38,7 @@ pub fn render() {
         .and_then(|n| n.as_str())
         .unwrap_or("").to_string();
     let cwd = j.get("workspace").and_then(|w| w.get("current_dir")).and_then(|c| c.as_str()).unwrap_or("").to_string();
+    let transcript = j.get("transcript_path").and_then(|t| t.as_str()).unwrap_or("").to_string();
     let duration_ms = j
         .get("cost")
         .and_then(|c| c.get("total_duration_ms"))
@@ -95,6 +96,11 @@ pub fn render() {
 
     // ── L5: Cron ──
     cron_line(&cwd, &mut out);
+
+    // ── SKILL 行:本会话用过的 skill(转录 tool_use 扫描,去重)
+    if let Some(sk) = skill_line(&transcript) {
+        let _ = writeln!(out, "{C_KEY}SKILL:{R} {C_MODEL}{}{R}", sk.join(" "));
+    }
 
     // ── L6: HOOK(静态注册面:已启用插件 manifest 的 hooks 键)──
     if let Some(h) = hook_line(&cwd) {
@@ -190,6 +196,50 @@ fn cron_line(cwd: &str, out: &mut String) {
     }
     let body = parts.join(&format!(" {C_KEY}· {R}"));
     let _ = writeln!(out, "{C_KEY}Cron:{R} {C_OK}{}{R} {body}", tasks.len());
+}
+
+// SKILL 行:读会话转录 JSONL,扫 assistant 消息里 name=="Skill" 的 tool_use,
+// 取 input.skill 去重(保序)。转录大时只扫尾部:skill 用过即留,尾部近千行足够覆盖;
+// 读不到/解析失败静默跳过(行不显示)。
+fn skill_line(transcript: &str) -> Option<Vec<String>> {
+    if transcript.is_empty() {
+        return None;
+    }
+    let Ok(text) = std::fs::read_to_string(transcript) else {
+        return None;
+    };
+    let mut seen: Vec<String> = Vec::new();
+    for line in text.lines().rev() {
+        let Ok(v) = serde_json::from_str::<Value>(line) else { continue };
+        let Some(content) = v
+            .get("message")
+            .and_then(|m| m.get("content"))
+            .and_then(|c| c.as_array())
+        else {
+            continue;
+        };
+        for block in content {
+            if block.get("name").and_then(|n| n.as_str()) != Some("Skill") {
+                continue;
+            }
+            if let Some(sk) = block
+                .get("input")
+                .and_then(|i| i.get("skill"))
+                .and_then(|s| s.as_str())
+            {
+                let ks = sk.to_string();
+                if !seen.contains(&ks) {
+                    seen.push(ks);
+                }
+            }
+        }
+    }
+    if seen.is_empty() {
+        None
+    } else {
+        seen.reverse(); // 转录时间序
+        Some(seen)
+    }
 }
 
 // MCP 行:全局/项目 settings 的 mcpServers 键 + 已启用插件的 .mcp.json 键(去重)。
