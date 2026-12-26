@@ -43,12 +43,25 @@ CALLS:
 - 节点文件:`.graph/<label>/<name>.md`(多关系在 frontmatter 各起一节,值是 wikilink 数组)
 - 编辑纪律:改 frontmatter/wikilink 即改图;`log.md` 是 WAL、`index.md` 是根索引,**不手编辑**
 
-## 建模套路
+## 建模四结构(先选形状再落边)
 
-- **代码图谱**:节点 `:File {path}` / `:Service {name}`,边 `:DEPENDS_ON` / `:CALLS`——先例:模块依赖、服务拓扑
-- **决策图谱**:节点 `:Decision {id, status}`,边 `:SUPERSEDES` / `:RELIED_ON`
-- **团队/资源**:节点 `:Person` / `:Machine`,边 `:OWNS` / `:RUNS_ON`
+| 结构 | 语义 | 词汇实例 | 查询法 |
+|---|---|---|---|
+| **有根有序树** | 分层汇报/决策链 | 决策谱系 `:Decision`-[:SUPERSEDES]->;调研图(需求为根) | 根下 `MATCH path=(r)-[*1..3]->(n)` 按深度取序 |
+| **有向无环图(DAG)** | 依赖/派生物 | 模块 `:File`-[:DEPENDS_ON]->(无环是契约);evo 边表同构 | 可达闭包 `MATCH (a)-[:DEPENDS_ON*]->(b)`;防环靠建模纪律 |
+| **有向有环图** | 迭代/互指/对偶 | 服务互调 `:Service`-[:CALLS]->(双向对);坑↔解互指 | 带路径防死循环:`MATCH p=(a)-[:CALLS*1..3]->(a)` 限深 |
+| **有根无序树** | 等价归类 | 标签桶 `:Category`-[:HAS]->(子无序);文件类型分类 | 只查集合 `MATCH (c:Category)-[:HAS]->(n) RETURN c, collect(n)` |
+
+- **代码图谱**:节点 `:File {path}` / `:Service {name}`,边 `:DEPENDS_ON`(DAG)/ `:CALLS`(可环)——形状由边的语义定,不混用
+- **决策图谱**:`:Decision {id, status}`,边 `:SUPERSEDES`(有序链,新胜旧)
+- **团队/资源**:`:Person` / `:Machine`,边 `:OWNS`(归属树)/ `:RUNS_ON`(映射,可环)
 - 属性名用蛇形(`created_at`);`type` 键是节点 label 的落盘位
+- **环与树的选择即设计**:同一对节点两种边(如 CALLS 双向)画出来就是环;要 DAG 就单向+分层抽象层
+
+## 姐妹 skill 分工
+
+- **research**:需求调研工作流(gh 搜先例→沉淀为图,需求为根)——建图的前置道
+- **graph**(本 skill):图的日常 Cypher 操作/建模套路——建好的图怎么查怎么扩
 
 ## 边界与坑
 

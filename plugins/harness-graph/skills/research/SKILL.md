@@ -1,0 +1,86 @@
+---
+name: research
+description: "Research-to-graph pipeline: gh-search precedent repositories, code, commit history and bug issues for a requirement, then settle findings into the project .graph/ as a queryable research graph — the requirement is the root node. Use when the user says 调研这个需求、找先例、研究一下怎么做 X、查业界实现、沉淀调研结果、research the requirement, or before starting a non-trivial feature. Do not use for general Cypher operations on existing graph data (graph skill) or herdr mesh operations (bus skill)."
+---
+
+# research — 需求调研 → 图文档(gh 先例研究 + .graph 沉淀)
+
+调研工作流:gh 搜索业界先例(仓库/代码/提交/bug)→ 深度分析 → 沉淀为 `.graph/` 查询图。**需求节点是图的根**——所有发现挂它下面,事后 `MATCH (r:Requirement)-[*1..2]->(n) WHERE r.id='X' RETURN n` 一次取回全部调研资产。
+
+## 流程五步
+
+### 1. 建根:需求节点先行
+
+```bash
+relate -d .graph --snapshot-format markdown \
+  "CREATE (:Requirement {id: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
+```
+
+### 2. gh 搜先例(gh search 三层)
+
+```
+repos:  gh search repos "skill evaluation" --limit 10 --json fullName,description,stargazersCount
+code:   gh search code "ToolUseBlock Skill" --language rust --limit 20
+commits/issues: gh api "search/issues?q=repo:anthropics/claude-code+skill+trigger" (bug 史=坑位富矿)
+```
+
+门槛:星数量级匹配(通用 ≥1k/领域 ≥100/官方出品)、近半年有 push、issue 处理可见;同类对照 2-3 个选头部。
+
+### 3. 沉淀节点:仓库/文件/坑
+
+```bash
+# 先例仓库节点(挂在需求下)
+relate -d .graph --snapshot-format markdown \
+  "MATCH (r:Requirement {id: 'iii-worker-scripts'}) CREATE (r)-[:FOUND_IN {why: '官方脚本 worker 形'}]->(:Repo {name: 'relatedb/relate', stars: 0, role: 'reference', text: '单进程嵌入式图库;MCP 由 serve --mcp 提供'})"
+
+# 关键文件节点(仓库下)
+relate -d .graph --snapshot-format markdown \
+  "MATCH (repo:Repo {name: 'relatedb/relate'}) CREATE (repo)-[:EXPOSES]->(:File {path: 'docs/limitations.md', text: '单进程约束/256 快照 pin/并发写冲突——架构红线'})"
+
+# 坑节点(bug/issue 沉淀,挂在发现它的仓库或文件下)
+relate -d .graph --snapshot-format markdown \
+  "MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {id: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
+```
+
+### 4. 结构语义(四种图形状)
+
+调研图默认是**有根有序树**——需求为根,发现分层悬挂,遍历即汇报序。但六边词汇表天然会长出别的形状,按语义归类:
+
+| 结构 | 用在哪 | 本 skill 的实例 |
+|---|---|---|
+| **有根有序树** | 分层汇报/决策链 | 需求→发现→证据主链(根=Requirement,边向叶) |
+| **有向无环图(DAG)** | 依赖/推导复用 | File→File 的 DEPENDS_ON(依赖无环);证据多源引用(多父共享子) |
+| **有向有环图(允许环)** | 迭代/互指 | COMPARES 对照对(互相参照);PITFALL 与 Fix 互指(坑↔解) |
+| **有根无序树** | 等价归类 | 同类 Pitfall 归桶(根=Pitfall 类目,子无先后) |
+
+**纪律**:边语义定形状——FOUND_IN/EXPOSES/ADOPTS/REJECTED 保持树形(根单链向下,不回指);DEPENDS_ON/COMPARES 允许 DAG/环;查询时 `WHERE id(r) <> id(n)` 防自环,报环走 `path` 判断。**调研图按形状查**:取汇报序=树遍历,查依赖闭包=DAG 可达,查坑-解对=环上双边。
+
+#### 关系词汇表(统一次查询可用)
+
+| 边 | 语义 |
+|---|---|
+| FOUND_IN | Requirement → Repo(需求在哪个仓找到先例) |
+| EXPOSES | Repo → File(仓库的关键文件/文档) |
+| PITFALL | Repo|File → Pitfall(坑位,fix 属性给解法) |
+| COMPARES | Repo → Repo(同类对照,edge 属性=结论) |
+| ADOPTS | Requirement → Repo(最终选型裁定,status 变 decided 时记) |
+| REJECTED | Requirement → Repo(否决,edge 属性=为什么) |
+
+### 5. 收根:查询取回与状态翻面
+
+```bash
+# 一棵子树取回全部调研资产
+relate -d .graph --snapshot-format markdown --json \
+  "MATCH (r:Requirement {id:'iii-worker-scripts'})-[e]->(n) RETURN type(e), n.id, n.name, n.text"
+# 立项翻面
+relate -d .graph --snapshot-format markdown \
+  "MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.status='decided'"
+```
+
+## 纪律
+
+- **gh 只读**:gh search/api 都是只读面;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
+- **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
+- **text 是人的上下文**:每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
+- **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
+- 边界:cypher 语法细节(图 skill);gh 工具速查(CC 内置 gh CLI)
