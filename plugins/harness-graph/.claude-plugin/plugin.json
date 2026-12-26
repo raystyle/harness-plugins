@@ -14,9 +14,9 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "mcpServers": {
-    "graph": {
+    "cypher": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [
