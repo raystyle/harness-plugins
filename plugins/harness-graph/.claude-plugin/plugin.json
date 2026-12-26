@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "项目图数据笔记:mdgraph MCP 挂 .graph/(markdown 图存储)+ 双 skill:graph(Cypher 操作/建模)与 research(gh 先例调研→沉淀为图,需求为根)。",
+  "description": "项目图数据笔记:mdgraph MCP 挂 .graph/(markdown 图存储,严格归档规约 label/name 双段地址)+ 双 skill:graph(Cypher 操作/四结构选型)与 research(按需调研研究文档:gh 搜先例→沉淀为图,需求为根)。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
   "keywords": [
     "graph",
@@ -14,7 +14,7 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "mcpServers": {
     "mdgraph": {
       "type": "stdio",

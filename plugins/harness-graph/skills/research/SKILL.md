@@ -79,6 +79,8 @@ relate -d .graph --snapshot-format markdown \
 
 ## 纪律
 
+- **产物落位严格**(当前唯一用途=按需调研的研究文档):每个需求一棵调研子图,产物全部落 label 目录——`.graph/requirement/<需求 id>.md`(根)、`.graph/repo/<owner/name 转连字符>.md`(先例仓)、`.graph/pitfall/<坑 id>.md`(坑位)、`.graph/finding/<发现 id>.md`(中性发现);label 目录已定,不按 skill 加层(graph skill 归档规约)
+
 - **gh 只读**:gh search/api 都是只读面;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
 - **text 是人的上下文**:每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂

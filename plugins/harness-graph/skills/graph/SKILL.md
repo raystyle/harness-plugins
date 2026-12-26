@@ -28,7 +28,7 @@ relate -d .graph --snapshot-format markdown --markdown-body-properties text \
   "CREATE (:Service {name: 'gateway', text: '入口网关'})-[:CALLS]->(:Service {name: 'auth', text: '认证服务'})"
 ```
 
-**磁盘形**(人可直接编辑,重启查询自动生效):
+**磁盘形 = 严格归档规约**(人可直接编辑,重启查询自动生效;违规文件不入图):
 
 ```markdown
 ---
@@ -40,8 +40,20 @@ CALLS:
 入口网关
 ```
 
-- 节点文件:`.graph/<label>/<name>.md`(多关系在 frontmatter 各起一节,值是 wikilink 数组)
-- 编辑纪律:改 frontmatter/wikilink 即改图;`log.md` 是 WAL、`index.md` 是根索引,**不手编辑**
+归档四级路径(全部小写连字符,与 label 对齐):
+
+```text
+.graph/
+├── <label>/           # 一级=节点 label(Requirement/Repo/File/Pitfall/...全小写连字符)
+│   └── <name>.md      # 二级=节点 name(kebab-case;中文需求 id 也转连拼音或保留中文名但禁空格/斜杠)
+├── .relate/           # 引擎区:WAL/manifest/锁——绝不手编辑
+├── index.md           # 引擎生成:根索引——不手编辑
+└── log.md             # 引擎生成:WAL 落盘——不手编辑
+```
+
+- **命名规约**:`<label>/<name>` 双段即节点唯一地址;name 用 kebab-case(中文保留中文名,禁 `/` `\` 空格);同 label 同 name = 同节点(更新而非新建)
+- **编辑纪律**:改 frontmatter/wikilink 即改图;关系边写在"边起点"节点的 frontmatter(`CALLS` 是 Service/gateway 的出边);`log.md`/`index.md`/`.relate/` 是引擎区,手编辑 = 图损坏
+- **入图校验**:文件没落进 `<label>/<name>.md` 规约位 = 不被引擎识别,查询不可见——归档错位等于丢失
 
 ## 建模四结构(先选形状再落边)
 
