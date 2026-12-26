@@ -29,7 +29,7 @@
     },
     {
       "category": "productivity",
-      "description": "开发任务流程:harness-flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连)。",
+      "description": "开发任务流程:harness-flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连;含库 Cypher 操作节)。",
       "name": "harness-flow",
       "source": "./plugins/harness-flow"
     }

@@ -64,9 +64,39 @@ read_cypher statement="MATCH (n:Task)-[b:BACK]->(o:Task) RETURN n.name, o.name, 
 
 `.flow/` 是单次开发工件:可整目录删除(下次首开重新 bootstrap),或留档给同域任务参考。
 
+## 库操作(harness-flow MCP:Cypher 日常面)
+
+`.flow/` = relate markdown 图库:Task 节点是笔记(每任务一文件)、`[[wikilink]]` 是关系、text 落正文。工具全名 `mcp__plugin_harness-flow_harness-flow__*`(read_cypher / write_cypher / get_schema)。
+
+### 读写形
+
+```text
+# 查全图状态
+read_cypher statement="MATCH (t:Task) RETURN t.name, t.status ORDER BY t.name"
+# 取可执行任务(无未完前置)
+read_cypher statement="MATCH (t:Task {status:'planned'}) WHERE NOT EXISTS { MATCH (p:Task)-[:NEXT]->(t) WHERE p.status <> 'done' } RETURN t.name, t.title"
+# 回连链(一个任务的返工因果)
+read_cypher statement="MATCH p=(t:Task {name:'docs-update'})-[:BACK*..3]->(o) RETURN [n IN nodes(p) | n.name] AS chain"
+# 批量建图(单次往返)
+write_cypher statement="CREATE (:Task {name:'a', title:'A', status:'planned', text:'x'}), (:Task {name:'b', title:'B', status:'planned', text:'y'})"
+```
+
+### 归档规约
+
+- 磁盘形 `.flow/Task/<name>.md`:frontmatter 是属性(type/name/status + NEXT/BACK wikilink),人可直接编辑,库重开自动生效;违规文件不入图
+- `name` = kebab-case = 文件名(markdown 模式 key);同 name 同节点(更新而非新建)
+- `log.md`/`index.md`/`.relate/` 是引擎区,手编辑 = 图损坏
+
+### 边界与坑
+
+- **单进程**:同库同时只能一个进程持有(harness-flow MCP 与 relate CLI 错开用;重叠写报 write-write conflict)
+- **写入先进 WAL**(durable),`.md` 在 checkpoint 落盘(60s;进程退出必 checkpoint)
+- **建节点必须带 `name`**(缺 name 引擎乱选 key 当文件名)
+- 与研究库(`.research/`,harness-research MCP)是两个独立库,零共享,操作别混
+
 ## 纪律
 
-- **图操作只走 flow MCP**(mcp__plugin_harness-flow_harness-flow__write_cypher / read_cypher);研究库操作在 harness-research MCP(harness-research 插件),两者不混
+- **图操作只走 harness-flow MCP**(mcp__plugin_harness-flow_harness-flow__write_cypher / read_cypher);研究库操作在 harness-research MCP(harness-research 插件),两者不混
 - **双写纪律**:状态变更必须 Task 工具与图同步;冲突时以图为准(Task 工具无 BACK/why 面)
 - **Task 工具边界**:子代理没有 Task 工具(嵌套限制)——委派子代理干活时,清单在主会话管理
 - **回连必须带 why**:无 why 的 BACK 边 = 没有信息量的环

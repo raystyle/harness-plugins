@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "开发任务流程:flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连)。",
+  "description": "开发任务流程:harness-flow MCP 挂 .flow/(单次开发任务图,markdown 图存储,用完可清)+ flow skill(Task 工具结合图,有向有环任务流程:NEXT 计划序 + BACK 执行后回连;含库 Cypher 操作节)。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-flow",
   "keywords": [
     "flow",
@@ -15,7 +15,7 @@
   "license": "MIT",
   "name": "harness-flow",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpServers": {
     "harness-flow": {
       "type": "stdio",
