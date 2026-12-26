@@ -27,6 +27,7 @@
 
 ## harness-graph
 
+- **0.3.0** — 研究文档章节结构定稿:env 按 label 配置章节属性表(Repo=text,定位,贡献,裁定;Pitfall=text,根因,fix,复发;Requirement=text,背景,方法,构成,裁决;File=text,机制,角色)——text 落正文,中文属性名各渲染 `## 章节`(Obsidian 大纲导航);research skill 章节模式入册(缺章节的属性不建)
 - **0.2.9** — research skill 内容深度规范:按 label 定 text 深度(Requirement=背景/方法/构成/裁决,Repo=定位/贡献/裁定,File=机制/角色,Pitfall=症状/根因/复发+fix 解法),禁推测性注记,一行内容=没沉淀;
 
  分段渲染规则入册(实弹发现:research 图 15 节点全是一行 text,缺真正研究内容,全量重写)
