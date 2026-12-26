@@ -35,7 +35,7 @@
     },
     {
       "category": "productivity",
-      "description": "研究文档库:harness-graph MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ 双 skill:graph(操作/四结构)与 research(调研流程)。",
+      "description": "研究文档库:harness-research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ research skill(调研流程 + 库 Cypher 操作)。",
       "name": "harness-graph",
       "source": "./plugins/harness-graph"
     },

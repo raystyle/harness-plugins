@@ -37,7 +37,7 @@
 
 ## harness-graph
 
-- **0.4.0** — 重组:flow 域拆出(见 harness-flow);MCP 键 mdgraph→harness-graph(全名 mcp__plugin_harness-graph_harness-graph__*,与插件同名);库目录 .graph/research → .research/(数据文件级迁移);graph/research 两 skill 工具名与路径同步
+- **0.4.0** — 重组:flow 域拆出(见 harness-flow);MCP 键 mdgraph→harness-research(研究库语义名,全名 mcp__plugin_harness-graph_harness-research__*);库目录 .graph/research → .research/(数据文件级迁移);skill 面收敛为域对齐三件(research/flow/bash)——graph skill 并入 research skill 作「库操作」节,Cypher 操作与调研流程一面承载
 
 ## harness-flow
 

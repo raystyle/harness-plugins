@@ -99,7 +99,7 @@ pub fn render() {
 
     // ── L3: MCP(三源推导:全局/项目 settings mcpServers + 已启用插件 .mcp.json)──
     if let Some(mcp) = mcp_names() {
-        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
+        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join(" · "));
     }
 
     // ── L4: Goal(会话任务面:~/.claude/tasks/<session_id>/ 落盘)──

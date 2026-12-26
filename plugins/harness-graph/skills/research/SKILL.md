@@ -1,6 +1,6 @@
 ---
 name: research
-description: "Research-to-graph pipeline: gh-search precedent repositories, code, commit history and bug issues for a requirement, then settle findings into the project .research/ as a queryable research graph — the requirement is the root node. Use when the user says 调研这个需求、找先例、研究一下怎么做 X、查业界实现、沉淀调研结果、research the requirement, or before starting a non-trivial feature. Do not use for general Cypher operations on existing graph data (graph skill) or herdr mesh operations (bus skill)."
+description: "Research library over the .research/ markdown graph store — two faces in one: ① research pipeline (gh-search precedent repos, code, commits, issues → settle into the graph, requirement as root), ② everyday Cypher operations on the library (query/write/modeling, four graph shapes, archive conventions) via the harness-research MCP tools. Use when the user says 调研这个需求、找先例、研究一下怎么做 X、查业界实现、沉淀调研结果、research the requirement、查图、记关系、graph the project, or before starting a non-trivial feature. Do not use for dev task flows (flow skill) or herdr mesh operations (bus skill)."
 ---
 
 # research — 需求调研 → 图文档(gh 先例研究 + .research 沉淀)
@@ -120,4 +120,52 @@ read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r
   - 通用:正文可 `\n\n` 分段;列表用 `- ` 行;数字/版本/路径/commit hash 精确引用;禁止推测性注记入册;一行内容 = 没沉淀,宁可不建节点
 - **Pitfall 的 fix 独立成节**:env 已按 label 配置(见上)——Pitfall 的 text/根因/fix/复发 分节渲染;其他 label 的章节见各自模式;未配置进表的属性留 frontmatter
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
-- 边界:cypher 语法细节(图 skill);gh 工具速查(CC 内置 gh CLI)
+- 边界:cypher 语法细节(见文末「库操作」节);gh 工具速查(CC 内置 gh CLI)
+
+## 库操作(harness-research MCP:Cypher 日常面)
+
+`.research/` = relate markdown 图库:节点是笔记、frontmatter 是属性、`[[wikilink]]` 是关系、正文属性按 label 分章节(env 配置,见归档规约)。工具全名 `mcp__plugin_harness-graph_harness-research__*`(read_cypher / write_cypher / get_schema)。
+
+### 读写形
+
+```text
+read_cypher statement="MATCH (f:File)-[:DEPENDS_ON]->(g:File) RETURN f.path, collect(g.path) AS deps"
+write_cypher statement="CREATE (:Service {name: 'gateway', text: '入口网关'})-[:CALLS]->(:Service {name: 'auth', text: '认证服务'})"
+```
+
+磁盘形 = 严格归档规约(人可直接编辑,库重开自动生效;违规文件不入图):
+
+```markdown
+---
+type: Service
+name: gateway
+CALLS:
+  - "[[Service/auth]]"
+---
+入口网关
+```
+
+### 归档规约
+
+- `<label>/<name>` 双段即节点唯一地址;name 用 kebab-case(中文保留,禁 `/` `\` 空格);同 label 同 name = 同节点(更新而非新建)
+- 改 frontmatter/wikilink 即改图;关系边写在边起点节点的 frontmatter;`log.md`/`index.md`/`.relate/` 是引擎区,手编辑 = 图损坏
+- 多库结构:每类图独立隐藏目录各起各的 MCP——研究库 `.research/`(harness-research MCP),任务流程库 `.flow/`(harness-flow MCP),零共享
+
+### 建模四结构(先选形状再落边)
+
+| 结构 | 语义 | 词汇实例 | 查询法 |
+|---|---|---|---|
+| **有根有序树** | 分层汇报/决策链 | 调研图(需求为根) | `MATCH path=(r)-[*1..3]->(n)` 按深度取序 |
+| **有向无环图(DAG)** | 依赖/派生 | `:File`-[:DEPENDS_ON]->(无环是契约) | 可达闭包 `MATCH (a)-[:DEPENDS_ON*]->(b)` |
+| **有向有环图** | 迭代/互指 | 服务互调 `:CALLS`(双向对);坑↔解互指 | 限深 `MATCH p=(a)-[:CALLS*1..3]->(a)` |
+| **有根无序树** | 等价归类 | 标签桶 | `MATCH (c:Category)-[:HAS]->(n) RETURN c, collect(n)` |
+
+形状由边的语义定,不混用;同一对节点两种边即成环,要 DAG 就单向+分层抽象。
+
+### 边界与坑
+
+- **单进程**:同库同时只能一个进程持有(MCP 会话与 CLI 错开,重叠写报 write-write conflict);跨进程走 serve --bolt/--http
+- **建节点必须带 `name`**(markdown 模式 key=文件名;缺 name 引擎乱选 key,实测 Pitfall 拿 fix 当文件名)
+- **写入先进 WAL**(durable),`.md` 在 checkpoint 落盘(env RELATE_CHECKPOINT_INTERVAL_SECS=60,视图滞后 ≤60s;进程退出必 checkpoint)
+- `.research/` 研究文档建议进 git;`.flow/` 运行态任务图建议 ignore
+- CLI 深度文档 [relatedb.ai](https://relatedb.ai/docs/reference/cli/flags/)
