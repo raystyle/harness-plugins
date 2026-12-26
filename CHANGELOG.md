@@ -27,6 +27,7 @@
 
 ## harness-graph
 
+- **0.3.2** — research skill 流程补第 0 步(需求理解与复述:原始诉求→专业研究目标,研究问题/范围/产出形三要素,可判定完成;跳过直接 gh 搜=对错误问题做正确研究)+ 收根三件(构成/裁决回填、status 翻面、任务索引查询:Requirement 根节点即归档索引条目)
 - **0.3.1** — 命名规范入册(业界三流对照:MADR/Rust RFC/Obsidian vault):文件名=name=kebab-case(MADR 0005 同款裁定),不加编号前缀(MADR 0006 use-names-as-identifier:图查询走 name,编号冗余),Repo 保留 owner/repo 斜杠形(gh 心智模型),label 目录大写与 Cypher 标签一致
 - **0.3.0** — 研究文档章节结构定稿:env 按 label 配置章节属性表(Repo=text,定位,贡献,裁定;Pitfall=text,根因,fix,复发;Requirement=text,背景,方法,构成,裁决;File=text,机制,角色)——text 落正文,中文属性名各渲染 `## 章节`(Obsidian 大纲导航);research skill 章节模式入册(缺章节的属性不建)
 - **0.2.9** — research skill 内容深度规范:按 label 定 text 深度(Requirement=背景/方法/构成/裁决,Repo=定位/贡献/裁定,File=机制/角色,Pitfall=症状/根因/复发+fix 解法),禁推测性注记,一行内容=没沉淀;

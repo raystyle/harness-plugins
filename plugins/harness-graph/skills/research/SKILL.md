@@ -9,11 +9,23 @@ description: "Research-to-graph pipeline: gh-search precedent repositories, code
 
 ## 流程五步
 
-### 1. 建根:需求节点先行
+### 0. 需求理解与复述:原始诉求 → 专业研究目标
+
+用户的需求原始表述(口语、碎片、隐含上下文)必须先转译为专业研究目标再开工——**这是流程的第一步,跳过它直接 gh 搜 = 对错误问题做正确研究**。转译动作:
+
+1. **复述**:用一段话重述需求(用户视角的 what & why),向用户确认理解无误
+2. **转译为研究目标**:拆出三要素——研究问题(要回答什么)、范围(查什么域、排除什么)、产出形(裁决/清单/数据源对照/坑位表)
+3. **可判定完成**:目标写成可判定的形(「回答 X 数据源在哪」可判定;「了解 X」不可判定)
+
+例:用户说「状态栏显示 goal 和 loop 即 cron」→ 研究目标「实锤 CC 会话任务(goal)与定时任务(cron/loop)的数据落盘位置与读取方式,产出三数据源对照与实现优先级裁定,支撑 statusline 渲染」。
+
+### 1. 建根:需求节点先行(带研究目标)
 
 ```text
-write_cypher statement="CREATE (:Requirement {name: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
+write_cypher statement="CREATE (:Requirement {name: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求', `背景`: '用户原始诉求 + 动机', `方法`: '研究路线', `构成`: '子图清单(结题时回填)', `裁决`: '结论(结题时回填)'})"
 ```
+
+**建根必带研究目标**:`背景` 章写清用户原始诉求与动机;`方法` 章写研究路线(转译自流程第 0 步);`构成`/`裁决` 结题时回填。
 
 ### 2. gh 搜先例(gh search 三层)
 
@@ -70,7 +82,7 @@ write_cypher statement="MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREAT
 | ADOPTS | Requirement → Repo(最终选型裁定,status 变 decided 时记) |
 | REJECTED | Requirement → Repo(否决,edge 属性=为什么) |
 
-### 5. 收根:查询取回与状态翻面
+### 5. 收根:查询取回、状态翻面与归档索引
 
 ```text
 # 一棵子树取回全部调研资产
@@ -78,7 +90,12 @@ read_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'})-[e]->(n) 
 
 # 立项翻面
 write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.status='decided'"
+
+# 研究任务索引:全部需求按状态一屏(即「每次研究任务的归档索引」)
+read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r.created ORDER BY r.created"
 ```
+
+**收根三件**:①`构成`/`裁决` 章回填(结题报告);②`status` 翻面(researching → decided/rejected);③索引查询可随时一屏取回全部研究任务——每需求一棵树、根节点即索引条目,不需要额外索引文件。
 
 ## 纪律
 
@@ -92,6 +109,8 @@ write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.st
 
 - **图操作只走 MCP**(write_cypher/read_cypher);gh search/api 只读;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
+- **需求先转译后开工**:用户原始表述必须经流程第 0 步复述+转译为专业研究目标(研究问题/范围/产出形,可判定完成),根节点的 `背景`/`方法` 章即转译产物——禁止跳过直接 gh 搜
+- **每次研究任务入档即索引**:一个研究任务 = 一个 Requirement 根节点(带 name/title/status/created),任务清单天然可查(`MATCH (r:Requirement) RETURN r.name, r.status, r.created ORDER BY r.created`),结题回填 `构成`/`裁决` 并翻 status
 - **每个节点必须带 `name`**(markdown 模式的 key 属性=文件名;缺 name 引擎乱选 key,实测 Pitfall 拿 fix 当文件名)——name 用 kebab-case,与归档文件名一致
 - **研究文档必须有明确的结构和章节**(env `RELATE_MARKDOWN_BODY_PROPERTIES` 按 label 配置章节属性,text 恒为首属性落正文,后续属性各渲染 `## <属性>` 节,Obsidian 大纲导航)。每类节点的章节模式(缺章节的属性不建,Cypher 属性名用反引号):
   - **Requirement**:`text`(一句话需求)→ `背景`(动机与上下文)→ `方法`(调研路线)→ `构成`(子图清单)→ `裁决`(结论/选型)
