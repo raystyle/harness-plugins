@@ -14,11 +14,11 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpServers": {
     "harness-graph": {
       "type": "stdio",
-      "command": "relate",
+      "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [
         "serve",
         "--database",

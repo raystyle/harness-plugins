@@ -24,5 +24,6 @@
 
 ## harness-graph
 
+- **0.1.3** — MCP command 用绝对路径(C:/Users/ray/AppData/Local/Programs/relate/relate.exe):CC 的 node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位(node spawn('relate') ENOENT 实证)——stdio MCP 三坑判例第一坑复发
 - **0.1.2** — MCP server 名对齐插件名:graph → harness-graph(工具面 mcp__harness-graph__*)
 - **0.1.0** — 第一个版本:relate stdio MCP 挂项目根 .graph/(markdown 图存储:节点=笔记/关系=[[wikilink]]/正文=text 属性)+ graph skill(读写形/建模套路/单进程边界);官方 relate v1.7.0 前提,CLI 兜底形
