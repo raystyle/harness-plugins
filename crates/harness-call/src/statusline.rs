@@ -1,5 +1,5 @@
 // statusline 渲染:stdin JSON(CC 传入)→ 六行状态。
-// L1 Model/Ctx/Time │ L2 MCP │ L3 Git │ L4 Cron │ L5 HOOK
+// L1 Model/Ctx/Time │ L2 Git │ L3 MCP │ L4 Cron │ L5 SKILL │ L6 HOOK
 use crate::gitinfo;
 use crate::util;
 use serde_json::Value;
@@ -69,36 +69,36 @@ pub fn render() {
     let _ = writeln!(out, "{line1}");
 
 
-    // ── L2: MCP(三源推导:全局/项目 settings mcpServers + 已启用插件 .mcp.json)──
-    if let Some(mcp) = mcp_names() {
-        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
-    }
-
-    // ── L4: Branch/Tag/Staged/Modified/Untracked │ Dir ──
+    // ── L2: Branch/Push/Pull/Tag/Staged/Modified/Untracked │ Dir ──
     let cwd_disp = cwd.replace('\\', "/");
     if let Some(g) = gitinfo::get(&cwd) {
-        let mut line4 = format!("{C_KEY}Branch:{R} {C_GIT}{}{R}", g.branch);
+        let mut line2 = format!("{C_KEY}Branch:{R} {C_GIT}{}{R}", g.branch);
         // 远端差集:↑ahead ↓behind(本地 tracking 数据,非实时 fetch)
         if let Some(n) = g.ahead {
-            line4 = format!("{line4}{sep}{C_KEY}Push:{R} {C_GIT}↑{n}{R}");
+            line2 = format!("{line2}{sep}{C_KEY}Push:{R} {C_GIT}↑{n}{R}");
         }
         if let Some(n) = g.behind {
-            line4 = format!("{line4}{sep}{C_KEY}Pull:{R} {C_GIT}↓{n}{R}");
+            line2 = format!("{line2}{sep}{C_KEY}Pull:{R} {C_GIT}↓{n}{R}");
         }
         if let Some(t) = &g.tag {
-            line4 = format!("{line4}{sep}{C_KEY}Tag:{R} {C_GIT}{t}{R}");
+            line2 = format!("{line2}{sep}{C_KEY}Tag:{R} {C_GIT}{t}{R}");
         }
         for (key, v) in [("Staged", g.staged), ("Modified", g.modified), ("Untracked", g.untracked)] {
             if v > 0 {
-                line4 = format!("{line4}{sep}{C_KEY}{key}:{R} {C_GIT}{v}{R}");
+                line2 = format!("{line2}{sep}{C_KEY}{key}:{R} {C_GIT}{v}{R}");
             }
         }
         if !cwd_disp.is_empty() {
-            line4 = format!("{line4}{sep}{C_KEY}Dir:{R} {C_DIR}{cwd_disp}{R}");
+            line2 = format!("{line2}{sep}{C_KEY}Dir:{R} {C_DIR}{cwd_disp}{R}");
         }
-        let _ = writeln!(out, "{line4}");
+        let _ = writeln!(out, "{line2}");
     } else if !cwd_disp.is_empty() {
         let _ = writeln!(out, "{C_KEY}Dir:{R} {C_DIR}{cwd_disp}{R}");
+    }
+
+    // ── L3: MCP(三源推导:全局/项目 settings mcpServers + 已启用插件 .mcp.json)──
+    if let Some(mcp) = mcp_names() {
+        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
     }
 
     // ── L5: Cron ──
