@@ -14,7 +14,7 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.2.7",
+  "version": "0.2.8",
   "mcpServers": {
     "mdgraph": {
       "type": "stdio",
@@ -28,7 +28,8 @@
       ],
       "env": {
         "RELATE_SNAPSHOT_FORMAT": "markdown",
-        "RELATE_MARKDOWN_BODY_PROPERTIES": "text;Pitfall=text,fix"
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text;Pitfall=text,fix",
+        "RELATE_CHECKPOINT_INTERVAL_SECS": "60"
       }
     }
   }

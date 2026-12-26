@@ -27,6 +27,7 @@
 
 ## harness-graph
 
+- **0.2.8** — 补回 0.2.6 丢失的 RELATE_CHECKPOINT_INTERVAL_SECS=60(0.2.6 改 env 块时覆盖丢键,checkpoint 定时停摆,实弹发现:WAL 写入但 checkpoint_lsn 不前进);env 块三键齐:SNAPSHOT_FORMAT/BODY_PROPERTIES/CHECKPOINT_INTERVAL
 - **0.2.7** — 研究文档章节结构:env RELATE_MARKDOWN_BODY_PROPERTIES 升 `text;Pitfall=text,fix`(有序属性表语法,官方 obsidian-vault 文档实锤:首属性落正文,后续各渲染为 `## <属性>` 节,Obsidian 大纲可导航)——Pitfall 的 fix 从 frontmatter 提升为 `## fix` 章节;graph/research 两 skill 纪律同步
 - **0.2.6** — markdown 笔记正文落盘修复:RELATE_MARKDOWN_BODY_PROPERTIES=text 进 MCP env(serve 面无该旗标,env 形实弹验证 text 属性落正文段);key 属性纪律入册——节点必须带 name(markdown 模式 key=文件名,缺 name 引擎乱选,实测 Pitfall 拿 fix 当文件名);旧库重置(0.2.5 前数据无正文无 key,重建)
 - **0.2.5** — 修 CONNECTION_CLOSED 根因二:--checkpoint-interval-secs 也不是 serve 旗标(与上轮 --markdown-body-properties 同型错误:CLI 查询面旗标误入 serve 注册;0.2.2-0.2.4 三版带病)——checkpoint 定时改 env 形 RELATE_CHECKPOINT_INTERVAL_SECS=60(MCP env 字段);serve 注册形已逐旗实弹验证
