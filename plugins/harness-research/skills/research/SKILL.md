@@ -122,9 +122,9 @@ read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
 - 边界:cypher 语法细节(见文末「库操作」节);gh 工具速查(CC 内置 gh CLI)
 
-## 库操作(harness-research MCP:Cypher 日常面)
+## 库操作(research MCP:Cypher 日常面)
 
-`.research/` = relate markdown 图库:节点是笔记、frontmatter 是属性、`[[wikilink]]` 是关系、正文属性按 label 分章节(env 配置,见归档规约)。工具全名 `mcp__plugin_harness-research_harness-research__*`(read_cypher / write_cypher / get_schema)。
+`.research/` = relate markdown 图库:节点是笔记、frontmatter 是属性、`[[wikilink]]` 是关系、正文属性按 label 分章节(env 配置,见归档规约)。工具全名 `mcp__plugin_harness-research_research__*`(read_cypher / write_cypher / get_schema)。
 
 ### 读写形
 

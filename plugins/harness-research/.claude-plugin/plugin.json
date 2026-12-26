@@ -14,9 +14,9 @@
   "license": "MIT",
   "name": "harness-research",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "mcpServers": {
-    "harness-research": {
+    "research": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [

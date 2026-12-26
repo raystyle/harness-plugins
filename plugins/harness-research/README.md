@@ -4,7 +4,7 @@
 
 | 面 | 内容 |
 |---|---|
-| MCP(harness-research) | `relate serve --database <项目>/.research --snapshot-format markdown --mcp stdio`(stdio 挂本会话;checkpoint 等 env 形旗标,见 plugin.json) |
+| MCP(research) | `relate serve --database <项目>/.research --snapshot-format markdown --mcp stdio`(stdio 挂本会话;checkpoint 等 env 形旗标,见 plugin.json) |
 | skill(research) | 调研工作流(gh 搜先例→沉淀为图,需求为根)+ 库 Cypher 操作(读写形/归档规约/四结构/边界坑) |
 
 任务流程库在 [harness-flow](../harness-flow/README.md)(`.flow/`,harness-flow MCP)。

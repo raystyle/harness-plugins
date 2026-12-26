@@ -1,6 +1,6 @@
 ---
 name: flow
-description: "Development task flow over the .flow/ graph — plan tasks as a directed graph (NEXT edges = planned order), execute them with the Task tools (TaskCreate/TaskUpdate), and record mid-execution discoveries as BACK edges (cycles) back to completed nodes; the harness-flow MCP (mcp__plugin_harness-flow_harness-flow__*) stores the task graph, the Task tools drive execution (Goal line shows progress). Use when the user says 按流程开发、任务流程、开发清单、跑一遍任务图, or before starting a multi-step development task with dependencies. Do not use for research precedents (research skill) or general Cypher on the research library (graph skill)."
+description: "Development task flow over the .flow/ graph — plan tasks as a directed graph (NEXT edges = planned order), execute them with the Task tools (TaskCreate/TaskUpdate), and record mid-execution discoveries as BACK edges (cycles) back to completed nodes; the harness-flow MCP (mcp__plugin_harness-flow_flow__*) stores the task graph, the Task tools drive execution (Goal line shows progress). Use when the user says 按流程开发、任务流程、开发清单、跑一遍任务图, or before starting a multi-step development task with dependencies. Do not use for research precedents (research skill) or general Cypher on the research library (graph skill)."
 ---
 
 # flow — 开发任务流程(.flow/ 任务图 × Task 工具)
@@ -80,9 +80,9 @@ read_cypher statement="MATCH (n:Task)-[b:BACK]->(o:Task) RETURN n.name, o.name, 
 
 `.flow/` 是单次开发工件:可整目录删除(下次首开重新 bootstrap),或留档给同域任务参考。
 
-## 库操作(harness-flow MCP:Cypher 日常面)
+## 库操作(flow MCP:Cypher 日常面)
 
-`.flow/` = relate markdown 图库:Task 节点是笔记(每任务一文件)、`[[wikilink]]` 是关系、text 落正文。工具全名 `mcp__plugin_harness-flow_harness-flow__*`(read_cypher / write_cypher / get_schema)。
+`.flow/` = relate markdown 图库:Task 节点是笔记(每任务一文件)、`[[wikilink]]` 是关系、text 落正文。工具全名 `mcp__plugin_harness-flow_flow__*`(read_cypher / write_cypher / get_schema)。
 
 ### 读写形
 
@@ -112,7 +112,7 @@ write_cypher statement="CREATE (:Task {name:'a', title:'A', status:'planned', te
 
 ## 纪律
 
-- **图操作只走 harness-flow MCP**(mcp__plugin_harness-flow_harness-flow__write_cypher / read_cypher);研究库操作在 harness-research MCP(harness-research 插件),两者不混
+- **图操作只走 harness-flow MCP**(mcp__plugin_harness-flow_flow__write_cypher / read_cypher);研究库操作在 harness-research MCP(harness-research 插件),两者不混
 - **双写纪律**:状态变更必须 Task 工具与图同步;冲突时以图为准(Task 工具无 BACK/why 面)
 - **Task 工具边界**:子代理没有 Task 工具(嵌套限制)——委派子代理干活时,清单在主会话管理
 - **回连必须带 why**:无 why 的 BACK 边 = 没有信息量的环

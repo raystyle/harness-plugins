@@ -15,9 +15,9 @@
   "license": "MIT",
   "name": "harness-flow",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "mcpServers": {
-    "harness-flow": {
+    "flow": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [
