@@ -1,5 +1,5 @@
 // statusline 渲染:stdin JSON(CC 传入)→ 六行状态。
-// L1 Model/Ctx/Time │ L2 Git │ L3 MCP │ L4 Cron │ L5 SKILL │ L6 HOOK
+// L1 Model/Ctx/Time │ L2 Git │ L3 MCP │ L4 Goal │ L5 Cron │ L6 SKILL │ L7 HOOK
 use crate::gitinfo;
 use crate::util;
 use serde_json::Value;
@@ -39,6 +39,7 @@ pub fn render() {
         .unwrap_or("").to_string();
     let cwd = j.get("workspace").and_then(|w| w.get("current_dir")).and_then(|c| c.as_str()).unwrap_or("").to_string();
     let transcript = j.get("transcript_path").and_then(|t| t.as_str()).unwrap_or("").to_string();
+    let session_id = j.get("session_id").and_then(|s| s.as_str()).unwrap_or("").to_string();
     let duration_ms = j
         .get("cost")
         .and_then(|c| c.get("total_duration_ms"))
@@ -101,7 +102,12 @@ pub fn render() {
         let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
     }
 
-    // ── L5: Cron ──
+    // ── L4: Goal(会话任务面:~/.claude/tasks/<session_id>/ 落盘)──
+    if let Some(goal) = goal_line(&session_id) {
+        let _ = writeln!(out, "{C_KEY}Goal:{R} {C_OK}{goal}{R}");
+    }
+
+    // ── L5: Cron/Loop ──
     cron_line(&cwd, &mut out);
 
     // ── SKILL 行:本会话用过的 skill(转录 tool_use 扫描,去重)
@@ -172,37 +178,88 @@ fn fmt_duration(ms: i64) -> String {
     }
 }
 
+// Cron/Loop 行:durable cron 读项目 .claude/scheduled_tasks.json(tasks: id/cron/prompt/recurring),
+// loop 模式探测项目 .claude/loop.md(/loop 定时任务文件,存在即显示)。
 fn cron_line(cwd: &str, out: &mut String) {
     if cwd.is_empty() {
         return;
     }
+    let mut parts = Vec::new();
     let f = std::path::Path::new(cwd).join(".claude/scheduled_tasks.json");
-    let Ok(text) = std::fs::read_to_string(&f) else { return };
-    let Ok(j) = serde_json::from_str::<Value>(&text) else { return };
-    let Some(tasks) = j.get("tasks").and_then(|t| t.as_array()) else { return };
-    if tasks.is_empty() {
+    if let Ok(text) = std::fs::read_to_string(&f) {
+        if let Ok(j) = serde_json::from_str::<Value>(&text) {
+            if let Some(tasks) = j.get("tasks").and_then(|t| t.as_array()) {
+                for t in tasks {
+                    let cron = t.get("cron").and_then(|c| c.as_str()).unwrap_or("?");
+                    let prompt = t.get("prompt").and_then(|p| p.as_str()).unwrap_or("");
+                    let recurring = t.get("recurring").and_then(|r| r.as_bool()).unwrap_or(false);
+                    let tag = if recurring { "↻" } else { "○" };
+                    let p = if prompt.chars().count() > 30 {
+                        let truncated: String = prompt.chars().take(27).collect();
+                        format!("{truncated}...")
+                    } else {
+                        prompt.to_string()
+                    };
+                    let mut part = format!("{C_OK}{tag} {cron}{R}");
+                    if !p.is_empty() {
+                        part = format!("{part} {C_TIME}\"{p}\"{R}");
+                    }
+                    parts.push(part);
+                }
+            }
+        }
+    }
+    if std::path::Path::new(cwd).join(".claude/loop.md").exists() {
+        parts.push(format!("{C_OK}↻ loop.md{R}"));
+    }
+    if parts.is_empty() {
         return;
     }
-    let mut parts = Vec::new();
-    for t in tasks {
-        let cron = t.get("cron").and_then(|c| c.as_str()).unwrap_or("?");
-        let prompt = t.get("prompt").and_then(|p| p.as_str()).unwrap_or("");
-        let recurring = t.get("recurring").and_then(|r| r.as_bool()).unwrap_or(false);
-        let tag = if recurring { "↻" } else { "○" };
-        let p = if prompt.chars().count() > 30 {
-            let truncated: String = prompt.chars().take(27).collect();
-            format!("{truncated}...")
-        } else {
-            prompt.to_string()
-        };
-        let mut part = format!("{C_OK}{tag} {cron}{R}");
-        if !p.is_empty() {
-            part = format!("{part} {C_TIME}\"{p}\"{R}");
-        }
-        parts.push(part);
-    }
     let body = parts.join(&format!(" {C_KEY}· {R}"));
-    let _ = writeln!(out, "{C_KEY}Cron:{R} {C_OK}{}{R} {body}", tasks.len());
+    let _ = writeln!(out, "{C_KEY}Cron:{R} {body}");
+}
+
+// Goal 行:会话任务进度。载荷带 session_id,直读 ~/.claude/tasks/<session_id>/<n>.json
+// (TaskCreate 落盘面:id/subject/status),计数 completed/in_progress 并显示首个未完成任务。
+fn goal_line(session_id: &str) -> Option<String> {
+    if session_id.is_empty() {
+        return None;
+    }
+    let dir = util::home().join(".claude/tasks").join(session_id);
+    let files = std::fs::read_dir(&dir).ok()?;
+    let mut done = 0;
+    let mut active: Vec<String> = Vec::new();
+    let mut total = 0;
+    for f in files.flatten() {
+        let Ok(text) = std::fs::read_to_string(f.path()) else { continue };
+        let Ok(v) = serde_json::from_str::<Value>(&text) else { continue };
+        if v.get("subject").is_none() {
+            continue;
+        }
+        total += 1;
+        match v.get("status").and_then(|s| s.as_str()) {
+            Some("completed") => done += 1,
+            Some(s) if s != "cancelled" => {
+                let subject = v
+                    .get("subject")
+                    .or_else(|| v.get("activeForm"))
+                    .and_then(|s| s.as_str())
+                    .unwrap_or("");
+                active.push(subject.to_string());
+            }
+            _ => {}
+        }
+    }
+    if total == 0 {
+        return None;
+    }
+    let mut line = format!("{C_GIT}☑ {done}/{total}{R}");
+    if let Some(first) = active.first() {
+        let t: String = first.chars().take(40).collect();
+        let ell = if first.chars().count() > 40 { "…" } else { "" };
+        line = format!("{line} {C_TIME}❯ {t}{ell}{R}");
+    }
+    Some(line)
 }
 
 // SKILL 行:读会话转录 JSONL,扫 assistant 消息里 name=="Skill" 的 tool_use,

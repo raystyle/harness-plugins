@@ -2,6 +2,7 @@
 
 ## harness-line
 
+- **0.5.0** — statusline 新增 Goal 行(会话任务面:☑ done/total ❯ 首个未完成任务名,载荷 session_id 直读 ~/.claude/tasks/<sid>/*.json 落盘)与 Cron 行扩展 loop 探测(.claude/loop.md 存在即 ↻ loop.md;数据源从官方 claude.exe 二进制抽字符串实锤:durable cron 落 scheduled_tasks.json,session-only 纯内存不落盘);GitHub 全域唯一 todos 状态栏先例 Alexander-Prime/claude-todo-statusline(自建 md + 进度条)对照后选 CC 原生任务落盘,零自建文件
 - **0.4.0** — Git 行新增远端差集:Push ↑n(领先 origin)/Pull ↓n(落后 origin),解析 git status 分支头 [ahead N, behind N] 跟踪段;零新子进程(同一 git status 输出),无差集不显示,无上游分支不显示
 - **0.3.0** — statusline 新增 SKILL 行:本会话用过的 skill 按时序显示——读载荷 transcript_path 的会话转录 JSONL,扫 assistant 消息 name=="Skill" 的 tool_use 块取 input.skill 去重;gh 前例研究(CCometixLine ⭐3590 的 companion 桥/transcript 解析两路线对照)后选转录直读,零新组件
 - **0.2.0** — statusline 恢复 MCP 行(三源推导:全局/项目 settings mcpServers + 已启用插件的 .mcp.json 与 plugin.json mcpServers 字段);crate 0.2.0
