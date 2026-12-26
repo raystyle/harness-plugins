@@ -1,11 +1,11 @@
 ---
 name: graph
-description: "Project graph notebook over relate — the .graph/ folder at project root is a markdown graph store (node = note with frontmatter properties, relationship = [[wikilink]], body = text property); query/write it with Cypher via the graph MCP tools or the relate CLI. Use when the user says 图谱、项目图、.graph、查图、记关系、graph the project、build a knowledge graph of this codebase, or wants to model entities (files, decisions, people, services) and their relations as queryable markdown notes. Do not use for general note-taking (no graph semantics) or remote Neo4j work (relate pull/push, separate concern)."
+description: "Project graph notebook over relate — the .graph/ folder at project root is a markdown graph store (node = note with frontmatter properties, relationship = [[wikilink]], body property, CLI 面单可改名); query/write it with Cypher via the graph MCP tools or the relate CLI. Use when the user says 图谱、项目图、.graph、查图、记关系、graph the project、build a knowledge graph of this codebase, or wants to model entities (files, decisions, people, services) and their relations as queryable markdown notes. Do not use for general note-taking (no graph semantics) or remote Neo4j work (relate pull/push, separate concern)."
 ---
 
 # graph — 项目图数据笔记(.graph/ markdown 图存储)
 
-项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文是 `text` 属性**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
+项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文是 `body` 属性(serve 面默认;CLI 面单可 `--markdown-body-properties text` 改名)**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
 
 ## 两张面
 

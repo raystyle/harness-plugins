@@ -1,5 +1,5 @@
 // statusline 渲染:stdin JSON(CC 传入)→ 六行状态。
-// L1 Model/Ctx/Time │ L2 Git │ L3 Cron │ L4 HOOK
+// L1 Model/Ctx/Time │ L2 MCP │ L3 Git │ L4 Cron │ L5 HOOK
 use crate::gitinfo;
 use crate::util;
 use serde_json::Value;
@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 const R: &str = "\x1b[0m";
 const C_MODEL: &str = "\x1b[36m";
 const C_TIME: &str = "\x1b[37m";
+const C_MCP: &str = "[35m";
 const C_GIT: &str = "\x1b[34m";
 const C_DIR: &str = "\x1b[37m";
 const C_KEY: &str = "\x1b[2m";
@@ -66,6 +67,11 @@ pub fn render() {
     );
     let _ = writeln!(out, "{line1}");
 
+
+    // ── L2: MCP(三源推导:全局/项目 settings mcpServers + 已启用插件 .mcp.json)──
+    if let Some(mcp) = mcp_names() {
+        let _ = writeln!(out, "{C_KEY}MCP:{R} {C_MCP}{}{R}", mcp.join("·"));
+    }
 
     // ── L4: Branch/Tag/Staged/Modified/Untracked │ Dir ──
     let cwd_disp = cwd.replace('\\', "/");
@@ -184,6 +190,56 @@ fn cron_line(cwd: &str, out: &mut String) {
     }
     let body = parts.join(&format!(" {C_KEY}· {R}"));
     let _ = writeln!(out, "{C_KEY}Cron:{R} {C_OK}{}{R} {body}", tasks.len());
+}
+
+// MCP 行:全局/项目 settings 的 mcpServers 键 + 已启用插件的 .mcp.json 键(去重)。
+fn mcp_names() -> Option<Vec<String>> {
+    let mut names: Vec<String> = Vec::new();
+    let mut push_obj = |v: &Value| {
+        if let Some(obj) = v.get("mcpServers").and_then(|m| m.as_object()) {
+            for k in obj.keys() {
+                let ks = k.to_string();
+                if !names.contains(&ks) {
+                    names.push(ks);
+                }
+            }
+        }
+    };
+    for f in [
+        util::home().join(".claude/settings.json"),
+        std::path::PathBuf::from(".claude/settings.json"),
+        std::path::PathBuf::from(".claude/settings.local.json"),
+    ] {
+        if let Ok(text) = std::fs::read_to_string(&f) {
+            if let Ok(v) = serde_json::from_str::<Value>(&text) {
+                push_obj(&v);
+            }
+        }
+    }
+    if let Ok(text) = std::fs::read_to_string(util::home().join(".claude/plugins/installed_plugins.json")) {
+        if let Ok(v) = serde_json::from_str::<Value>(&text) {
+            if let Some(entries) = v.get("plugins").and_then(|p| p.as_object()) {
+                for arr in entries.values() {
+                    if let Some(first) = arr.as_array().and_then(|a| a.first()) {
+                        let path = first.get("installPath").and_then(|p| p.as_str()).unwrap_or("");
+                        let mj = std::path::Path::new(path).join(".mcp.json");
+                        if let Ok(t) = std::fs::read_to_string(&mj) {
+                            if let Ok(m) = serde_json::from_str::<Value>(&t) {
+                                push_obj(&m);
+                            }
+                        }
+                        let pj = std::path::Path::new(path).join(".claude-plugin/plugin.json");
+                        if let Ok(t) = std::fs::read_to_string(&pj) {
+                            if let Ok(m) = serde_json::from_str::<Value>(&t) {
+                                push_obj(&m);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if names.is_empty() { None } else { names.sort(); Some(names) }
 }
 
 // HOOK 行:静态清单(全局/项目级 settings + 已启用插件 manifest),按事件×matcher 组收敛只显组内第一个。

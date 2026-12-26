@@ -2,6 +2,7 @@
 
 ## harness-line
 
+- **0.2.0** — statusline 恢复 MCP 行(三源推导:全局/项目 settings mcpServers + 已启用插件的 .mcp.json 与 plugin.json mcpServers 字段);crate 0.2.0
 - **0.1.1** — setup crate 寻址三序:缓存安装态(无 crates/)回退 marketplace 克隆;无源码时沿用现有二进制并告警,不静默跳过(Mac 实弹:构建失败后部署位残留 0.8.4 旧件);shellcheck SC2086 修
 - **0.1.0** — 第一个版本:statusline 渲染器(Model/Ctx 色阶条/Time/MCP/LSP/Git Tag+N/Dir/Cron/HOOK 行),setup 构建部署 harness-call 二进制 + statusLine 接线
 
