@@ -11,6 +11,7 @@
 
 ## harness-bash
 
+- **0.2.0** — 新增 bash skill:CC 工具内 bash 命令纪律——命令分类(阻塞/非阻塞:≥10s 一律 run_in_background;永不退命令走 Monitor until-loop;有状态失败先查半完成态不无脑重跑)+ Win 路径正斜杠纪律
 - **0.1.0** — bash 域 hook 宿主:tool-hint-pre 挂点注册(规则集门)+ bash-fix 路径改写规则(Win 盘符反斜杠 → 正斜杠 updatedInput);hook 规范正文在此(四挂点/规则文件形/发现面/优先级)——注册集中规则分散,其他插件经 rules/tool-hint-pre.json 生效各自规则(规则发现:CLAUDE_PLUGIN_ROOT → 全部已装插件 installPath/rules/ → 内嵌兜底;同名规则首见优先)
 
 ## harness-hooks

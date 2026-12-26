@@ -35,7 +35,7 @@
     },
     {
       "category": "productivity",
-      "description": "bash 域 hook 宿主:tool-hint-pre 挂点注册(规则集门,配置文件驱动)+ bash-fix 路径改写规则;hook 规范正文在此,其他插件经 rules/tool-hint-pre.json 生效各自规则。Rust 单二进制 harness-call,fail-open。",
+      "description": "bash 域:tool-hint-pre 挂点(规则集门 + bash-fix 路径改写)+ bash skill(命令分类纪律:阻塞/非阻塞、有状态/无状态、run_in_background、Monitor watch)。hook 规范正文在此,其他插件经 rules/ 生效各自规则。",
       "name": "harness-bash",
       "source": "./plugins/harness-bash"
     }
