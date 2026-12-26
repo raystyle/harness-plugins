@@ -17,7 +17,7 @@
     },
     {
       "category": "productivity",
-      "description": "hook 面:四个基础 hook(tool-hint-pre 规则集门[iii-guard deny 两规则 + bash-fix 路径改写,配置文件驱动]+ tool-hint 三面提示),Rust 单二进制 harness-call,fail-open。",
+      "description": "hook 面:tool-hint 三面注册(post 命令后提示/fail 失败修复/edit 注释纪律),Rust 单二进制 harness-call,fail-open;规则宿主位 rules/(hook 规范见 harness-bash)。",
       "name": "harness-hooks",
       "source": "./plugins/harness-hooks"
     },
@@ -32,6 +32,12 @@
       "description": "项目图数据笔记:relate stdio MCP 挂项目根 .graph/(markdown 图存储,节点=笔记,关系=[[wikilink]])+ graph skill(Cypher 操作指导)。",
       "name": "harness-graph",
       "source": "./plugins/harness-graph"
+    },
+    {
+      "category": "productivity",
+      "description": "bash 域 hook 宿主:tool-hint-pre 挂点注册(规则集门,配置文件驱动)+ bash-fix 路径改写规则;hook 规范正文在此,其他插件经 rules/tool-hint-pre.json 生效各自规则。Rust 单二进制 harness-call,fail-open。",
+      "name": "harness-bash",
+      "source": "./plugins/harness-bash"
     }
   ]
 }

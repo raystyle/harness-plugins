@@ -9,8 +9,13 @@
 - **0.1.1** — setup crate 寻址三序:缓存安装态(无 crates/)回退 marketplace 克隆;无源码时沿用现有二进制并告警,不静默跳过(Mac 实弹:构建失败后部署位残留 0.8.4 旧件);shellcheck SC2086 修
 - **0.1.0** — 第一个版本:statusline 渲染器(Model/Ctx 色阶条/Time/MCP/LSP/Git Tag+N/Dir/Cron/HOOK 行),setup 构建部署 harness-call 二进制 + statusLine 接线
 
+## harness-bash
+
+- **0.1.0** — bash 域 hook 宿主:tool-hint-pre 挂点注册(规则集门)+ bash-fix 路径改写规则(Win 盘符反斜杠 → 正斜杠 updatedInput);hook 规范正文在此(四挂点/规则文件形/发现面/优先级)——注册集中规则分散,其他插件经 rules/tool-hint-pre.json 生效各自规则(规则发现:CLAUDE_PLUGIN_ROOT → 全部已装插件 installPath/rules/ → 内嵌兜底;同名规则首见优先)
+
 ## harness-hooks
 
+- **0.3.1** — iii-guard 规则下线(用户裁定);PreToolUse 注册移交 harness-bash(规则规范跨插件);规则宿主位 rules/ 保留
 - **0.3.0** — hook 面重构:基础 hook 架构落地。四个基础 hook 挂点(tool-hint-pre/post/fail/edit),iii-guard 与 bash-fix 降级为 tool-hint-pre 的规则集(rules/tool-hint-pre.json 配置驱动:deny 两规则 + win_paths_to_forward_slash 改写规则);规则查找序 = 插件目录 → 编译内嵌默认(include_str 兜底,规则文件丢失不裸奔);条件面 tool/command_has_word/command_contains/not_contains/flag_num_ge/platform,不做通用 DSL
 - **0.2.0** — 新 hook iii-guard(PreToolUse/Bash deny 门):iii call --timeout-ms ≥120000(长阻塞占工具槽,CLI 先断 worker 结果拿不到)与 iii observe 无 --once(永不退流订阅)两条 deny,文案指路非阻塞三形(run_in_background / Monitor / 引擎侧 exec_bg·durable::publish·会话形);crate 0.2.0
 - **0.1.0** — 第一个版本:Bash hook 四注册(bash-fix Windows 盘符路径修复/tool-hint-post 提示/tool-hint-fail 修复提示/tool-hint-edit 注释纪律),派发由共享二进制 harness-call,fail-open;本地 debug 日志 HC_DEBUG=1

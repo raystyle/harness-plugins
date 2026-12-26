@@ -183,22 +183,43 @@ fn tool_hint_pre(v: &Value) -> HookResult {
     Ok((None, None))
 }
 
+// hook 规范的规则发现面(README 规范):
+// 1. 调用方插件(CLAUDE_PLUGIN_ROOT/rules/)——hook 从哪个插件注册,谁的规则先载
+// 2. 全部已启用插件的 installPath/rules/(installed_plugins.json 扫描)
+// 3. 编译内嵌默认兜底(规则文件全丢不裸奔)
+// 同名规则首见优先;deny 规则全部评估。
 fn load_pre_rules() -> Vec<PreRule> {
-    // 优先插件目录规则;文件缺/坏 → 内嵌默认集(与 rules/tool-hint-pre.json 同步维护)
-    let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
-    let text = std::env::var("CLAUDE_PLUGIN_ROOT")
-        .ok()
-        .map(|root| std::path::Path::new(&root).join("rules/tool-hint-pre.json"))
-        .and_then(|p| std::fs::read_to_string(p).ok())
-        .unwrap_or_else(|| fallback.to_string());
     #[derive(serde::Deserialize)]
     struct RulesFile {
         rules: Vec<PreRule>,
     }
-    serde_json::from_str(&text)
-        .or_else(|_| serde_json::from_str(fallback))
-        .map(|f: RulesFile| f.rules)
-        .unwrap_or_default()
+    let mut seen_names: Vec<String> = Vec::new();
+    let mut out: Vec<PreRule> = Vec::new();
+    let mut sources: Vec<std::path::PathBuf> = Vec::new();
+    if let Ok(root) = std::env::var("CLAUDE_PLUGIN_ROOT") {
+        sources.push(std::path::Path::new(&root).join("rules/tool-hint-pre.json"));
+    }
+    for (_name, install) in crate::util::installed_plugins() {
+        sources.push(install.join("rules/tool-hint-pre.json"));
+    }
+    for p in sources {
+        let Ok(text) = std::fs::read_to_string(&p) else { continue };
+        let Ok(f) = serde_json::from_str::<RulesFile>(&text) else { continue };
+        for r in f.rules {
+            if seen_names.contains(&r.name) {
+                continue;
+            }
+            seen_names.push(r.name.clone());
+            out.push(r);
+        }
+    }
+    if out.is_empty() {
+        let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
+        if let Ok(f) = serde_json::from_str::<RulesFile>(fallback) {
+            return f.rules;
+        }
+    }
+    out
 }
 
 fn rule_matches(r: &PreRule, v: &Value) -> bool {
@@ -429,8 +450,21 @@ mod tests {
 
     #[test]
     fn pre_rules_deny_and_pass() {
-        // 规则集走内嵌默认(测试环境无 CLAUDE_PLUGIN_ROOT)
-        // 长阻塞 --timeout-ms >= 120000 → deny
+        // deny/rewrite 全链路:临时规则目录(不依赖机器上的真插件安装)
+        let t = std::env::temp_dir().join("hc-rules-live");
+        let _ = std::fs::remove_dir_all(&t);
+        std::fs::create_dir_all(t.join("rules")).unwrap();
+        std::fs::write(
+            t.join("rules/tool-hint-pre.json"),
+            r#"{"rules":[
+                {"name":"t-deny-timeout","kind":"deny","when":{"tool":"Bash","command_has_word":"iii","command_contains":" call ","flag_num_ge":{"flag":"--timeout-ms","min":120000}},"message":"blocked long call"},
+                {"name":"t-deny-observe","kind":"deny","when":{"tool":"Bash","command_has_word":"iii","command_contains":" observe","not_contains":"--once"},"message":"blocked observe"}
+            ]}"#,
+        )
+        .unwrap();
+        let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
+        std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
+        // 长阻塞 → deny
         let v = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
         let r = tool_hint_pre(&v).unwrap();
         assert!(r.0.unwrap().contains("deny"));
@@ -446,6 +480,11 @@ mod tests {
         let v4 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event --once"}});
         let r4 = tool_hint_pre(&v4).unwrap();
         assert!(r4.0.is_none());
+        match prev {
+            Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
+            None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
+        }
+        let _ = std::fs::remove_dir_all(&t);
     }
 
     #[test]
@@ -458,11 +497,47 @@ mod tests {
 
     #[test]
     fn pre_rules_parse() {
-        // 内嵌默认规则文件可解析且含三规则
+        // 内嵌兜底规则文件可解析(空集:iii-guard 规则已下线,bash-fix 迁 harness-bash)
+        let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
+        #[derive(serde::Deserialize)]
+        struct RF {
+            rules: Vec<PreRule>,
+        }
+        let f: RF = serde_json::from_str(fallback).expect("parse");
+        assert!(f.rules.is_empty());
+    }
+
+    #[test]
+    fn pre_rules_multi_source_dedup() {
+        // 多源发现:同名规则首见优先——构造两个临时规则目录验证去重
+        let t1 = std::env::temp_dir().join("hc-rules-t1");
+        let t2 = std::env::temp_dir().join("hc-rules-t2");
+        let _ = std::fs::remove_dir_all(&t1);
+        let _ = std::fs::remove_dir_all(&t2);
+        std::fs::create_dir_all(t1.join("rules")).unwrap();
+        std::fs::create_dir_all(t2.join("rules")).unwrap();
+        std::fs::write(
+            t1.join("rules/tool-hint-pre.json"),
+            r#"{"rules":[{"name":"dup-rule","kind":"deny","when":{"tool":"Bash"},"message":"first"}]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            t2.join("rules/tool-hint-pre.json"),
+            r#"{"rules":[{"name":"dup-rule","kind":"deny","when":{"tool":"Bash"},"message":"second"}]}"#,
+        )
+        .unwrap();
+        // 单测环境 CLAUDE_PLUGIN_ROOT 指向 t1,installed_plugins 可能扫到真插件——
+        // 这里只验证 t1 的规则以首见生效
+        let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
+        std::env::set_var("CLAUDE_PLUGIN_ROOT", &t1);
         let rules = load_pre_rules();
-        let names: Vec<&str> = rules.iter().map(|r| r.name.as_str()).collect();
-        assert!(names.contains(&"iii-guard-timeout"));
-        assert!(names.contains(&"iii-guard-observe"));
-        assert!(names.contains(&"bash-fix-win-paths"));
+        let dup = rules.iter().find(|r| r.name == "dup-rule").unwrap();
+        assert_eq!(dup.message, "first");
+        match prev {
+            Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
+            None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
+        }
+        let _ = std::fs::remove_dir_all(&t1);
+        let _ = std::fs::remove_dir_all(&t2);
     }
 }

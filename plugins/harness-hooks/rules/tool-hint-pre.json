@@ -1,35 +1,3 @@
 {
-  "rules": [
-    {
-      "name": "iii-guard-timeout",
-      "kind": "deny",
-      "when": {
-        "tool": "Bash",
-        "command_has_word": "iii",
-        "command_contains": " call ",
-        "flag_num_ge": { "flag": "--timeout-ms", "min": 120000 }
-      },
-      "message": "iii call --timeout-ms {ms} 是长阻塞形:前台占死工具槽,CLI 超时先断,worker 侧结果拿不到。非阻塞替代:① Bash run_in_background 跑本命令(完成即通知,不占槽)② Monitor 工具 watch 终态(watch 工具形)③ 引擎侧无状态形:shell::exec_bg + observe shell::on-job-finished、iii::durable::publish(队列,发完即走)、grok::start 等会话形(起完拿 id 轮询/收事件)。要持续监听事件流属程序化编排,写常驻脚本跑,不在会话内。"
-    },
-    {
-      "name": "iii-guard-observe",
-      "kind": "deny",
-      "when": {
-        "tool": "Bash",
-        "command_has_word": "iii",
-        "command_contains": " observe",
-        "not_contains": "--once"
-      },
-      "message": "iii observe 不带 --once 是持续流订阅:进程永不退出,工具槽僵尸。加 --once 或用 Monitor 工具。持续监听事件流属程序化编排,写常驻脚本跑,不在会话内。"
-    },
-    {
-      "name": "bash-fix-win-paths",
-      "kind": "rewrite",
-      "when": {
-        "tool": "Bash",
-        "platform": "windows"
-      },
-      "action": "win_paths_to_forward_slash"
-    }
-  ]
+  "rules": []
 }

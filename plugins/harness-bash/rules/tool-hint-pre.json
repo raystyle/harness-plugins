@@ -1,0 +1,13 @@
+{
+  "rules": [
+    {
+      "name": "bash-fix-win-paths",
+      "kind": "rewrite",
+      "when": {
+        "tool": "Bash",
+        "platform": "windows"
+      },
+      "action": "win_paths_to_forward_slash"
+    }
+  ]
+}

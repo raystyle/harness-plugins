@@ -294,13 +294,14 @@ fn skill_line(transcript: &str) -> Option<Vec<String>> {
                 .and_then(|i| i.get("skill"))
                 .and_then(|s| s.as_str())
             {
-                // 插件前缀形:校验插件还在安装面
-                if let Some((plugin, _)) = sk.split_once(':') {
+                // 插件前缀形:校验插件还在安装面;显示名去掉前缀(skill 名本就唯一)
+                let mut ks = sk.to_string();
+                if let Some((plugin, bare)) = sk.split_once(':') {
                     if !installed.iter().any(|p| p == plugin) {
                         continue;
                     }
+                    ks = bare.to_string();
                 }
-                let ks = sk.to_string();
                 if !seen.contains(&ks) {
                     seen.push(ks);
                 }

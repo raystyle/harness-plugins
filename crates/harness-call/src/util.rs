@@ -19,6 +19,36 @@ pub fn home() -> std::path::PathBuf {
         .unwrap_or_default()
 }
 
+/// 已装插件 (name, installPath) 列表:installed_plugins.json 的 plugins 键
+/// (形 "插件名@marketplace")取 @ 前,值数组首元素的 installPath。
+pub fn installed_plugins() -> Vec<(String, std::path::PathBuf)> {
+    let mut out = Vec::new();
+    let ip = home().join(".claude/plugins/installed_plugins.json");
+    let Ok(text) = std::fs::read_to_string(&ip) else {
+        return out;
+    };
+    let v: serde_json::Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
+        Err(_) => return out,
+    };
+    let Some(entries) = v.get("plugins").and_then(|p| p.as_object()) else {
+        return out;
+    };
+    for (k, arr) in entries {
+        let name = k.split('@').next().unwrap_or(k).to_string();
+        let path = arr
+            .as_array()
+            .and_then(|a| a.first())
+            .and_then(|f| f.get("installPath"))
+            .and_then(|p| p.as_str())
+            .map(std::path::PathBuf::from);
+        if let Some(p) = path {
+            out.push((name, p));
+        }
+    }
+    out
+}
+
 /// 项目根:从 cwd 向上找 .git;找不到退 cwd 本身。
 pub fn project_root(cwd: &str) -> Option<std::path::PathBuf> {
     let mut p = std::path::PathBuf::from(cwd);
