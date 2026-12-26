@@ -14,9 +14,9 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "mcpServers": {
-    "graph": {
+    "harness-graph": {
       "type": "stdio",
       "command": "relate",
       "args": [

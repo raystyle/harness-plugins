@@ -24,4 +24,5 @@
 
 ## harness-graph
 
+- **0.1.2** — MCP server 名对齐插件名:graph → harness-graph(工具面 mcp__harness-graph__*)
 - **0.1.0** — 第一个版本:relate stdio MCP 挂项目根 .graph/(markdown 图存储:节点=笔记/关系=[[wikilink]]/正文=text 属性)+ graph skill(读写形/建模套路/单进程边界);官方 relate v1.7.0 前提,CLI 兜底形

@@ -11,7 +11,7 @@ description: "Project graph notebook over relate — the .graph/ folder at proje
 
 | 面 | 形 | 用途 |
 |---|---|---|
-| MCP 工具(graph server) | `mcp__graph__read_cypher` / `write_cypher` / `get_schema` 等 | 会话内查询/写入(插件注册,stdio 挂 `.graph/`) |
+| MCP 工具(harness-graph server) | `mcp__harness-graph__read_cypher` / `write_cypher` / `get_schema` 等 | 会话内查询/写入(插件注册,stdio 挂 `.graph/`) |
 | CLI | `relate -d .graph --snapshot-format markdown --markdown-body-properties text "<Cypher>"` | 脚本/终端直用 |
 
 两面对同一个库;CLI 是 MCP 不在时的兜底。
