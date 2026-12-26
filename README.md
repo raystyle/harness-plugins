@@ -6,8 +6,7 @@
 |------|----|------|
 | harness-core | 会话基建 | statusline 渲染 + 四挂点 hook(规则集门)+ bash skill(命令纪律);Rust 单二进制 harness-call |
 | harness-bus | iii 总线 | call skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
-| harness-research | 研究库 | harness-research MCP 挂 `.research/`(markdown 图存储,Requirement 为根)+ research skill(调研流程 + 库 Cypher 操作) |
-| harness-flow | 任务流程 | harness-flow MCP 挂 `.flow/`(单次开发任务图,用完可清)+ flow skill(Task 工具 × 有向有环图:NEXT 计划序 + BACK 执行后回连) |
+| harness-graph | 图数据两库 | research MCP 挂 `.research/`(先例调研沉淀,Requirement 为根)+ flow MCP 挂 `.flow/`(单次开发任务图,用完可清);双 skill:research + flow |
 
 ## 安装
 
@@ -15,8 +14,7 @@
 /plugin marketplace add raystyle/harness-plugins
 /plugin install harness-core@harness-plugins
 /plugin install harness-bus@harness-plugins
-/plugin install harness-research@harness-plugins
-/plugin install harness-flow@harness-plugins
+/plugin install harness-graph@harness-plugins
 ```
 
 装后跑一次 setup(构建二进制 + statusline 接线;升版重跑即刷新):
@@ -34,13 +32,12 @@ hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`H
 ## 仓库结构
 
 ```text
-.claude-plugin/marketplace.json   市场清单(四插件)
+.claude-plugin/marketplace.json   市场清单(三插件)
 .github/workflows/build.yml        CI(三平台编译+测试 / 插件校验+shellcheck)
 crates/harness-call/               Rust 单二进制(statusline 渲染 + hook 派发)
 plugins/harness-core/                会话基建插件(statusline + hook + bash skill + setup)
 plugins/harness-bus/               iii 总线调用插件(call skill)
-plugins/harness-research/          研究库插件(harness-research MCP + research skill)
-plugins/harness-flow/              任务流程插件(harness-flow MCP + flow skill)
+plugins/harness-graph/              图数据插件(research + flow 双 MCP,双 skill)
 ```
 
 ## 升版纪律

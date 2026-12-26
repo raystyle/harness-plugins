@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "图数据两库:research MCP 挂 .research/(先例调研沉淀,markdown 图存储,Requirement 为根)+ flow MCP 挂 .flow/(单次开发任务图,用完可清);双 skill:research(调研流程+库操作)与 flow(有向有环任务流程 × Task 工具)。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
+  "keywords": [
+    "graph",
+    "relate",
+    "cypher",
+    "markdown",
+    "research",
+    "flow"
+  ],
+  "license": "MIT",
+  "name": "harness-graph",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "0.5.0",
+  "mcpServers": {
+    "research": {
+      "type": "stdio",
+      "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
+      "args": [
+        "serve",
+        "--database",
+        "${CLAUDE_PROJECT_DIR}/.research",
+        "--mcp",
+        "stdio"
+      ],
+      "env": {
+        "RELATE_SNAPSHOT_FORMAT": "markdown",
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text,定位,贡献,裁定;Pitfall=text,根因,fix,复发;Requirement=text,背景,方法,构成,裁决;File=text,机制,角色",
+        "RELATE_CHECKPOINT_INTERVAL_SECS": "60"
+      }
+    },
+    "flow": {
+      "type": "stdio",
+      "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
+      "args": [
+        "serve",
+        "--database",
+        "${CLAUDE_PROJECT_DIR}/.flow",
+        "--mcp",
+        "stdio"
+      ],
+      "env": {
+        "RELATE_SNAPSHOT_FORMAT": "markdown",
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text",
+        "RELATE_CHECKPOINT_INTERVAL_SECS": "60"
+      }
+    }
+  }
+}
