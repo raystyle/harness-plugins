@@ -2,3 +2,4 @@ target/
 .claude/state/
 .research/
 .flow/
+.graph/
