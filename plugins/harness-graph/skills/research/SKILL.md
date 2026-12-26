@@ -12,7 +12,7 @@ description: "Research-to-graph pipeline: gh-search precedent repositories, code
 ### 1. 建根:需求节点先行
 
 ```bash
-relate -d .graph --snapshot-format markdown \
+relate -d .graph/research --snapshot-format markdown \
   "CREATE (:Requirement {id: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
 ```
 
@@ -30,15 +30,15 @@ commits/issues: gh api "search/issues?q=repo:anthropics/claude-code+skill+trigge
 
 ```bash
 # 先例仓库节点(挂在需求下)
-relate -d .graph --snapshot-format markdown \
+relate -d .graph/research --snapshot-format markdown \
   "MATCH (r:Requirement {id: 'iii-worker-scripts'}) CREATE (r)-[:FOUND_IN {why: '官方脚本 worker 形'}]->(:Repo {name: 'relatedb/relate', stars: 0, role: 'reference', text: '单进程嵌入式图库;MCP 由 serve --mcp 提供'})"
 
 # 关键文件节点(仓库下)
-relate -d .graph --snapshot-format markdown \
+relate -d .graph/research --snapshot-format markdown \
   "MATCH (repo:Repo {name: 'relatedb/relate'}) CREATE (repo)-[:EXPOSES]->(:File {path: 'docs/limitations.md', text: '单进程约束/256 快照 pin/并发写冲突——架构红线'})"
 
 # 坑节点(bug/issue 沉淀,挂在发现它的仓库或文件下)
-relate -d .graph --snapshot-format markdown \
+relate -d .graph/research --snapshot-format markdown \
   "MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {id: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
 ```
 
@@ -78,16 +78,16 @@ relate -d .graph --snapshot-format markdown \
 
 ```bash
 # 一棵子树取回全部调研资产
-relate -d .graph --snapshot-format markdown --json \
+relate -d .graph/research --snapshot-format markdown --json \
   "MATCH (r:Requirement {id:'iii-worker-scripts'})-[e]->(n) RETURN type(e), n.id, n.name, n.text"
 # 立项翻面
-relate -d .graph --snapshot-format markdown \
+relate -d .graph/research --snapshot-format markdown \
   "MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.status='decided'"
 ```
 
 ## 纪律
 
-- **产物落位严格**(当前唯一用途=按需调研的研究文档):每个需求一棵调研子图,产物全部落 label 目录——`.graph/requirement/<需求 id>.md`(根)、`.graph/repo/<owner/name 转连字符>.md`(先例仓)、`.graph/pitfall/<坑 id>.md`(坑位)、`.graph/finding/<发现 id>.md`(中性发现);label 目录已定,不按 skill 加层(graph skill 归档规约)
+- **产物落位严格**(研究文档独立库 .graph/research/,mdgraph MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.graph/research/requirement/<需求 id>.md`(根)、`.graph/research/repo/<owner-name 转连字符>.md`(先例仓)、`.graph/research/pitfall/<坑 id>.md`(坑位)、`.graph/finding/<发现 id>.md`(中性发现);label 目录已定,不按 skill 加层(graph skill 归档规约)
 
 - **gh 只读**:gh search/api 都是只读面;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费

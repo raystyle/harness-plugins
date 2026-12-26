@@ -40,16 +40,21 @@ CALLS:
 入口网关
 ```
 
-归档四级路径(全部小写连字符,与 label 对齐):
+归档形 = **多库结构**(`.graph/` 下每类图一个独立目录,各是独立 relate store,互不干扰):
 
 ```text
 .graph/
-├── <label>/           # 一级=节点 label(Requirement/Repo/File/Pitfall/...全小写连字符)
-│   └── <name>.md      # 二级=节点 name(kebab-case;中文需求 id 也转连拼音或保留中文名但禁空格/斜杠)
-├── .relate/           # 引擎区:WAL/manifest/锁——绝不手编辑
-├── index.md           # 引擎生成:根索引——不手编辑
-└── log.md             # 引擎生成:WAL 落盘——不手编辑
+├── research/          # 研究文档库(mdgraph MCP 挂这里):按需调研的沉淀图
+│   ├── <label>/       # 一级=节点 label(requirement/repo/file/pitfall/...)
+│   │   └── <name>.md  # 二级=节点 name(kebab-case;中文保留,禁空格/斜杠)
+│   ├── .relate/       # 本库引擎区:WAL/manifest/锁——绝不手编辑
+│   ├── index.md       # 引擎生成——不手编辑
+│   └── log.md         # 引擎生成——不手编辑
+└── <future-lib>/      # 以后的图结构文档:各自独立目录,各起各的 serve
 ```
+
+- **一库一用途**:label 词汇表、checkpoint、ignore 策略都按库独立;研究文档库=research/,代码依赖图可以是 deps/,决策谱系可以是 decisions/
+- **新增图库**:建目录 + 另起一个 MCP 注册(或 CLI 直用)——库与库之间零共享
 
 - **命名规约**:`<label>/<name>` 双段即节点唯一地址;name 用 kebab-case(中文保留中文名,禁 `/` `\` 空格);同 label 同 name = 同节点(更新而非新建)
 - **编辑纪律**:改 frontmatter/wikilink 即改图;关系边写在"边起点"节点的 frontmatter(`CALLS` 是 Service/gateway 的出边);`log.md`/`index.md`/`.relate/` 是引擎区,手编辑 = 图损坏

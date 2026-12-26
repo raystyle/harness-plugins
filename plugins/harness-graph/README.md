@@ -4,7 +4,7 @@
 
 | 面 | 内容 |
 |---|---|
-| MCP(graph server) | `relate serve --database <项目>/.graph --snapshot-format markdown --mcp stdio`(stdio 挂本会话) |
+| MCP(mdgraph) | `relate serve --database <项目>/.graph/research --snapshot-format markdown --checkpoint-interval-secs 60 --mcp stdio`(研究文档库,stdio 挂本会话) |
 | skill(graph) | 建模套路(代码/决策/资源图谱)、读写形、单进程边界、`.graph/` 磁盘形 |
 | skill(research) | 需求调研工作流:gh 搜先例(仓库/代码/bug)→沉淀为图,需求为根(六边词汇表) |
 
