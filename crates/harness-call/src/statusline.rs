@@ -112,7 +112,7 @@ pub fn render() {
 
     // ── SKILL 行:本会话用过的 skill(转录 tool_use 扫描,去重)
     if let Some(sk) = skill_line(&transcript) {
-        let _ = writeln!(out, "{C_KEY}SKILL:{R} {C_MODEL}{}{R}", sk.join(" "));
+        let _ = writeln!(out, "{C_KEY}SKILL:{R} {C_MODEL}{}{R}", sk.join(" · "));
     }
 
     // ── L6: HOOK(静态注册面:已启用插件 manifest 的 hooks 键)──
@@ -424,7 +424,7 @@ fn hook_line(cwd: &str) -> Option<String> {
         None
     } else {
         names.sort();
-        Some(names.join("  "))
+        Some(names.join(" · "))
     }
 }
 
