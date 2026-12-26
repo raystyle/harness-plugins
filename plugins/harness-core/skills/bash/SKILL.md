@@ -28,6 +28,8 @@ description: "Bash tool discipline in Claude Code — classify commands before r
 
 有状态命令失败 ≠ 可以直接重跑:先看它留下什么(半装的包、半写的文件、起了一半的进程),清干净或接着修,不做无脑 retry。
 
+命令被工具超时打成后台后 ≠ 任务失败:进程还在跑(超时只是前台断开)——先查它的半完成态(输出文件/进程存活/已产出物),再决定等完、接手还是清理,不盲目重启长任务。
+
 ## run_in_background(后台跑长命令)
 
 Bash 工具参数 `run_in_background: true`:
