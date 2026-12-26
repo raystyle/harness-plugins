@@ -87,7 +87,12 @@ write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.st
 - **图操作只走 MCP**(write_cypher/read_cypher);gh search/api 只读;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
 - **每个节点必须带 `name`**(markdown 模式的 key 属性=文件名;缺 name 引擎乱选 key,实测 Pitfall 拿 fix 当文件名)——name 用 kebab-case,与归档文件名一致
-- **text 是人的上下文**(落笔记正文):每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
+- **text 是完整研究内容,不是一句话摘要**(落笔记正文)。每类节点的深度规范:
+  - **Requirement(根)**:需求一句话 + 背景与动机 + 方法路线 + 子图构成清单 + 裁决/结论。下次读者应不看会话记录就懂全貌
+  - **Repo**:它是什么(定位/星数/语言)→ 对本需求的贡献是什么(具体到文件/issue/机制,带出处)→ 若有裁定:采纳/否决了它的什么
+  - **File**:该文件暴露的机制细节(不是文件名复述)→ 在本仓的对应决策/对照中扮演什么角色
+  - **Pitfall**:症状(怎么发现的)→ 根因(机制层面,不猜)→ 复发条件;fix 节给可执行解法。禁止推测性注记入册
+  - 通用:**多段正文用 `\n\n` 分段**(渲染为多段 prose);列表用 `- ` 行;数字/版本/路径/commit hash 精确引用。一行内容 = 没沉淀,宁可不建节点
 - **Pitfall 的 fix 独立成节**:env `RELATE_MARKDOWN_BODY_PROPERTIES=text;Pitfall=text,fix` 已配置——Pitfall 节点的 text 落正文、fix 落 `## fix` 章节(Obsidian 大纲可导航);其他 label 的 fix 留在 frontmatter
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
 - 边界:cypher 语法细节(图 skill);gh 工具速查(CC 内置 gh CLI)
