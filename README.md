@@ -1,6 +1,6 @@
-# harness-plugins — CC harness · iii 总线 · 研究库 · 任务流程
+# harness-plugins — ray 的私有 Claude Code 插件
 
-私有 [Claude Code](https://code.claude.com/docs/en/plugins) 插件市场仓:四个插件,各管一个安装选择单元。
+四个插件,各管一个安装选择单元:核心件(statusline+hook+bash 纪律)、iii 总线、研究文档库、开发任务流程。
 
 | 插件 | 域 | 能力 |
 |------|----|------|
