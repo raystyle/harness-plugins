@@ -211,7 +211,7 @@ fn cli_timeout_ms(cmd: &str) -> Option<u64> {
     max
 }
 
-fn deny_iii(reason: String, cmd: &str) -> Option<String> {
+fn deny_iii(reason: String, _cmd: &str) -> Option<String> {
     Some(
         json!({
             "hookSpecificOutput": {
