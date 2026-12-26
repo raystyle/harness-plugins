@@ -1,6 +1,6 @@
 # Changelog
 
-## cc-harness
+## harness-core
 
 - **1.0.0** — 三合一(line+hooks+bash 合并为一个安装选择单元):statusline + 四挂点 hook + bash skill + hook 规范;业界粒度研究裁定(官方 hookify 多面合一判例):拆分判据是「用户独立安装选择」而非代码组织——三件强耦合(共享二进制/规则分散机制)实为一个选择单元
 

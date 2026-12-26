@@ -261,7 +261,7 @@ fn load_pre_rules() -> Vec<PreRule> {
         }
     }
     if out.is_empty() {
-        let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
+        let fallback = include_str!("../../../plugins/harness-core/rules/tool-hint-pre.json");
         if let Ok(f) = serde_json::from_str::<RulesFile>(fallback) {
             return f.rules;
         }
@@ -514,6 +514,12 @@ mod tests {
             ]}"#,
         )
         .unwrap();
+        // 隔离真插件安装面:HOME 指向空目录(多源发现扫不到 installed_plugins)
+        let t_home = std::env::temp_dir().join("hc-rules-engine-home");
+        let _ = std::fs::remove_dir_all(&t_home);
+        std::fs::create_dir_all(&t_home).unwrap();
+        let prev_home = std::env::var("USERPROFILE").ok();
+        std::env::set_var("USERPROFILE", &t_home);
         let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
         std::env::set_var("CLAUDE_PROJECT_DIR", env!("CARGO_MANIFEST_DIR").to_string() + "/../..");
         std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
@@ -553,7 +559,12 @@ mod tests {
             Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
             None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
         }
+        match prev_home {
+            Some(v) => std::env::set_var("USERPROFILE", v),
+            None => std::env::remove_var("USERPROFILE"),
+        }
         let _ = std::fs::remove_dir_all(&t);
+        let _ = std::fs::remove_dir_all(&t_home);
     }
 
     #[test]
@@ -566,14 +577,16 @@ mod tests {
 
     #[test]
     fn pre_rules_parse() {
-        // 内嵌兜底规则文件可解析(空集:iii-guard 规则已下线,bash-fix 迁 harness-bash)
-        let fallback = include_str!("../../../plugins/harness-hooks/rules/tool-hint-pre.json");
+        // 内嵌兜底规则文件可解析(bash-fix/once/hint 规则,harness-core 三合一后的全套)
+        let fallback = include_str!("../../../plugins/harness-core/rules/tool-hint-pre.json");
         #[derive(serde::Deserialize)]
         struct RF {
             rules: Vec<PreRule>,
         }
         let f: RF = serde_json::from_str(fallback).expect("parse");
-        assert!(f.rules.is_empty());
+        let names: Vec<&str> = f.rules.iter().map(|r| r.name.as_str()).collect();
+        assert!(names.contains(&"bash-fix-win-paths"));
+        assert!(names.contains(&"bash-skill-load-once"));
     }
 
 }

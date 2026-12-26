@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# harness-call 部署器(cc-harness 插件):构建 + 部署 + statusline 接线。
+# harness-call 部署器(harness-core 插件):构建 + 部署 + statusline 接线。
 # 用法:装好 config 插件后跑一次(升版后重跑)。
-#   bash plugins/cc-harness/scripts/setup-harness-call.sh
+#   bash plugins/harness-core/scripts/setup-harness-call.sh
 set -euo pipefail
 
 plugin_root="${CLAUDE_PLUGIN_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"

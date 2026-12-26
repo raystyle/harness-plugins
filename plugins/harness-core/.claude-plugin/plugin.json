@@ -1,0 +1,66 @@
+{
+  "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/plugin.json",
+  "author": {
+    "name": "raystyle"
+  },
+  "description": "harness 核心件:statusline 渲染(Model/Ctx/Time/Git 含 Push/Pull/MCP/Goal/Cron/SKILL/HOOK)+ 四挂点 hook(tool-hint-pre 规则集门[bash-fix 改写 + once/hint]/post/fail/edit)+ bash skill(命令分类纪律)+ hook 规范正文。Rust 单二进制 harness-call,fail-open。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-core",
+  "keywords": [
+    "statusline",
+    "hooks",
+    "bash",
+    "rust"
+  ],
+  "license": "MIT",
+  "name": "harness-core",
+  "repository": "https://github.com/raystyle/harness-plugins",
+  "version": "1.0.0",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-pre",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-post",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      },
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-edit",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Edit|Write|MultiEdit"
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "command": "bash ${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh tool-hint-fail",
+            "timeout": 10,
+            "type": "command"
+          }
+        ],
+        "matcher": "Bash"
+      }
+    ]
+  }
+}

@@ -4,7 +4,7 @@
 
 | 插件 | 域 | 能力 |
 |------|----|------|
-| cc-harness | 会话基建 | statusline 渲染 + 四挂点 hook(规则集门)+ bash skill(命令纪律);Rust 单二进制 harness-call |
+| harness-core | 会话基建 | statusline 渲染 + 四挂点 hook(规则集门)+ bash skill(命令纪律);Rust 单二进制 harness-call |
 | harness-bus | iii 总线 | call skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
 | harness-research | 研究库 | harness-research MCP 挂 `.research/`(markdown 图存储,Requirement 为根)+ research skill(调研流程 + 库 Cypher 操作) |
 | harness-flow | 任务流程 | harness-flow MCP 挂 `.flow/`(单次开发任务图,用完可清)+ flow skill(Task 工具 × 有向有环图:NEXT 计划序 + BACK 执行后回连) |
@@ -13,7 +13,7 @@
 
 ```text
 /plugin marketplace add raystyle/harness-plugins
-/plugin install cc-harness@harness-plugins
+/plugin install harness-core@harness-plugins
 /plugin install harness-bus@harness-plugins
 /plugin install harness-research@harness-plugins
 /plugin install harness-flow@harness-plugins
@@ -22,14 +22,14 @@
 装后跑一次 setup(构建二进制 + statusline 接线;升版重跑即刷新):
 
 ```bash
-bash ~/.claude/plugins/cache/harness-plugins/cc-harness/<版本>/scripts/setup.sh
+bash ~/.claude/plugins/cache/harness-plugins/harness-core/<版本>/scripts/setup.sh
 ```
 
 hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`HC_DEBUG=1`(hook 派发落 `<项目根>/.claude/state/hook-debug.log`)。
 
 ## hook 规范
 
-四个基础挂点(tool-hint-pre/post/fail/edit);注册集中、规则分散——任何插件在 `rules/tool-hint-pre.json` 放规则即生效(发现面:调用方插件 → 全部已装插件 → 内嵌兜底;同名首见优先)。规范正文在 [cc-harness](plugins/cc-harness/README.md)。
+四个基础挂点(tool-hint-pre/post/fail/edit);注册集中、规则分散——任何插件在 `rules/tool-hint-pre.json` 放规则即生效(发现面:调用方插件 → 全部已装插件 → 内嵌兜底;同名首见优先)。规范正文在 [harness-core](plugins/harness-core/README.md)。
 
 ## 仓库结构
 
@@ -37,7 +37,7 @@ hook 一律 fail-open:内部错误静默放行,绝不挡工具调用。调试:`H
 .claude-plugin/marketplace.json   市场清单(四插件)
 .github/workflows/build.yml        CI(三平台编译+测试 / 插件校验+shellcheck)
 crates/harness-call/               Rust 单二进制(statusline 渲染 + hook 派发)
-plugins/cc-harness/                会话基建插件(statusline + hook + bash skill + setup)
+plugins/harness-core/                会话基建插件(statusline + hook + bash skill + setup)
 plugins/harness-bus/               iii 总线调用插件(call skill)
 plugins/harness-research/          研究库插件(harness-research MCP + research skill)
 plugins/harness-flow/              任务流程插件(harness-flow MCP + flow skill)
