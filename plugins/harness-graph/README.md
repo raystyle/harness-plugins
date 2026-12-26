@@ -4,10 +4,9 @@
 
 | 面 | 内容 |
 |---|---|
-| MCP(harness-research) | `relate serve --database <项目>/.research --snapshot-format markdown --checkpoint-interval-secs 60 --mcp stdio`(stdio 挂本会话;env 形旗标,见 plugin.json) |
-| skill(graph) | 建模套路(研究图/依赖/坑位)、读写形、单进程边界、`.research/` 磁盘形 |
+| MCP(harness-research) | `relate serve --database <项目>/.research --snapshot-format markdown --mcp stdio`(stdio 挂本会话;checkpoint 等 env 形旗标,见 plugin.json) |
 | skill(research) | 调研工作流(gh 搜先例→沉淀为图,需求为根)+ 库 Cypher 操作(读写形/归档规约/四结构/边界坑) |
 
-任务流程库在 [harness-flow](../harness-flow/README.md)(`.flow/`,flow MCP)。
+任务流程库在 [harness-flow](../harness-flow/README.md)(`.flow/`,harness-flow MCP)。
 
 前提:本机装官方 relate(`irm https://relatedb.ai/install.ps1 | iex`);无 relate 时 MCP 起不来,skill 里给了 CLI 兜底形。
