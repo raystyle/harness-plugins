@@ -1,4 +1,4 @@
-# harness-graph — 研究文档库
+# harness-research — 研究文档库
 
 `.research/` = relate markdown 图库:节点是笔记、`[[wikilink]]` 是关系、Cypher 是查询语言。gh 先例调研沉淀于此,Requirement 为根,每次研究任务入档即索引。
 

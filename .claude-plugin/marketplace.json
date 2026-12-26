@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-graph(研究文档库)+ harness-flow(开发任务流程),fail-open。",
+  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-graph(研究文档库)+ harness-flow(开发任务流程),fail-open。"
+    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -36,8 +36,8 @@
     {
       "category": "productivity",
       "description": "研究文档库:harness-research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ research skill(调研流程 + 库 Cypher 操作)。",
-      "name": "harness-graph",
-      "source": "./plugins/harness-graph"
+      "name": "harness-research",
+      "source": "./plugins/harness-research"
     },
     {
       "category": "productivity",

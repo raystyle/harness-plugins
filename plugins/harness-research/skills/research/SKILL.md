@@ -99,7 +99,7 @@ read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r
 
 ## 纪律
 
-- **产物落位严格**(研究文档独立库 .research/,harness-graph MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.research/Requirement/<需求名>.md`(根)、`.research/Repo/<owner/repo>.md`(先例仓)、`.research/Pitfall/<坑名>.md`(坑位)、`.research/File/<路径形>.md`(关键文件);label 目录已定,不按 skill 加层
+- **产物落位严格**(研究文档独立库 .research/,harness-research MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.research/Requirement/<需求名>.md`(根)、`.research/Repo/<owner/repo>.md`(先例仓)、`.research/Pitfall/<坑名>.md`(坑位)、`.research/File/<路径形>.md`(关键文件);label 目录已定,不按 skill 加层
 
 - **命名规范(业界先例对照裁定,MADR/Rust RFC/Obsidian vault 三流调研)**:
   - **文件名 = name 属性 = kebab-case**(MADR decision 0005 use-dashes-in-filenames 的同款裁定;禁空格/下划线/中文文件名)
@@ -124,7 +124,7 @@ read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r
 
 ## 库操作(harness-research MCP:Cypher 日常面)
 
-`.research/` = relate markdown 图库:节点是笔记、frontmatter 是属性、`[[wikilink]]` 是关系、正文属性按 label 分章节(env 配置,见归档规约)。工具全名 `mcp__plugin_harness-graph_harness-research__*`(read_cypher / write_cypher / get_schema)。
+`.research/` = relate markdown 图库:节点是笔记、frontmatter 是属性、`[[wikilink]]` 是关系、正文属性按 label 分章节(env 配置,见归档规约)。工具全名 `mcp__plugin_harness-research_harness-research__*`(read_cypher / write_cypher / get_schema)。
 
 ### 读写形
 

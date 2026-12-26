@@ -4,7 +4,7 @@
     "name": "raystyle"
   },
   "description": "研究文档库:harness-research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ research skill(调研流程 + 库 Cypher 操作)。",
-  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-research",
   "keywords": [
     "research",
     "relate",
@@ -12,9 +12,9 @@
     "markdown"
   ],
   "license": "MIT",
-  "name": "harness-graph",
+  "name": "harness-research",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "mcpServers": {
     "harness-research": {
       "type": "stdio",

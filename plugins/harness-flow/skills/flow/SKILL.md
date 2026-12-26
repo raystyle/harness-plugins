@@ -66,7 +66,7 @@ read_cypher statement="MATCH (n:Task)-[b:BACK]->(o:Task) RETURN n.name, o.name, 
 
 ## 纪律
 
-- **图操作只走 flow MCP**(mcp__plugin_harness-flow_harness-flow__write_cypher / read_cypher);研究库操作在 harness-graph MCP,两者不混
+- **图操作只走 flow MCP**(mcp__plugin_harness-flow_harness-flow__write_cypher / read_cypher);研究库操作在 harness-research MCP(harness-research 插件),两者不混
 - **双写纪律**:状态变更必须 Task 工具与图同步;冲突时以图为准(Task 工具无 BACK/why 面)
 - **Task 工具边界**:子代理没有 Task 工具(嵌套限制)——委派子代理干活时,清单在主会话管理
 - **回连必须带 why**:无 why 的 BACK 边 = 没有信息量的环

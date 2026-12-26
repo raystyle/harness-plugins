@@ -8,7 +8,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugin
 | harness-hooks | hook 三面 | tool-hint-post/fail/edit 注册(命令后提示/失败修复/注释纪律) |
 | harness-bash | bash 域 | tool-hint-pre 挂点(规则集门:bash-fix 路径改写 + once/hint 规则)+ bash skill(命令分类纪律)+ hook 规范正文 |
 | harness-bus | iii 总线 | call skill(连接铁律/-n ccoe/call 五硬规则/observe/函数速查) |
-| harness-graph | 研究库 | harness-research MCP 挂 `.research/`(markdown 图存储,Requirement 为根)+ research skill(调研流程 + 库 Cypher 操作) |
+| harness-research | 研究库 | harness-research MCP 挂 `.research/`(markdown 图存储,Requirement 为根)+ research skill(调研流程 + 库 Cypher 操作) |
 | harness-flow | 任务流程 | harness-flow MCP 挂 `.flow/`(单次开发任务图,用完可清)+ flow skill(Task 工具 × 有向有环图:NEXT 计划序 + BACK 执行后回连) |
 
 ## 安装
@@ -19,7 +19,7 @@ harness-plugins 是一个私有 [Claude Code](https://code.claude/docs/en/plugin
 /plugin install harness-hooks@harness-plugins
 /plugin install harness-bash@harness-plugins
 /plugin install harness-bus@harness-plugins
-/plugin install harness-graph@harness-plugins
+/plugin install harness-research@harness-plugins
 /plugin install harness-flow@harness-plugins
 ```
 
@@ -45,7 +45,7 @@ plugins/harness-line/              状态栏插件(渲染 + setup)
 plugins/harness-hooks/             hook 三面插件(post/fail/edit 注册)
 plugins/harness-bash/              bash 域插件(pre 挂点 + 规则 + bash skill)
 plugins/harness-bus/               iii 总线调用插件(call skill)
-plugins/harness-graph/             研究库插件(harness-research MCP + research skill)
+plugins/harness-research/          研究库插件(harness-research MCP + research skill)
 plugins/harness-flow/              任务流程插件(harness-flow MCP + flow skill)
 ```
 
