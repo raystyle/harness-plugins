@@ -37,10 +37,11 @@ fn dispatch(name: &str) -> HookResult {
     debug_log(name, &raw);
     match name {
         "bash-fix" => bash_fix(&v),
+        "iii-guard" => iii_guard(&v),
         "tool-hint-post" => tool_hint_post(&v),
         "tool-hint-fail" => tool_hint_fail(&v),
         "tool-hint-edit" => comment_hint(&v),
-        _ => Err(format!("unknown hook: {name}(合法:bash-fix | tool-hint-post | tool-hint-fail | tool-hint-edit)")),
+        _ => Err(format!("unknown hook: {name}(合法:bash-fix | iii-guard | tool-hint-post | tool-hint-fail | tool-hint-edit)")),
     }
 }
 
@@ -151,6 +152,80 @@ fn utf8_len(b: u8) -> usize {
 }
 
 // ── tool-hint-post:PostToolUse(Bash),成功也轻提示 ──
+// ── iii-guard:PreToolUse(Bash)——iii 阻塞错形门 ──
+// iii call 单条阻塞占用工具槽(120s 工具超时还会打成后台僵尸,worker 侧结果拿不到);
+// iii observe 无 --once 是永不退的流。两条都 deny,指路非阻塞形。
+fn iii_guard(v: &Value) -> HookResult {
+    let tool = v.get("tool_name").and_then(|t| t.as_str()).unwrap_or("");
+    if tool != "Bash" {
+        return Ok((None, None));
+    }
+    let Some(cmd) = v.get("tool_input").and_then(|t| t.get("command")).and_then(|c| c.as_str()) else {
+        return Ok((None, None));
+    };
+    let is_iii_call = crate::util::has_word(cmd, "iii") && cmd.contains(" call ");
+    let is_iii_observe = crate::util::has_word(cmd, "iii") && cmd.contains(" observe");
+    if !is_iii_call && !is_iii_observe {
+        return Ok((None, None));
+    }
+    // 规则 1:iii call --timeout-ms >= 120000 = 长阻塞占槽
+    if is_iii_call {
+        if let Some(ms) = cli_timeout_ms(cmd) {
+            if ms >= 120_000 {
+                let reason = format!(
+                    "iii call --timeout-ms {ms} 是长阻塞形:前台占死工具槽,CLI 超时先断,worker 侧结果拿不到"
+                );
+                return Ok((deny_iii(reason, cmd), None));
+            }
+        }
+    }
+    // 规则 2:iii observe 无 --once = 永不退的流订阅
+    if is_iii_observe && !cmd.contains("--once") {
+        return Ok((deny_iii(
+            "iii observe 不带 --once 是持续流订阅:进程永不退出,工具槽僵尸".to_string(), cmd), None));
+    }
+    Ok((None, None))
+}
+
+// 提取命令里所有 --timeout-ms N(含融合形 --timeout-ms=N);取最大值判长阻塞。
+fn cli_timeout_ms(cmd: &str) -> Option<u64> {
+    let mut max: Option<u64> = None;
+    let toks: Vec<&str> = cmd.split_whitespace().collect();
+    let mut i = 0;
+    while i < toks.len() {
+        let t = toks[i];
+        let val = if let Some(rest) = t.strip_prefix("--timeout-ms=") {
+            Some(rest.to_string())
+        } else if t == "--timeout-ms" {
+            toks.get(i + 1).map(|s| s.to_string())
+        } else {
+            None
+        };
+        if let Some(v) = val {
+            if let Ok(n) = v.trim().parse::<u64>() {
+                max = Some(max.map_or(n, |m: u64| m.max(n)));
+            }
+        }
+        i += 1;
+    }
+    max
+}
+
+fn deny_iii(reason: String, cmd: &str) -> Option<String> {
+    Some(
+        json!({
+            "hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": format!(
+                    "iii 阻塞错形被拦:{reason}。非阻塞替代:① Bash run_in_background 跑本命令(完成即通知,不占槽)② Monitor 工具 watch 终态(watch 工具形)③ 引擎侧无状态形:shell::exec_bg + observe shell::on-job-finished、iii::durable::publish(队列,发完即走)、grok::start 等会话形(起完拿 id 轮询/收事件)。要持续监听事件流属程序化编排,写常驻脚本跑,不在会话内。"
+                )
+            }
+        }).to_string() + "
+",
+    )
+}
+
 fn tool_hint_post(v: &Value) -> HookResult {
     let Some(cmd) = v.get("tool_input").and_then(|t| t.get("command")).and_then(|c| c.as_str()) else {
         return Ok((None, None));
@@ -272,5 +347,33 @@ mod tests {
         assert!(r.0.unwrap().contains("history-trace"));
         let r2 = noise_hint("// ok comment").unwrap();
         assert!(r2.0.is_none());
+    }
+
+    #[test]
+    fn iii_guard_rules() {
+        // 长阻塞 --timeout-ms >= 120000 → deny
+        let v = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
+        let r = iii_guard(&v).unwrap();
+        assert!(r.0.unwrap().contains("deny"));
+        // 正常短超时 → 放行
+        let v2 = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe herdr::read::status --timeout-ms 30000"}});
+        let r2 = iii_guard(&v2).unwrap();
+        assert!(r2.0.is_none());
+        // observe 无 --once → deny
+        let v3 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event"}});
+        let r3 = iii_guard(&v3).unwrap();
+        assert!(r3.0.unwrap().contains("deny"));
+        // observe 带 --once → 放行
+        let v4 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event --once"}});
+        let r4 = iii_guard(&v4).unwrap();
+        assert!(r4.0.is_none());
+    }
+
+    #[test]
+    fn cli_timeout_extract() {
+        assert_eq!(cli_timeout_ms("iii call --timeout-ms 900000 x"), Some(900000));
+        assert_eq!(cli_timeout_ms("iii call --timeout-ms=600000 x"), Some(600000));
+        assert_eq!(cli_timeout_ms("iii call x"), None);
+        assert_eq!(cli_timeout_ms("iii call --timeout-ms 100 --timeout-ms 500 x"), Some(500));
     }
 }

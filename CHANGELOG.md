@@ -7,6 +7,7 @@
 
 ## harness-hooks
 
+- **0.2.0** — 新 hook iii-guard(PreToolUse/Bash deny 门):iii call --timeout-ms ≥120000(长阻塞占工具槽,CLI 先断 worker 结果拿不到)与 iii observe 无 --once(永不退流订阅)两条 deny,文案指路非阻塞三形(run_in_background / Monitor / 引擎侧 exec_bg·durable::publish·会话形);crate 0.2.0
 - **0.1.0** — 第一个版本:Bash hook 四注册(bash-fix Windows 盘符路径修复/tool-hint-post 提示/tool-hint-fail 修复提示/tool-hint-edit 注释纪律),派发由共享二进制 harness-call,fail-open;本地 debug 日志 HC_DEBUG=1
 
 ## harness-bus

@@ -4,6 +4,7 @@
 
 | hook | 事件 | 行为 |
 |-----|------|------|
+| iii-guard | PreToolUse(Bash) | iii 阻塞错形 deny:长超时 call(≥120s)/无 --once observe,指路非阻塞三形 |
 | bash-fix | PreToolUse(Bash) | Windows:盘符反斜杠路径(X:\)改写正斜杠(PreToolUse updatedInput);他台零开销放行 |
 | tool-hint-post | PostToolUse(Bash) | powershell → pwsh 优先;裸 python/pip → uv 指路 |
 | tool-hint-fail | PostToolUseFailure(Bash) | 反斜杠路径修复提示 + uv 指路 |

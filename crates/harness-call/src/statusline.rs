@@ -176,7 +176,7 @@ fn cron_line(cwd: &str, out: &mut String) {
         } else {
             prompt.to_string()
         };
-        let mut part = format!("{C_MCP}{tag} {cron}{R}");
+        let mut part = format!("{C_OK}{tag} {cron}{R}");
         if !p.is_empty() {
             part = format!("{part} {C_TIME}\"{p}\"{R}");
         }
