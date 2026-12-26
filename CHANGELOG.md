@@ -25,6 +25,7 @@
 
 ## harness-graph
 
+- **0.2.2** — MCP serve 加 --checkpoint-interval-secs 60:markdown 笔记每分钟落盘(否则长驻 serve 的笔记文件只在进程退出时写——研究文档用途的实盘发现);WAL 始终 durable,笔记视图滞后 ≤60s
 - **0.2.1** — 归档规约严格化:.graph/ 四级路径(label/name 双段=节点唯一地址,kebab-case,引擎区不手编辑,入图校验=错位即丢失);research 产物落位=按需调研研究文档(requirement/repo/pitfall/finding 四 label),不按 skill 加层
 - **0.2.0** — graph skill 分功能第一件:research skill(需求调研→图文档,需求为根,gh 三层搜先例沉淀六边词汇表)+ 四种图结构语义层(有根有序树/有向无环图/有向有环图/有根无序树)——边语义定形状,树形=汇报序、DAG=依赖闭包、环=互指对偶、无序树=归类桶;graph skill 建模套路升级为四结构选型表
 - **0.1.4** — MCP server 名定形:mdgraph(markdown 图,工具全名 mcp__plugin_harness-graph_mdgraph__*;说存储形态,与插件名和工具名零重复)

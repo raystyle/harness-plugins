@@ -79,6 +79,6 @@ CALLS:
 
 - **单进程**:relate 是单进程引擎——同库同时只能一个进程持有;MCP 会话与 CLI 错开用,写入期不要并行开第二个(报 write-write conflict)。要跨进程并发走 `serve --bolt/--http`(本插件不默认开)
 - **`--read-only`**:只查不写时 MCP 可配 `--read-only` 防误写
-- **markdown 模式无并发编辑保护**:外部编辑器与查询进程错峰;编辑后首次查询自动重载
+- **笔记文件不是实时的**:写入先进 WAL(durable,进程被杀不丢数据),`.md` 快照在 checkpoint 时落盘(MCP 注册带 --checkpoint-interval-secs 60,即笔记视图滞后 ≤60s;进程退出必 checkpoint)。外部编辑器改动在库重开时被拾起
 - `.graph/` 进不进 git 由项目定(决策图谱建议进,运行态图谱建议 ignore)
 - 语法/方言细节与全部 CLI 旗标:`relate agent-context` 一屏简报;深度文档 [relatedb.ai](https://relatedb.ai/docs/reference/cli/flags/)
