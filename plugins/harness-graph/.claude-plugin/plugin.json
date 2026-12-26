@@ -3,8 +3,8 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "研究文档库:research MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,每次研究任务入档即索引)+ 双 skill:graph(操作/四结构)与 research(调研流程)。",
-  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-research",
+  "description": "研究文档库:harness-graph MCP 挂 .research/(gh 先例调研沉淀,markdown 图存储,严格归档与章节结构;Requirement 为根,任务入档即索引)+ 双 skill:graph(操作/四结构)与 research(调研流程)。",
+  "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
   "keywords": [
     "research",
     "relate",
@@ -12,11 +12,11 @@
     "markdown"
   ],
   "license": "MIT",
-  "name": "harness-research",
+  "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
   "version": "0.4.0",
   "mcpServers": {
-    "research": {
+    "harness-graph": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [

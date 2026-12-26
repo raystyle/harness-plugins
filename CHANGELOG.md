@@ -35,9 +35,9 @@
 
 - **命名统一** — 插件三件改名:harness-statusline → harness-line(缩写)、harness-bash-hooks → harness-hooks(去 Bash 域限定,hook 面含 Edit/Write 域)、harness-iii → harness-bus(能力域风格)+ skill iii-cli → call(动作名,与插件名不重叠)
 
-## harness-research
+## harness-graph
 
-- **0.4.0** — harness-graph 拆分改名:研究库独立成插件,MCP 键 mdgraph→research(全名 mcp__plugin_harness-research_research__*);库目录 .graph/research → .research/(数据文件级迁移);graph/research 两 skill 的工具名与路径同步;flow 域拆出(见 harness-flow)
+- **0.4.0** — 重组:flow 域拆出(见 harness-flow);MCP 键 mdgraph→harness-graph(全名 mcp__plugin_harness-graph_harness-graph__*,与插件同名);库目录 .graph/research → .research/(数据文件级迁移);graph/research 两 skill 工具名与路径同步
 
 ## harness-flow
 

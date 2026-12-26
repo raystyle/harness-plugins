@@ -11,7 +11,7 @@ description: "Project graph notebook over relate — the .research/ folder at pr
 
 | 面 | 形 | 用途 |
 |---|---|---|
-| MCP 工具(research;全名 mcp__plugin_harness-research_research__*) | `read_cypher` / `write_cypher` / `get_schema` | 查询/写入(插件注册,stdio 挂 `.research/`) |
+| MCP 工具(harness-graph;全名 mcp__plugin_harness-graph_harness-graph__*) | `read_cypher` / `write_cypher` / `get_schema` | 查询/写入(插件注册,stdio 挂 `.research/`) |
 
 ## 读写形(MCP)
 
@@ -38,7 +38,7 @@ CALLS:
 归档形 = **多库结构**(每类图一个独立隐藏目录,各是独立 relate store,互不干扰):
 
 ```text
-.research/             # 研究文档库(research MCP 挂这里,harness-research 插件)
+.research/             # 研究文档库(harness-graph MCP 挂这里)
 ├── <label>/           # 一级=节点 label(Requirement/Repo/File/Pitfall/...)
 │   └── <name>.md      # 二级=节点 name(kebab-case;中文保留,禁空格/斜杠)
 ├── .relate/           # 本库引擎区:WAL/manifest/锁——绝不手编辑
@@ -47,7 +47,7 @@ CALLS:
 .flow/                 # 开发任务流程库(flow MCP 挂,harness-flow 插件;单次任务用完可清)
 ```
 
-- **一库一用途一插件**:label 词汇表、checkpoint、ignore 策略都按库独立;研究库=.research/(harness-research),任务流程库=.flow/(harness-flow)
+- **一库一用途一插件**:label 词汇表、checkpoint、ignore 策略都按库独立;研究库=.research/(harness-graph),任务流程库=.flow/(harness-flow)
 - **新增图库**:建独立隐藏目录 + 插件注册各起各的 MCP——库与库之间零共享
 
 - **命名规约**:`<label>/<name>` 双段即节点唯一地址;name 用 kebab-case(中文保留中文名,禁 `/` `\` 空格);同 label 同 name = 同节点(更新而非新建)

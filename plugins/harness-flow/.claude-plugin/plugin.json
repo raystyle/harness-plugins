@@ -17,7 +17,7 @@
   "repository": "https://github.com/raystyle/harness-plugins",
   "version": "0.1.0",
   "mcpServers": {
-    "flow": {
+    "harness-flow": {
       "type": "stdio",
       "command": "C:/Users/ray/AppData/Local/Programs/relate/relate.exe",
       "args": [
