@@ -25,6 +25,7 @@
 
 ## harness-graph
 
+- **0.2.4** — 图操作唯一面 = MCP:两 skill 全部示例从 CLI 形改为 write_cypher/read_cypher 形;CLI 降为离线兜底(库被 MCP 持锁,会话内开 CLI 必撞 storage locked)
 - **0.2.3** — 图库独立目录形:.graph/ 下每类图一个独立 relate store(mdgraph MCP 改挂 .graph/research/ 研究文档库;以后新图结构文档各起独立目录+各自 serve),label 词汇表/checkpoint/ignore 策略按库独立
 - **0.2.2** — MCP serve 加 --checkpoint-interval-secs 60:markdown 笔记每分钟落盘(否则长驻 serve 的笔记文件只在进程退出时写——研究文档用途的实盘发现);WAL 始终 durable,笔记视图滞后 ≤60s
 - **0.2.1** — 归档规约严格化:.graph/ 四级路径(label/name 双段=节点唯一地址,kebab-case,引擎区不手编辑,入图校验=错位即丢失);research 产物落位=按需调研研究文档(requirement/repo/pitfall/finding 四 label),不按 skill 加层

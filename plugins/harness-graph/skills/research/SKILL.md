@@ -11,9 +11,8 @@ description: "Research-to-graph pipeline: gh-search precedent repositories, code
 
 ### 1. 建根:需求节点先行
 
-```bash
-relate -d .graph/research --snapshot-format markdown \
-  "CREATE (:Requirement {id: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
+```text
+write_cypher statement="CREATE (:Requirement {id: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
 ```
 
 ### 2. gh 搜先例(gh search 三层)
@@ -28,18 +27,15 @@ commits/issues: gh api "search/issues?q=repo:anthropics/claude-code+skill+trigge
 
 ### 3. 沉淀节点:仓库/文件/坑
 
-```bash
+```text
 # 先例仓库节点(挂在需求下)
-relate -d .graph/research --snapshot-format markdown \
-  "MATCH (r:Requirement {id: 'iii-worker-scripts'}) CREATE (r)-[:FOUND_IN {why: '官方脚本 worker 形'}]->(:Repo {name: 'relatedb/relate', stars: 0, role: 'reference', text: '单进程嵌入式图库;MCP 由 serve --mcp 提供'})"
+write_cypher statement="MATCH (r:Requirement {id: 'iii-worker-scripts'}) CREATE (r)-[:FOUND_IN {why: '官方脚本 worker 形'}]->(:Repo {name: 'relatedb/relate', stars: 0, role: 'reference', text: '单进程嵌入式图库;MCP 由 serve --mcp 提供'})"
 
 # 关键文件节点(仓库下)
-relate -d .graph/research --snapshot-format markdown \
-  "MATCH (repo:Repo {name: 'relatedb/relate'}) CREATE (repo)-[:EXPOSES]->(:File {path: 'docs/limitations.md', text: '单进程约束/256 快照 pin/并发写冲突——架构红线'})"
+write_cypher statement="MATCH (repo:Repo {name: 'relatedb/relate'}) CREATE (repo)-[:EXPOSES]->(:File {path: 'docs/limitations.md', text: '单进程约束/256 快照 pin/并发写冲突——架构红线'})"
 
 # 坑节点(bug/issue 沉淀,挂在发现它的仓库或文件下)
-relate -d .graph/research --snapshot-format markdown \
-  "MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {id: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
+write_cypher statement="MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {id: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
 ```
 
 ### 4. 结构语义(四种图形状)
@@ -76,20 +72,19 @@ relate -d .graph/research --snapshot-format markdown \
 
 ### 5. 收根:查询取回与状态翻面
 
-```bash
+```text
 # 一棵子树取回全部调研资产
-relate -d .graph/research --snapshot-format markdown --json \
-  "MATCH (r:Requirement {id:'iii-worker-scripts'})-[e]->(n) RETURN type(e), n.id, n.name, n.text"
+read_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'})-[e]->(n) RETURN type(e), n.id, n.name, n.text"
+
 # 立项翻面
-relate -d .graph/research --snapshot-format markdown \
-  "MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.status='decided'"
+write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.status='decided'"
 ```
 
 ## 纪律
 
 - **产物落位严格**(研究文档独立库 .graph/research/,mdgraph MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.graph/research/requirement/<需求 id>.md`(根)、`.graph/research/repo/<owner-name 转连字符>.md`(先例仓)、`.graph/research/pitfall/<坑 id>.md`(坑位)、`.graph/finding/<发现 id>.md`(中性发现);label 目录已定,不按 skill 加层(graph skill 归档规约)
 
-- **gh 只读**:gh search/api 都是只读面;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
+- **图操作只走 MCP**(write_cypher/read_cypher);gh search/api 只读;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
 - **text 是人的上下文**:每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路

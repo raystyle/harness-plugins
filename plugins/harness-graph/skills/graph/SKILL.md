@@ -11,21 +11,16 @@ description: "Project graph notebook over relate — the .graph/ folder at proje
 
 | 面 | 形 | 用途 |
 |---|---|---|
-| MCP 工具(server 名 graph;工具全名 mcp__plugin_harness-graph_mdgraph__*) | `mcp__plugin_harness-graph_mdgraph__read_cypher` / `write_cypher` / `get_schema` 等 | 会话内查询/写入(插件注册,stdio 挂 `.graph/`) |
-| CLI | `relate -d .graph --snapshot-format markdown --markdown-body-properties text "<Cypher>"` | 脚本/终端直用 |
+| MCP 工具(mdgraph;全名 mcp__plugin_harness-graph_mdgraph__*) | `read_cypher` / `write_cypher` / `get_schema` | 查询/写入(插件注册,stdio 挂 `.graph/research/`) |
 
-两面对同一个库;CLI 是 MCP 不在时的兜底。
+## 读写形(MCP)
 
-## 读写形
-
-```bash
-# 查询(加 --json 出机器可读形)
-relate -d .graph --snapshot-format markdown --markdown-body-properties text \
-  "MATCH (f:File)-[:DEPENDS_ON]->(g:File) RETURN f.path, collect(g.path) AS deps"
+```text
+# 查询
+read_cypher statement="MATCH (f:File)-[:DEPENDS_ON]->(g:File) RETURN f.path, collect(g.path) AS deps"
 
 # 建模:实体节点 + 关系
-relate -d .graph --snapshot-format markdown --markdown-body-properties text \
-  "CREATE (:Service {name: 'gateway', text: '入口网关'})-[:CALLS]->(:Service {name: 'auth', text: '认证服务'})"
+write_cypher statement="CREATE (:Service {name: 'gateway', text: '入口网关'})-[:CALLS]->(:Service {name: 'auth', text: '认证服务'})"
 ```
 
 **磁盘形 = 严格归档规约**(人可直接编辑,重启查询自动生效;违规文件不入图):
