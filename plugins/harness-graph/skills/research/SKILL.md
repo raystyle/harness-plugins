@@ -12,7 +12,7 @@ description: "Research-to-graph pipeline: gh-search precedent repositories, code
 ### 1. 建根:需求节点先行
 
 ```text
-write_cypher statement="CREATE (:Requirement {id: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
+write_cypher statement="CREATE (:Requirement {name: 'iii-worker-scripts', title: '脚本 worker 编排能力调研', status: 'researching', created: '2026-12-26', text: '一句话需求:不写 Rust,能不能脚本级编排 iii'})"
 ```
 
 ### 2. gh 搜先例(gh search 三层)
@@ -35,7 +35,7 @@ write_cypher statement="MATCH (r:Requirement {id: 'iii-worker-scripts'}) CREATE 
 write_cypher statement="MATCH (repo:Repo {name: 'relatedb/relate'}) CREATE (repo)-[:EXPOSES]->(:File {path: 'docs/limitations.md', text: '单进程约束/256 快照 pin/并发写冲突——架构红线'})"
 
 # 坑节点(bug/issue 沉淀,挂在发现它的仓库或文件下)
-write_cypher statement="MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {id: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
+write_cypher statement="MATCH (repo:Repo {name: 'anthropics/claude-code'}) CREATE (repo)-[:PITFALL]->(:Pitfall {name: 'spawn-enoent', text: 'node spawn 裸名走进程 env PATH,不继承后注册的用户 PATH 位', fix: 'MCP command 用绝对路径'})"
 ```
 
 ### 4. 结构语义(四种图形状)
@@ -86,6 +86,7 @@ write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.st
 
 - **图操作只走 MCP**(write_cypher/read_cypher);gh search/api 只读;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
-- **text 是人的上下文**:每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
+- **每个节点必须带 `name`**(markdown 模式的 key 属性=文件名;缺 name 引擎乱选 key,实测 Pitfall 拿 fix 当文件名)——name 用 kebab-case,与归档文件名一致
+- **text 是人的上下文**(落笔记正文):每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
 - 边界:cypher 语法细节(图 skill);gh 工具速查(CC 内置 gh CLI)

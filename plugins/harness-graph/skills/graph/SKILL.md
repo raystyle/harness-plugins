@@ -5,7 +5,7 @@ description: "Project graph notebook over relate — the .graph/ folder at proje
 
 # graph — 项目图数据笔记(.graph/ markdown 图存储)
 
-项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文是 `body` 属性(serve 面默认;CLI 面单可 `--markdown-body-properties text` 改名)**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
+项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文属性=MCP 注册 env `RELATE_MARKDOWN_BODY_PROPERTIES=text`(text 属性落正文;默认 body;多正文段用 `Label=p1,p2` 形,后续属性成 ## 节)**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
 
 ## 两张面
 
@@ -79,6 +79,7 @@ CALLS:
 
 - **单进程**:relate 是单进程引擎——同库同时只能一个进程持有;MCP 会话与 CLI 错开用,写入期不要并行开第二个(报 write-write conflict)。要跨进程并发走 `serve --bolt/--http`(本插件不默认开)
 - **`--read-only`**:只查不写时 MCP 可配 `--read-only` 防误写
-- **笔记文件不是实时的**:写入先进 WAL(durable,进程被杀不丢数据),`.md` 快照在 checkpoint 时落盘(MCP 注册 env RELATE_CHECKPOINT_INTERVAL_SECS=60,即笔记视图滞后 ≤60s;进程退出必 checkpoint)。外部编辑器改动在库重开时被拾起
+- **文件名=key 属性**:引擎按 label 推断 key(frontmatter 有 `name`/`title` 且 1:1 对文件名就声明为 key)——**建节点必须带 `name`**(或该 label 约定的 key),否则文件名乱取(实测 Pitfall 取了 fix 属性当文件名)
+- **笔记文件不是实时的**:写入先进 WAL(durable,进程被杀不丢数据),`.md` 快照在 checkpoint 落盘(env RELATE_CHECKPOINT_INTERVAL_SECS=60,视图滞后 ≤60s;进程退出必 checkpoint)。外部编辑器改动在库重开时拾起
 - `.graph/` 进不进 git 由项目定(决策图谱建议进,运行态图谱建议 ignore)
 - 语法/方言细节与全部 CLI 旗标:`relate agent-context` 一屏简报;深度文档 [relatedb.ai](https://relatedb.ai/docs/reference/cli/flags/)
