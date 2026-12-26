@@ -99,7 +99,7 @@ read_cypher statement="MATCH (r:Requirement) RETURN r.name, r.title, r.status, r
 
 ## 纪律
 
-- **产物落位严格**(研究文档独立库 .research/,research MCP(harness-graph 插件)即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.research/Requirement/<需求名>.md`(根)、`.research/Repo/<owner/repo>.md`(先例仓)、`.research/Pitfall/<坑名>.md`(坑位)、`.research/File/<路径形>.md`(关键文件);label 目录已定,不按 skill 加层
+- **产物落位严格**(研究文档独立库 .research/,research MCP 即挂此(与 flow MCP 同属 harness-graph 插件)):每个需求一棵调研子图,产物全部落 label 目录——`.research/Requirement/<需求名>.md`(根)、`.research/Repo/<owner/repo>.md`(先例仓)、`.research/Pitfall/<坑名>.md`(坑位)、`.research/File/<路径形>.md`(关键文件);label 目录已定,不按 skill 加层
 
 - **命名规范(业界先例对照裁定,MADR/Rust RFC/Obsidian vault 三流调研)**:
   - **文件名 = name 属性 = kebab-case**(MADR decision 0005 use-dashes-in-filenames 的同款裁定;禁空格/下划线/中文文件名)

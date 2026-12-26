@@ -1,6 +1,6 @@
 ---
 name: flow
-description: "Development task flow over the .flow/ graph — plan tasks as a directed graph (NEXT edges = planned order), execute them with the Task tools (TaskCreate/TaskUpdate), and record mid-execution discoveries as BACK edges (cycles) back to completed nodes; the harness-flow MCP (mcp__plugin_harness-graph_flow__*) stores the task graph, the Task tools drive execution (Goal line shows progress). Use when the user says 按流程开发、任务流程、开发清单、跑一遍任务图, or before starting a multi-step development task with dependencies. Do not use for research precedents (research skill) or general Cypher on the research library (graph skill)."
+description: "Development task flow over the .flow/ graph — plan tasks as a directed graph (NEXT edges = planned order), execute them with the Task tools (TaskCreate/TaskUpdate), and record mid-execution discoveries as BACK edges (cycles) back to completed nodes; the flow MCP (mcp__plugin_harness-graph_flow__*) stores the task graph — flow and state; the Task tools only record progress (Goal line). Use when the user says 按流程开发、任务流程、开发清单、跑一遍任务图, or before starting a multi-step development task with dependencies. Do not use for research precedents (research skill) or general Cypher on the research library (graph skill)."
 ---
 
 # flow — 开发任务流程(.flow/ 任务图 × Task 工具)
@@ -17,7 +17,7 @@ description: "Development task flow over the .flow/ graph — plan tasks as a di
 
 ## 工作流四步
 
-### 1. 建图(首跑先 mkdir;复杂需求先 plan)
+### 1. 建图(首跑先 mkdir;复杂需求先 plan;陌生域先例先行)
 
 ```bash
 mkdir -p .flow   # 首次使用;库随任务完结可整目录清掉
@@ -25,6 +25,7 @@ mkdir -p .flow   # 首次使用;库随任务完结可整目录清掉
 
 - **简单流程**(任务清楚):直接拆任务建图
 - **复杂需求**:先进 plan mode(EnterPlanMode)——探索代码库 → 写计划 → 用户批准;批准后的计划步骤即 Task 节点,计划文件里的任务清单与图一对一
+- **陌生域(先例研究先行)**:涉及没做过的技术/不确定的设计决策时,先用 **research skill** 调研先例(gh 搜→沉淀 `.research/`),产出裁定后回来建图——研究的 `裁决` 章直接喂 Task 拆分;两库衔接:research 库记「为什么这么设计」,flow 库记「怎么执行」。例:要引入某个新库 → 先 research 调研(选型裁定)→ flow 建图实施
 - **规格先行**(用户给了 spec 或需要 spec):先建 `(:Task {kind:'spec'})` 节点收规格(验收标准进 text),后续任务 NEXT 挂它;实现任务以 spec 为唯一真相,完成即对照验收
 
 一次性建图(参考 ralph 判例:N 个任务并行 tool_use 块种子化,单次模型往返):
