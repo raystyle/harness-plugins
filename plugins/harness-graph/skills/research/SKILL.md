@@ -173,3 +173,22 @@ CALLS:
 - **写入先进 WAL**(durable),`.md` 在 checkpoint 落盘(env RELATE_CHECKPOINT_INTERVAL_SECS=60,视图滞后 ≤60s;进程退出必 checkpoint)
 - `.research/` 研究文档建议进 git;`.flow/` 运行态任务图建议 ignore
 - CLI 深度文档 [relatedb.ai](https://relatedb.ai/docs/reference/cli/flags/)
+
+### MCP 连接故障处理(CONNECTION_CLOSED 修复流程)
+
+症状:会话启动后 research/flow MCP 报 CONNECTION_CLOSED / "Skipping connection (recent failure cached)"。根因链(实测闭环):CC 退出不清理 MCP 进程(已知 bug anthropics/claude-code#1935)→ 孤儿 serve 持库;强杀进程(Stop-Process -Force)不留清理机会 → `.relate.lock`/`.relate.writer` 锁文件残留 → 新会话 spawn serve 判库被锁拒开 → 失败进 `~/.claude/mcp-needs-auth-cache.json` 15 分钟跳过重试。
+
+修复序(全部做完再重启会话):
+
+```bash
+# 1. 杀全部 relate serve(含孤儿)
+pwsh -NoProfile -c "Get-Process relate -ErrorAction SilentlyContinue | Stop-Process -Force"
+# 2. 删两库残留锁文件(库根 + wal 目录)
+rm -f .research/.relate.lock .research/.relate.writer .flow/.relate.lock .flow/.relate.writer
+rm -f .research/.relate/wal/.relate.lock .research/.relate/wal/.relate.writer .flow/.relate/wal/.relate.lock .flow/.relate/wal/.relate.writer
+# 3. 清 MCP 失败缓存
+python -c "import json,os; json.dump({},open(os.path.expanduser('~/.claude/mcp-needs-auth-cache.json'),'w'))"
+# 4. 重启会话
+```
+
+验证:重启后 MCP 工具可经 ToolSearch 加载;或 headless 快测 `claude -p "list research mcp tools"`(绕开交互会话缓存)。预防:退出会话前留意后台 relate 进程;不要在 serve 持库时 `rm -rf` 库目录(checkpoint 会写回旧数据 + 引擎态错乱,正确清库走 MCP `MATCH (n) DETACH DELETE n` 或先杀 serve 再删)。

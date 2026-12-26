@@ -112,6 +112,10 @@ write_cypher statement="CREATE (:Task {name:'a', title:'A', status:'planned', te
 - **建节点必须带 `name`**(缺 name 引擎乱选 key 当文件名)
 - 与研究库(`.research/`,harness-research MCP)是两个独立库,零共享,操作别混
 
+### MCP 连接故障处理(CONNECTION_CLOSED 修复流程)
+
+症状与根因链、修复序与 research skill「库操作」节同(孤儿 serve 持库/锁文件残留/失败缓存,完整流程见 research skill);本库同样适用:杀 serve → 删 `.flow` 锁文件 → 清缓存 → 重启。预防:serve 持库时禁 `rm -rf .flow`(checkpoint 写回 + 引擎态错乱;清库走 `MATCH (n) DETACH DELETE n`)。
+
 ## 纪律
 
 - **图操作只走 harness-flow MCP**(mcp__plugin_harness-graph_flow__write_cypher / read_cypher);研究库操作在 research MCP(同插件),两者不混

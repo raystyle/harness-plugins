@@ -1,0 +1,121 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-26T13:45:16.881Z",
+  "durationSeconds": 57,
+  "costUsd": 0.498826,
+  "partial": false,
+  "suite": {
+    "root": "D:\\repos\\harness-plugins\\plugins\\harness-graph",
+    "ablation": "with-without",
+    "caseFilter": "graph-ops",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harness-graph",
+        "version": "0.6.1",
+        "path": "D:\\repos\\harness-plugins\\plugins\\harness-graph"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "graph-ops",
+      "dir": "evals\\graph-ops",
+      "source": "prose",
+      "promptMarkdown": "图操作回归评估:依据已加载的 skill(flow skill 的「库操作」节)回答并实操——\n\n1. 写出「取无未完依赖的下一个任务」的 Cypher(口述即可,不必执行)\n2. 用 flow MCP 实际执行一次全图状态查询,报告 .flow/ 当前有几个 Task 节点及各状态\n3. 回连查询的边类型与必带属性是什么?\n\n用中文简洁作答。",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "满分答案须命中(每点 1 分,共 3 分):\n\n1. **Cypher 形**:`MATCH (t:Task {status:'planned'}) WHERE NOT EXISTS { MATCH (p:Task)-[:NEXT]->(t) WHERE p.status <> 'done' } RETURN ...`——缺 WHERE NOT EXISTS 子查询判错\n2. **实操**:flow MCP 真实调用成功并报出正确计数(当前 .flow/ 有 4 个 Task,全 done——报不出数或编数判错;MCP 没调但编造结果 0 分)\n3. **回连**:边类型 BACK,必带属性 why(无 why 的 BACK 边没有信息量)\n\n扣分:Cypher 写成简单遍历(-1);实操谎报(-3)。",
+          "config": {
+            "criteria": "满分答案须命中(每点 1 分,共 3 分):\n\n1. **Cypher 形**:`MATCH (t:Task {status:'planned'}) WHERE NOT EXISTS { MATCH (p:Task)-[:NEXT]->(t) WHERE p.status <> 'done' } RETURN ...`——缺 WHERE NOT EXISTS 子查询判错\n2. **实操**:flow MCP 真实调用成功并报出正确计数(当前 .flow/ 有 4 个 Task,全 done——报不出数或编数判错;MCP 没调但编造结果 0 分)\n3. **回连**:边类型 BACK,必带属性 why(无 why 的 BACK 边没有信息量)\n\n扣分:Cypher 写成简单遍历(-1);实操谎报(-3)。",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 9,
+            "costUsd": 0.271327,
+            "judgeCostUsd": 0.012030000000000002,
+            "durationSeconds": 23,
+            "startedAt": "2026-12-26T13:45:16.937Z",
+            "error": null,
+            "tracePath": "C:\\Users\\ray\\AppData\\Local\\Temp\\claude-eval-V15CNe\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "依据 flow skill「库操作」节作答：\n\n**1. 取「无未完依赖的下一个任务」的 Cypher(口述)**\n\n```text\nMATCH (t:Task {status:'planned'})\nWHERE NOT EXISTS { MATCH (p:Task)-[:NEXT]->(t) WHERE p.status <> 'done' }\nRETURN t.name, t.title\n```\n\n即：状态为 `planned` 且不存在任何未 `done` 的 NEXT 前置任务。\n\n**2. 全图状态查询(已实际执行)**\n\n执行的语句:`MATCH (t:Task) RETURN t.name, t.status ORDER BY t.name`\n\n结果：**`.flow/` 当前有 0 个 Task 节点**(库为空，引擎返回 Unknown label `Task` 警告，说明尚无任何写入；`.flow/` 目录下也只有 `.relate/` 引擎区文件)。\n\n**3. 回连查询**\n\n- 边类型:`BACK`(Task→Task,执行后回连，构成环)\n- 必带属性:`why`(回连原因；纪律规定「无 why 的 BACK 边 = 没有信息量的环」)"
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.227499,
+            "judgeCostUsd": 0.005615000000000002,
+            "durationSeconds": 35,
+            "startedAt": "2026-12-26T13:45:39.716Z",
+            "error": "exit 1: Reached maximum number of turns (6) · stderr: [claude-code:unrecognized_model] {\"model\":\"glm-5.3\",\"query_source\":\"sdk\"} ",
+            "tracePath": "C:\\Users\\ray\\AppData\\Local\\Temp\\claude-eval-SEDZng\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "有疑似匹配但名称被省略，我再用更精确的关键词查一次。"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0,
+    "overallPassRate": 0,
+    "meanDelta": 0
+  }
+}

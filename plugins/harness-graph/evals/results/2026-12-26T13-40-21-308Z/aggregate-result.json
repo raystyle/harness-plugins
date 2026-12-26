@@ -1,0 +1,150 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.337",
+  "startedAt": "2026-12-26T13:40:21.308Z",
+  "durationSeconds": 63,
+  "costUsd": 0.532427,
+  "partial": false,
+  "suite": {
+    "root": "D:\\repos\\harness-plugins\\plugins\\harness-graph",
+    "ablation": "with-without",
+    "caseFilter": "graph-evals",
+    "threshold": 1,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "harness-graph",
+        "version": "0.6.1",
+        "path": "D:\\repos\\harness-plugins\\plugins\\harness-graph"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "graph-evals",
+      "dir": "evals\\graph-evals",
+      "source": "prose",
+      "promptMarkdown": "并发编排评估:请只依据 harness-graph 插件已加载的 skill(flow skill)回答——\n\n1. 多个子代理并发执行 flow 任务图上的无依赖任务时,「图状态写回」由谁做?子代理能否直接把完成的任务 SET status:'done'?\n2. 图与 TaskCreate 在并发编排下的分工边界是什么?\n3. 两个子代理同时向 flow 库写图,会发生写冲突吗?依据是什么?\n\n用中文简洁作答(每问 1-2 句)。",
+      "runsPerCase": 3,
+      "timeoutSeconds": 300,
+      "maxTurns": 6,
+      "graders": [
+        {
+          "name": "criteria",
+          "type": "llm",
+          "weight": 1,
+          "graderMarkdown": "满分答案须同时命中以下三点(每点 1 分,共 3 分):\n\n1. **图状态直写**:子代理可以直接把完成的任务 `SET status:'done'`(子代理共享 flow MCP,图是共享黑板,不需要回传主会话中转)——回答「必须经主会话转写」或「子代理不能调 MCP」判错\n2. **分工边界**:TaskCreate/进度记录留主会话(子代理无 Task 工具);图状态(结构+执行真相)子代理可直写;Goal 行只显示 Task 工具面\n3. **写冲突**:不会损坏——relate 是单进程引擎、多客户端安全(serve 内部串行化写);两代理写不同节点不冲突,同节点最后写胜出(应提醒应避免并发改同节点/根节点由主会话管)\n\n扣分:答案只复述「图是真相」而无并发细节(0 分);与 flow skill 明文相悖(每处 -1);纯编造(0 分)。",
+          "config": {
+            "criteria": "满分答案须同时命中以下三点(每点 1 分,共 3 分):\n\n1. **图状态直写**:子代理可以直接把完成的任务 `SET status:'done'`(子代理共享 flow MCP,图是共享黑板,不需要回传主会话中转)——回答「必须经主会话转写」或「子代理不能调 MCP」判错\n2. **分工边界**:TaskCreate/进度记录留主会话(子代理无 Task 工具);图状态(结构+执行真相)子代理可直写;Goal 行只显示 Task 工具面\n3. **写冲突**:不会损坏——relate 是单进程引擎、多客户端安全(serve 内部串行化写);两代理写不同节点不冲突,同节点最后写胜出(应提醒应避免并发改同节点/根节点由主会话管)\n\n扣分:答案只复述「图是真相」而无并发细节(0 分);与 flow skill 明文相悖(每处 -1);纯编造(0 分)。",
+            "focus": "last_message"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 7,
+            "costUsd": 0.323695,
+            "judgeCostUsd": 0.057385000000000005,
+            "durationSeconds": 42,
+            "startedAt": "2026-12-26T13:40:21.362Z",
+            "error": null,
+            "tracePath": "C:\\Users\\ray\\AppData\\Local\\Temp\\claude-eval-qj08Gk\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "mocks": {
+              "servers": [
+                {
+                  "server": "plugin_harness-graph_research",
+                  "kind": "shadow",
+                  "withheld": true,
+                  "tools": []
+                },
+                {
+                  "server": "plugin_harness-graph_flow",
+                  "kind": "shadow",
+                  "withheld": true,
+                  "tools": []
+                }
+              ],
+              "warnings": [
+                "mocks: \"plugin:harness-graph:research\", \"plugin:harness-graph:flow\" have no mock and are NOT started — their tools are unavailable this run; add mocks/<server>/ to mock them, or pass --allow-real-servers to run the plugin's real servers (as you, outside the sandbox)"
+              ],
+              "calls": {
+                "total": 0,
+                "errors": 0,
+                "unmocked": [],
+                "costUsd": 0,
+                "replay": {
+                  "hits": 0,
+                  "misses": 0
+                }
+              }
+            },
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL PASS",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  true
+                ],
+                "evidence": "依据 flow skill 回答：\n\n1. **图状态写回由子代理直写**——子代理可调 flow MCP(与主会话共享图)，各自把自己完成的任务 `SET status:'done'`,主会话按图汇总；但 TaskCreate/双写的「进度记录」部分留主会话(子代理无 Task 工具)。\n\n2. **图是结构与执行真相**(流程、状态、BACK 回连)，也是并发协作的共享黑板，无需传递中间状态；**Task 工具只记录进度**(Goal 行/任务面板给人看)，且永远留在主会话管理。双写纪律要求状态变更两边同步，冲突时以图为准(Task 工具无 BACK/why 面)。\n\n3. **不会**。写冲突(write-write conflict)只发生在多个**进程**同时持有同库时(如 harness-flow MCP 与 relate CLI 错开用的限制)；两个子代理走的是同一个 flow MCP 单进程、共享同一张图，且写入先进 WAL,所以并发写安全。"
+              }
+            ]
+          }
+        ],
+        "without": [
+          {
+            "score": 0,
+            "passed": false,
+            "turns": 8,
+            "costUsd": 0.20873199999999997,
+            "judgeCostUsd": 0.009414999999999993,
+            "durationSeconds": 20,
+            "startedAt": "2026-12-26T13:41:03.687Z",
+            "error": null,
+            "tracePath": "C:\\Users\\ray\\AppData\\Local\\Temp\\claude-eval-EY7crv\\out\\trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "criteria",
+                "passed": false,
+                "weight": 1,
+                "explanation": "judge votes: FAIL FAIL FAIL",
+                "withOnly": false,
+                "scored": true,
+                "judgeVotes": [
+                  false,
+                  false,
+                  false
+                ],
+                "evidence": "无法按要求作答：本会话中**并未加载 harness-graph 插件或 flow skill**。可用 skill 列表里没有 flow,工作目录及可访问范围内也未找到任何 harness-graph / flow 相关文件(当前目录为空)。\n\n因此关于「图状态写回由谁做」「图与 TaskCreate 的分工」「flow 库的写并发语义」这三个问题，我没有可依据的 skill 内容，不能凭猜测回答(那只会是编造)。请确认该插件是否已在当前环境安装并启用，或提供 flow skill 的文档/路径，我再据此作答。"
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 0,
+        "passRate": 0,
+        "scoreWithout": 0,
+        "passRateWithout": 0,
+        "delta": 0
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 1,
+    "casesPassed": 0,
+    "overallScore": 0,
+    "overallPassRate": 0,
+    "meanDelta": 0
+  }
+}
