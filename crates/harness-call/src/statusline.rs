@@ -265,6 +265,8 @@ fn goal_line(session_id: &str) -> Option<String> {
 // SKILL 行:读会话转录 JSONL,扫 assistant 消息里 name=="Skill" 的 tool_use,
 // 取 input.skill 去重(保序)。转录大时只扫尾部:skill 用过即留,尾部近千行足够覆盖;
 // 读不到/解析失败静默跳过(行不显示)。
+// 带插件前缀的 skill(plugin:skill 形)只显示当前已装插件的——历史调用过、
+// 插件已卸载的不显示(SKILL 行是工作面,不是历史档案)。
 fn skill_line(transcript: &str) -> Option<Vec<String>> {
     if transcript.is_empty() {
         return None;
@@ -272,6 +274,7 @@ fn skill_line(transcript: &str) -> Option<Vec<String>> {
     let Ok(text) = std::fs::read_to_string(transcript) else {
         return None;
     };
+    let installed = installed_plugin_names();
     let mut seen: Vec<String> = Vec::new();
     for line in text.lines().rev() {
         let Ok(v) = serde_json::from_str::<Value>(line) else { continue };
@@ -291,6 +294,12 @@ fn skill_line(transcript: &str) -> Option<Vec<String>> {
                 .and_then(|i| i.get("skill"))
                 .and_then(|s| s.as_str())
             {
+                // 插件前缀形:校验插件还在安装面
+                if let Some((plugin, _)) = sk.split_once(':') {
+                    if !installed.iter().any(|p| p == plugin) {
+                        continue;
+                    }
+                }
                 let ks = sk.to_string();
                 if !seen.contains(&ks) {
                     seen.push(ks);
@@ -304,6 +313,26 @@ fn skill_line(transcript: &str) -> Option<Vec<String>> {
         seen.reverse(); // 转录时间序
         Some(seen)
     }
+}
+
+// 已装插件名集合(installed_plugins.json 的键,形 "插件名@marketplace" 取 @ 前)。
+fn installed_plugin_names() -> Vec<String> {
+    let mut names = Vec::new();
+    let ip = util::home().join(".claude/plugins/installed_plugins.json");
+    let Ok(text) = std::fs::read_to_string(&ip) else {
+        return names;
+    };
+    let Ok(v) = serde_json::from_str::<Value>(&text) else {
+        return names;
+    };
+    if let Some(entries) = v.get("plugins").and_then(|p| p.as_object()) {
+        for k in entries.keys() {
+            if let Some(name) = k.split('@').next() {
+                names.push(name.to_string());
+            }
+        }
+    }
+    names
 }
 
 // MCP 行:全局/项目 settings 的 mcpServers 键 + 已启用插件的 .mcp.json 键(去重)。
