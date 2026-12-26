@@ -5,7 +5,7 @@ description: "Development task flow over the .flow/ graph — plan tasks as a di
 
 # flow — 开发任务流程(.flow/ 任务图 × Task 工具)
 
-一句话:**单次开发任务 = 一张有向有环图**——计划时定 `NEXT` 执行序(树/DAG),执行中发现的新工作回连 `BACK` 边(环)指回已完节点;`.flow/` markdown 库是图真相与执行驱动(含回连与 why);Task 工具(TaskCreate/TaskUpdate)只记录进度——Goal 行/任务面板给人看。
+一句话:**单次开发任务 = 一张有向有环图,图即流程和状态**——`NEXT` 边是流程(计划序,树/DAG),`BACK` 边是执行后回连(环,带 why),节点 status 是状态;`.flow/` markdown 库是流程与状态的唯一真相;Task 工具(TaskCreate/TaskUpdate)只记录进度——Goal 行/任务面板给人看。
 
 ## 数据模型
 
