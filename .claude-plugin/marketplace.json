@@ -1,8 +1,8 @@
 {
   "$schema": "https://raw.githubusercontent.com/anthropics/claude-code/main/schemas/marketplace.json",
-  "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。",
+  "description": "私有 Claude Code 插件市场:cc-harness(状态栏+hook+bash 纪律)+ harness-bus(iii 总线)+ harness-research(研究库)+ harness-flow(任务流程),fail-open。",
   "metadata": {
-    "description": "私有 Claude Code 插件市场:harness-line(状态栏)+ harness-hooks(hook 面)+ harness-bash(bash 域)+ harness-bus(iii 总线)+ harness-research(研究文档库)+ harness-flow(开发任务流程),fail-open。"
+    "description": "私有 Claude Code 插件市场:cc-harness(状态栏+hook+bash 纪律)+ harness-bus(iii 总线)+ harness-research(研究库)+ harness-flow(任务流程),fail-open。"
   },
   "name": "harness-plugins",
   "owner": {
@@ -11,27 +11,15 @@
   "plugins": [
     {
       "category": "productivity",
-      "description": "statusline 状态栏:Model/Ctx 色阶进度条/Time/MCP/LSP/Git(Branch+Push/Pull+Tag+N/计数/Dir)/Cron/HOOK/SKILL 渲染,Rust 单二进制 harness-call。setup 一次接线,升版重跑即刷新。",
-      "name": "harness-line",
-      "source": "./plugins/harness-line"
-    },
-    {
-      "category": "productivity",
-      "description": "hook 面:tool-hint 三面注册(post 命令后提示/fail 失败修复/edit 注释纪律),Rust 单二进制 harness-call,fail-open;规则宿主位 rules/(hook 规范见 harness-bash)。",
-      "name": "harness-hooks",
-      "source": "./plugins/harness-hooks"
+      "description": "CC harness 核心件:statusline 渲染 + 四挂点 hook(规则集门)+ bash skill(命令纪律),Rust 单二进制 harness-call,fail-open。",
+      "name": "cc-harness",
+      "source": "./plugins/cc-harness"
     },
     {
       "category": "productivity",
       "description": "iii 总线使用 skill(call):连接 :80 铁律/-n ccoe 命名域/call 五硬规则/三平台引号差异/observe 事件面/已装函数速查。",
       "name": "harness-bus",
       "source": "./plugins/harness-bus"
-    },
-    {
-      "category": "productivity",
-      "description": "bash 域:tool-hint-pre 挂点(规则集门 + bash-fix 路径改写)+ bash skill(命令分类纪律:阻塞/非阻塞、有状态/无状态、run_in_background、Monitor watch)。hook 规范正文在此,其他插件经 rules/ 生效各自规则。",
-      "name": "harness-bash",
-      "source": "./plugins/harness-bash"
     },
     {
       "category": "productivity",

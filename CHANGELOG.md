@@ -1,5 +1,9 @@
 # Changelog
 
+## cc-harness
+
+- **1.0.0** — 三合一(line+hooks+bash 合并为一个安装选择单元):statusline + 四挂点 hook + bash skill + hook 规范;业界粒度研究裁定(官方 hookify 多面合一判例):拆分判据是「用户独立安装选择」而非代码组织——三件强耦合(共享二进制/规则分散机制)实为一个选择单元
+
 ## harness-line
 
 - **0.5.0** — statusline 新增 Goal 行(会话任务面:☑ done/total ❯ 首个未完成任务名,载荷 session_id 直读 ~/.claude/tasks/<sid>/*.json 落盘)与 Cron 行扩展 loop 探测(.claude/loop.md 存在即 ↻ loop.md;数据源从官方 claude.exe 二进制抽字符串实锤:durable cron 落 scheduled_tasks.json,session-only 纯内存不落盘);GitHub 全域唯一 todos 状态栏先例 Alexander-Prime/claude-todo-statusline(自建 md + 进度条)对照后选 CC 原生任务落盘,零自建文件

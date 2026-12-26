@@ -7,7 +7,7 @@
       "when": {
         "tool": "Bash"
       },
-      "message": "bash 命令纪律(阻塞/非阻塞、run_in_background、Monitor watch)——用 Skill 工具加载 bash skill(harness-bash 插件)获取完整纪律后再执行长命令。"
+      "message": "bash 命令纪律(阻塞/非阻塞、run_in_background、Monitor watch)——用 Skill 工具加载 bash skill(cc-harness 插件)获取完整纪律后再执行长命令。"
     },
     {
       "name": "bash-fix-win-paths",
@@ -28,7 +28,7 @@
           "min": 600001
         }
       },
-      "message": "Bash 工具 timeout 硬顶 600000ms 且更大值被静默 clamp(timeout: 900000 实际只有 10 分钟)。长任务不要靠加大 timeout——按 bash skill 纪律用 run_in_background: true(无上限,完成即通知)。bash skill: harness-bash 插件。"
+      "message": "Bash 工具 timeout 硬顶 600000ms 且更大值被静默 clamp(timeout: 900000 实际只有 10 分钟)。长任务不要靠加大 timeout——按 bash skill 纪律用 run_in_background: true(无上限,完成即通知)。bash skill: cc-harness 插件。"
     },
     {
       "name": "bash-skill-bare-stream",
@@ -37,7 +37,7 @@
         "tool": "Bash",
         "command_contains": "tail -f"
       },
-      "message": "tail -f 是永不退流订阅:前台跑必被打成后台僵尸。按 bash skill 纪律改 Monitor 工具 until-loop 形(等条件出现)或后台 + 通知。bash skill: harness-bash 插件。"
+      "message": "tail -f 是永不退流订阅:前台跑必被打成后台僵尸。按 bash skill 纪律改 Monitor 工具 until-loop 形(等条件出现)或后台 + 通知。bash skill: cc-harness 插件。"
     }
   ]
 }
