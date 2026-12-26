@@ -5,7 +5,7 @@ description: "Project graph notebook over relate — the .graph/ folder at proje
 
 # graph — 项目图数据笔记(.graph/ markdown 图存储)
 
-项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文属性=MCP 注册 env `RELATE_MARKDOWN_BODY_PROPERTIES=text`(text 属性落正文;默认 body;多正文段用 `Label=p1,p2` 形,后续属性成 ## 节)**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
+项目根 `.graph/` = 一个 relate markdown 图库:**节点是笔记,frontmatter 是属性,`[[wikilink]]` 是关系,正文属性=MCP 注册 env `RELATE_MARKDOWN_BODY_PROPERTIES=text;Pitfall=text,fix`(全局 text 落正文;Pitfall 的 fix 额外落 `## fix` 节;语法=有序属性表,首属性落 prose,后续各成 `## <属性>` 节,Obsidian 大纲可导航,`Label=p1,p2` 按标签覆写)**。Obsidian 直接打开可编辑,git 可 diff,Cypher 可查询。
 
 ## 两张面
 

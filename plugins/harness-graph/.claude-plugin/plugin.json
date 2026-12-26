@@ -3,7 +3,7 @@
   "author": {
     "name": "raystyle"
   },
-  "description": "项目图数据笔记:mdgraph MCP 挂 .graph/research/(按需调研研究文档库,markdown 图存储,严格归档)+ 双 skill:graph(操作/四结构)与 research(gh 先例调研→图,需求为根)。以后新图结构文档各自独立目录。",
+  "description": "项目图数据笔记:mdgraph MCP 挂 .graph/research/(按需调研研究文档库,markdown 图存储,严格归档;text 落正文、Pitfall.fix 落 ## fix 节)+ 双 skill:graph(操作/四结构)与 research(gh 先例调研→图,需求为根)。以后新图结构文档各自独立目录。",
   "homepage": "https://github.com/raystyle/harness-plugins/tree/main/plugins/harness-graph",
   "keywords": [
     "graph",
@@ -14,7 +14,7 @@
   "license": "MIT",
   "name": "harness-graph",
   "repository": "https://github.com/raystyle/harness-plugins",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "mcpServers": {
     "mdgraph": {
       "type": "stdio",
@@ -28,7 +28,7 @@
       ],
       "env": {
         "RELATE_SNAPSHOT_FORMAT": "markdown",
-        "RELATE_MARKDOWN_BODY_PROPERTIES": "text"
+        "RELATE_MARKDOWN_BODY_PROPERTIES": "text;Pitfall=text,fix"
       }
     }
   }

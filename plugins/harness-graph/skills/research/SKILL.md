@@ -88,5 +88,6 @@ write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.st
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
 - **每个节点必须带 `name`**(markdown 模式的 key 属性=文件名;缺 name 引擎乱选 key,实测 Pitfall 拿 fix 当文件名)——name 用 kebab-case,与归档文件名一致
 - **text 是人的上下文**(落笔记正文):每个节点 text 至少一句"为什么它在图里";纯 id 节点 = 下次查询看不懂
+- **Pitfall 的 fix 独立成节**:env `RELATE_MARKDOWN_BODY_PROPERTIES=text;Pitfall=text,fix` 已配置——Pitfall 节点的 text 落正文、fix 落 `## fix` 章节(Obsidian 大纲可导航);其他 label 的 fix 留在 frontmatter
 - **被否决的也入册**(REJECTED + 理由)——下次同域调研先查图,不重走死路
 - 边界:cypher 语法细节(图 skill);gh 工具速查(CC 内置 gh CLI)
