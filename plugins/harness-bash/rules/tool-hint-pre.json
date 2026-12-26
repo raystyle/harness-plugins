@@ -1,6 +1,15 @@
 {
   "rules": [
     {
+      "name": "bash-skill-load-once",
+      "kind": "hint",
+      "once": true,
+      "when": {
+        "tool": "Bash"
+      },
+      "message": "bash 命令纪律(阻塞/非阻塞、run_in_background、Monitor watch)——用 Skill 工具加载 bash skill(harness-bash 插件)获取完整纪律后再执行长命令。"
+    },
+    {
       "name": "bash-fix-win-paths",
       "kind": "rewrite",
       "when": {

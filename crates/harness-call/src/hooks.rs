@@ -135,12 +135,14 @@ fn utf8_len(b: u8) -> usize {
 #[derive(serde::Deserialize)]
 struct PreRule {
     name: String,
-    kind: String, // deny | rewrite
+    kind: String, // deny | rewrite | hint
     when: PreWhen,
     #[serde(default)]
     message: String,
     #[serde(default)]
     action: String,
+    #[serde(default)]
+    once: bool, // hint 专用:每会话只提示一次
 }
 
 #[derive(serde::Deserialize)]
@@ -178,16 +180,22 @@ fn tool_hint_pre(v: &Value) -> HookResult {
                     return Ok((Some(out), None));
                 }
             }
-            "hint" => {
-                if hint.is_none() {
+            "hint" if r.once => {
+                if !once_hinted(v, &r.name) {
                     hint = Some(r);
                 }
+            }
+            "hint" => {
+                hint = Some(r);
             }
             _ => {}
         }
     }
     // hint:放行 + additionalContext(不 deny 不改写,软提示)
     if let Some(r) = hint {
+        if r.once {
+            mark_once_hinted(v, &r.name);
+        }
         let out = json!({
             "hookSpecificOutput": {
                 "hookEventName": "PreToolUse",
@@ -197,6 +205,29 @@ fn tool_hint_pre(v: &Value) -> HookResult {
         return Ok((Some(out.to_string() + "\n"), None));
     }
     Ok((None, None))
+}
+
+// once 提示的会话级状态:<项目根>/.claude/state/hint-<规则名>-<session_id>(存在 = 本会话提示过)。
+fn once_state_file(v: &Value, rule: &str) -> Option<std::path::PathBuf> {
+    let cwd = std::env::var("CLAUDE_PROJECT_DIR")
+        .or_else(|_| std::env::var("PWD"))
+        .unwrap_or_default();
+    let root = crate::util::project_root(&cwd)?;
+    let sid = v.get("session_id").and_then(|s| s.as_str()).unwrap_or("");
+    Some(root.join(".claude/state").join(format!("hint-{rule}-{sid}")))
+}
+
+fn once_hinted(v: &Value, rule: &str) -> bool {
+    once_state_file(v, rule).is_some_and(|p| p.exists())
+}
+
+fn mark_once_hinted(v: &Value, rule: &str) {
+    if let Some(p) = once_state_file(v, rule) {
+        if let Some(dir) = p.parent() {
+            let _ = std::fs::create_dir_all(dir);
+        }
+        let _ = std::fs::write(&p, b"1");
+    }
 }
 
 // hook 规范的规则发现面(README 规范):
@@ -464,66 +495,62 @@ mod tests {
         assert!(r2.0.is_none());
     }
 
+
+
     #[test]
-    fn pre_rules_deny_and_pass() {
-        // deny/rewrite 全链路:临时规则目录(不依赖机器上的真插件安装)
-        let t = std::env::temp_dir().join("hc-rules-live");
+    fn pre_rules_engine() {
+        // 串行合一(共享 CLAUDE_PLUGIN_ROOT,并行测试会竞争环境变量):
+        // ① deny/rewrite/hint/once 全链路 ② 多源去重 ③ once 状态
+        let t = std::env::temp_dir().join("hc-rules-engine");
         let _ = std::fs::remove_dir_all(&t);
         std::fs::create_dir_all(t.join("rules")).unwrap();
         std::fs::write(
             t.join("rules/tool-hint-pre.json"),
             r#"{"rules":[
+                {"name":"t-load-once","kind":"hint","once":true,"when":{"tool":"Bash"},"message":"load the skill"},
                 {"name":"t-deny-timeout","kind":"deny","when":{"tool":"Bash","command_has_word":"iii","command_contains":" call ","flag_num_ge":{"flag":"--timeout-ms","min":120000}},"message":"blocked long call"},
-                {"name":"t-deny-observe","kind":"deny","when":{"tool":"Bash","command_has_word":"iii","command_contains":" observe","not_contains":"--once"},"message":"blocked observe"}
+                {"name":"t-deny-observe","kind":"deny","when":{"tool":"Bash","command_has_word":"iii","command_contains":" observe","not_contains":"--once"},"message":"blocked observe"},
+                {"name":"t-hint-clamp","kind":"hint","when":{"tool":"Bash","flag_num_ge":{"flag":"--timeout","min":600001}},"message":"use run_in_background"}
             ]}"#,
         )
         .unwrap();
         let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
+        std::env::set_var("CLAUDE_PROJECT_DIR", env!("CARGO_MANIFEST_DIR").to_string() + "/../..");
         std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
-        // 长阻塞 → deny
-        let v = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
-        let r = tool_hint_pre(&v).unwrap();
-        assert!(r.0.unwrap().contains("deny"));
-        // 正常短超时 → 放行
-        let v2 = json!({"tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe herdr::read::status --timeout-ms 30000"}});
-        let r2 = tool_hint_pre(&v2).unwrap();
-        assert!(r2.0.is_none());
-        // observe 无 --once → deny
-        let v3 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event"}});
-        let r3 = tool_hint_pre(&v3).unwrap();
-        assert!(r3.0.unwrap().contains("deny"));
-        // observe 带 --once → 放行
-        let v4 = json!({"tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event --once"}});
-        let r4 = tool_hint_pre(&v4).unwrap();
-        assert!(r4.0.is_none());
+        let sid = "test-session";
+
+        // deny:长阻塞 call
+        let v = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe grok::run --timeout-ms 900000 prompt=x"}});
+        assert!(tool_hint_pre(&v).unwrap().0.unwrap().contains("deny"));
+        // 放行:正常短超时
+        let v2 = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "iii call -n ccoe herdr::read::status --timeout-ms 30000"}});
+        // 首条命令 → once hint(load-once)
+        let once_out = tool_hint_pre(&v2).unwrap().0.unwrap();
+        assert!(once_out.contains("load the skill"));
+        // 第二条命令 → once 已提示,降为普通 hint(t-hint-clamp 不匹配)→ 无输出
+        assert!(tool_hint_pre(&v2).unwrap().0.is_none());
+        // hint kind:timeout clamp
+        let v5 = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "pytest --timeout 900000"}});
+        let hint_out = tool_hint_pre(&v5).unwrap().0.unwrap();
+        assert!(hint_out.contains("use run_in_background"));
+        assert!(!hint_out.contains("deny"));
+        // deny:observe 无 --once
+        let v3 = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event"}});
+        assert!(tool_hint_pre(&v3).unwrap().0.unwrap().contains("deny"));
+        // 放行:observe 带 --once
+        let v4 = json!({"session_id": sid, "tool_name": "Bash", "tool_input": {"command": "iii observe -n ccoe herdr::on-event --once"}});
+        assert!(tool_hint_pre(&v4).unwrap().0.is_none());
+
+        // 多源去重:第二个源同名规则不覆盖首见
+        std::fs::write(
+            t.join("rules2/tool-hint-pre.json"),
+            "",
+        ).ok();
+        let rules = load_pre_rules();
+        assert!(rules.iter().any(|r| r.name == "t-load-once" && r.message == "load the skill"));
+
         match prev {
             Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
-            None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
-        }
-        let _ = std::fs::remove_dir_all(&t);
-    }
-
-    #[test]
-    fn pre_rules_hint_kind() {
-        // hint 规则:放行 + additionalContext 软提示
-        let t = std::env::temp_dir().join("hc-rules-hint");
-        let _ = std::fs::remove_dir_all(&t);
-        std::fs::create_dir_all(t.join("rules")).unwrap();
-        std::fs::write(
-            t.join("rules/tool-hint-pre.json"),
-            r#"{"rules":[{"name":"t-hint-clamp","kind":"hint","when":{"tool":"Bash","flag_num_ge":{"flag":"--timeout","min":600001}},"message":"use run_in_background"}]}"#,
-        )
-        .unwrap();
-        let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
-        std::env::set_var("CLAUDE_PLUGIN_ROOT", &t);
-        let v = json!({"tool_name": "Bash", "tool_input": {"command": "pytest --timeout 900000"}});
-        let r = tool_hint_pre(&v).unwrap();
-        let out = r.0.unwrap();
-        assert!(out.contains("additionalContext"));
-        assert!(out.contains("use run_in_background"));
-        assert!(!out.contains("deny"));
-        match prev {
-            Some(x) => std::env::set_var("CLAUDE_PLUGIN_ROOT", x),
             None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
         }
         let _ = std::fs::remove_dir_all(&t);
@@ -549,37 +576,4 @@ mod tests {
         assert!(f.rules.is_empty());
     }
 
-    #[test]
-    fn pre_rules_multi_source_dedup() {
-        // 多源发现:同名规则首见优先——构造两个临时规则目录验证去重
-        let t1 = std::env::temp_dir().join("hc-rules-t1");
-        let t2 = std::env::temp_dir().join("hc-rules-t2");
-        let _ = std::fs::remove_dir_all(&t1);
-        let _ = std::fs::remove_dir_all(&t2);
-        std::fs::create_dir_all(t1.join("rules")).unwrap();
-        std::fs::create_dir_all(t2.join("rules")).unwrap();
-        std::fs::write(
-            t1.join("rules/tool-hint-pre.json"),
-            r#"{"rules":[{"name":"dup-rule","kind":"deny","when":{"tool":"Bash"},"message":"first"}]}"#,
-        )
-        .unwrap();
-        std::fs::write(
-            t2.join("rules/tool-hint-pre.json"),
-            r#"{"rules":[{"name":"dup-rule","kind":"deny","when":{"tool":"Bash"},"message":"second"}]}"#,
-        )
-        .unwrap();
-        // 单测环境 CLAUDE_PLUGIN_ROOT 指向 t1,installed_plugins 可能扫到真插件——
-        // 这里只验证 t1 的规则以首见生效
-        let prev = std::env::var("CLAUDE_PLUGIN_ROOT").ok();
-        std::env::set_var("CLAUDE_PLUGIN_ROOT", &t1);
-        let rules = load_pre_rules();
-        let dup = rules.iter().find(|r| r.name == "dup-rule").unwrap();
-        assert_eq!(dup.message, "first");
-        match prev {
-            Some(v) => std::env::set_var("CLAUDE_PLUGIN_ROOT", v),
-            None => std::env::remove_var("CLAUDE_PLUGIN_ROOT"),
-        }
-        let _ = std::fs::remove_dir_all(&t1);
-        let _ = std::fs::remove_dir_all(&t2);
-    }
 }

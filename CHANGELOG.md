@@ -11,6 +11,7 @@
 
 ## harness-bash
 
+- **0.5.0** — once hint:规则新字段 once(每会话只提示一次)——bash-skill-load-once 规则在会话首条 Bash 命令前提示加载 bash skill 一次(状态落 <项目根>/.claude/state/hint-<规则>-<session_id>);env 依赖测试合并串行(并行竞争 CLAUDE_PLUGIN_ROOT)
 - **0.4.0** — hook hint:违规形软提示规则(新 kind: hint = 放行 + additionalContext,不 deny 不改写):timeout >600000 clamp 坑与 tail -f 永不退流两条,均指路 bash skill 纪律;规则引擎 kind 分支 + 测试
 - **0.3.0** — bash skill 业界先例校准(gh 研究:5 源对照入 .graph/research):①600s timeout 硬顶+静默 clamp 论据(testng 判例);②Monitor 三分形态(一次性/已知终点/持续)与官方输出纪律(行动行≠报喜行,禁管道原始日志,事件过多自动停);③Monitor 生命周期边界(工作期间可靠,回复后随时停——长时监听走引擎会话形);④后台 agent 内条件等待用前台有界 until;⑤单 shell 调用并行 wait 技巧(questdb)
 - **0.2.0** — 新增 bash skill:CC 工具内 bash 命令纪律——命令分类(阻塞/非阻塞:≥10s 一律 run_in_background;永不退命令走 Monitor until-loop;有状态失败先查半完成态不无脑重跑)+ Win 路径正斜杠纪律
