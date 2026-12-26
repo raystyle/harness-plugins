@@ -82,7 +82,13 @@ write_cypher statement="MATCH (r:Requirement {id:'iii-worker-scripts'}) SET r.st
 
 ## 纪律
 
-- **产物落位严格**(研究文档独立库 .graph/research/,mdgraph MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.graph/research/requirement/<需求 id>.md`(根)、`.graph/research/repo/<owner-name 转连字符>.md`(先例仓)、`.graph/research/pitfall/<坑 id>.md`(坑位)、`.graph/finding/<发现 id>.md`(中性发现);label 目录已定,不按 skill 加层(graph skill 归档规约)
+- **产物落位严格**(研究文档独立库 .graph/research/,mdgraph MCP 即挂此):每个需求一棵调研子图,产物全部落 label 目录——`.graph/research/Requirement/<需求名>.md`(根)、`.graph/research/Repo/<owner/repo>.md`(先例仓)、`.graph/research/Pitfall/<坑名>.md`(坑位)、`.graph/research/File/<路径形>.md`(关键文件);label 目录已定,不按 skill 加层
+
+- **命名规范(业界先例对照裁定,MADR/Rust RFC/Obsidian vault 三流调研)**:
+  - **文件名 = name 属性 = kebab-case**(MADR decision 0005 use-dashes-in-filenames 的同款裁定;禁空格/下划线/中文文件名)
+  - **不加 NNNN 编号前缀**:RFC 流的编号为可引用(ADR-0005),我们 name 即标识符(MADR 0006 use-names-as-identifier 同款裁定)——图查询走 name,编号是冗余
+  - **Repo 名保留 owner/repo 斜杠形**(如 anthropics/claude-code.md):与 gh 的 owner/repo 心智模型一致,一眼识别「谁家的什么仓」;否决拍平成 owner-repo(丢层级信息,查询名还得转译)
+  - **label 目录首字母大写**(Requirement/Repo/File/Pitfall):与 Cypher 标签一致
 
 - **图操作只走 MCP**(write_cypher/read_cypher);gh search/api 只读;发现可溯(每节点 text 带出处:仓/issue 号/文件路径)
 - **先搜后建**:步骤 2 前先查 `.graph` 是否已有同 id 需求(`MATCH (r:Requirement {id:'X'}) RETURN r`),重复调研 = 浪费
